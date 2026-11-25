@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2&nbsp; Chapter 1. Why Agent Evaluation Is Different and How Agents Work – Designing Evaluation Systems for AI Agents</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../10-part-1-foundations/ch02-agent-quality-and-measurement.html" rel="next">
+<link href="../10-part-1-foundations/00-part.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-8575377b15774f46c10fa1d7752ca172.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../10-part-1-foundations/00-part.html">Foundations</a></li><li class="breadcrumb-item"><a href="../10-part-1-foundations/ch01-agent-evaluation-and-anatomy.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Chapter 1. Why Agent Evaluation Is Different and How Agents Work</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Designing Evaluation Systems for AI Agents</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Designing Evaluation Systems for AI Agents</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/01-foreword.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/02-preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/03-acknowledgments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Acknowledgments</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../10-part-1-foundations/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Foundations">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../10-part-1-foundations/ch01-agent-evaluation-and-anatomy.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Chapter 1. Why Agent Evaluation Is Different and How Agents Work</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../10-part-1-foundations/ch02-agent-quality-and-measurement.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Chapter 2. Agent Quality and Measurement Fundamentals</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../20-part-2-building-blocks/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Building Blocks</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Building Blocks">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-building-blocks/ch03-test-cases-environments-and-harnesses.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Chapter 3. Test Cases, Environments, and Evaluation Harnesses</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-building-blocks/ch04-outcome-trajectory-and-process-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Chapter 4. Outcome, Trajectory, and Process Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-building-blocks/ch05-llm-as-a-judge-and-model-based-grading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Chapter 5. LLM-as-a-Judge and Model-Based Grading</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-building-blocks/ch06-human-evaluation-and-annotation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Chapter 6. Human Evaluation and Annotation Operations</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../30-part-3-evaluating-agent-capabilities/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Evaluating Agent Capabilities</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="Toggle section: Evaluating Agent Capabilities">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-evaluating-agent-capabilities/ch07-tool-coding-and-computer-use-agents.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Chapter 7. Evaluating Tool-Using, Coding, and Computer-Use Agents</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-evaluating-agent-capabilities/ch08-generative-and-multimodal-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Chapter 8. Evaluating Generative and Multimodal Outputs</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-evaluating-agent-capabilities/ch09-rag-memory-and-context-systems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Chapter 9. Evaluating RAG, Memory, and Context Systems</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-evaluating-agent-capabilities/ch10-conversational-agents.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Chapter 10. Evaluating Chatbots and Conversational Agents</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-evaluating-agent-capabilities/ch11-autonomous-and-multi-agent-systems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Chapter 11. Evaluating Autonomous and Multi-Agent Systems</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-evaluating-agent-capabilities/ch12-safety-security-and-compliance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Chapter 12. Safety, Security, and Compliance Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-evaluating-agent-capabilities/ch13-reward-modeling-preference-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Chapter 13. Reward Modeling and Preference Learning for Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-evaluating-agent-capabilities/ch14-human-ai-collaboration-metrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Chapter 14. Human–AI Collaboration Metrics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-evaluating-agent-capabilities/ch15-cross-lingual-cross-cultural-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Chapter 15. Cross-Lingual and Cross-Cultural Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-evaluating-agent-capabilities/ch16-scientific-agent-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Chapter 16. Scientific Agent Evaluation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../40-part-4-evaluation-as-a-system/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Evaluation as a System</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="Toggle section: Evaluation as a System">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-evaluation-as-a-system/ch17-public-benchmarks-and-evaluation-tooling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Chapter 17. Public Benchmarks and Evaluation Tooling</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-evaluation-as-a-system/ch18-evaluation-architecture.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Chapter 18. Agent Evaluation as a Service</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-evaluation-as-a-system/ch19-lifecycle-and-production-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Chapter 19. Evaluation Lifecycle and Production Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-evaluation-as-a-system/ch20-evaluation-data-flywheel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Chapter 20. The Evaluation Data Flywheel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-evaluation-as-a-system/ch21-causal-and-counterfactual-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Chapter 21. Causal and Counterfactual Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-evaluation-as-a-system/ch22-longitudinal-and-temporal-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Chapter 22. Longitudinal and Temporal Evaluation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../50-part-5-organization-economics-and-the-frontier/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Organization, Economics, and the Frontier</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Organization, Economics, and the Frontier">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-organization-economics-and-the-frontier/ch23-economics-and-efficiency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Chapter 23. Economics and Efficiency</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-organization-economics-and-the-frontier/ch24-governance-reporting-and-team-practices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Chapter 24. Governance, Reporting, and Team Practices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-organization-economics-and-the-frontier/ch25-open-problems-and-the-road-ahead.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Chapter 25. Open Problems and the Road Ahead</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-organization-economics-and-the-frontier/ch26-evaluation-integrity-publication-bias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Chapter 26. Evaluation Integrity and Publication Bias</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../60-capstone/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Capstone</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true" aria-label="Toggle section: Capstone">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-capstone/ch27-end-to-end-case-study-evaluating.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Chapter 27. End-to-End Case Study: Evaluating a Support Agent</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/a-metric-cheat-sheet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Appendix A. Metric Cheat Sheet</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/b-rubric-and-judge-prompt-templates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Appendix B. Rubric and Judge-Prompt Templates</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/c-agent-failure-mode-catalog.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Appendix C. Agent Failure-Mode Catalog</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/d-eval-system-design-checklist-and-maturity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Appendix D. Eval System Design Checklist and Maturity Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/e-benchmark-and-tool-reference-table-dated.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Appendix E. Benchmark and Tool Reference Table (dated)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/f-companion-code-repository-index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Appendix F. Companion Code Repository Index</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/g-mathematical-foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G</span>&nbsp; <span class="chapter-title">Appendix G. Mathematical Foundations of Agent Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/h-statistical-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">H</span>&nbsp; <span class="chapter-title">Appendix H. Statistical Methods for Agent Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/i-mathematical-supplement-existing-chapters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">I</span>&nbsp; <span class="chapter-title">Appendix I. Mathematical Supplement: Enhanced Metrics for Existing Chapters</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../80-back-matter/03-index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Index</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#ch-01" id="toc-ch-01" class="nav-link active" data-scroll-target="#ch-01"><span class="header-section-number">2.1</span> Why Agent Evaluation Is Different</a>
+  <ul class="collapse">
+  <li><a href="#sec-1-1" id="toc-sec-1-1" class="nav-link" data-scroll-target="#sec-1-1"><span class="header-section-number">2.1.1</span> 1.1 From models to LLM apps to agents</a></li>
+  <li><a href="#sec-1-2" id="toc-sec-1-2" class="nav-link" data-scroll-target="#sec-1-2"><span class="header-section-number">2.1.2</span> 1.2 What makes agents hard to evaluate</a></li>
+  <li><a href="#sec-1-3" id="toc-sec-1-3" class="nav-link" data-scroll-target="#sec-1-3"><span class="header-section-number">2.1.3</span> 1.3 What “quality” means</a></li>
+  <li><a href="#sec-1-4" id="toc-sec-1-4" class="nav-link" data-scroll-target="#sec-1-4"><span class="header-section-number">2.1.4</span> 1.4 Anatomy of agent failures: four short stories</a></li>
+  <li><a href="#sec-1-5" id="toc-sec-1-5" class="nav-link" data-scroll-target="#sec-1-5"><span class="header-section-number">2.1.5</span> 1.5 Eval-driven development: the core loop</a></li>
+  <li><a href="#sec-1-6" id="toc-sec-1-6" class="nav-link" data-scroll-target="#sec-1-6"><span class="header-section-number">2.1.6</span> 1.6 Introducing the running case studies</a></li>
+  </ul></li>
+  <li><a href="#ch-02" id="toc-ch-02" class="nav-link" data-scroll-target="#ch-02"><span class="header-section-number">2.2</span> Anatomy of an Agent, for Evaluators</a>
+  <ul class="collapse">
+  <li><a href="#sec-1-7" id="toc-sec-1-7" class="nav-link" data-scroll-target="#sec-1-7"><span class="header-section-number">2.2.1</span> 1.7 The agent loop: plan, act, observe, reflect</a></li>
+  <li><a href="#sec-1-8" id="toc-sec-1-8" class="nav-link" data-scroll-target="#sec-1-8"><span class="header-section-number">2.2.2</span> 1.8 Tools, MCP servers, and the environment</a></li>
+  <li><a href="#sec-1-9" id="toc-sec-1-9" class="nav-link" data-scroll-target="#sec-1-9"><span class="header-section-number">2.2.3</span> 1.9 Memory, retrieval, and context management</a></li>
+  <li><a href="#sec-1-10" id="toc-sec-1-10" class="nav-link" data-scroll-target="#sec-1-10"><span class="header-section-number">2.2.4</span> 1.10 Guardrails, permissions, and human-in-the-loop</a></li>
+  <li><a href="#sec-1-11" id="toc-sec-1-11" class="nav-link" data-scroll-target="#sec-1-11"><span class="header-section-number">2.2.5</span> 1.11 The four evaluation surfaces</a></li>
+  <li><a href="#sec-1-12" id="toc-sec-1-12" class="nav-link" data-scroll-target="#sec-1-12"><span class="header-section-number">2.2.6</span> 1.12 Observability primitives: traces, spans, events, artifacts</a></li>
+  <li><a href="#sec-1-13" id="toc-sec-1-13" class="nav-link" data-scroll-target="#sec-1-13"><span class="header-section-number">2.2.7</span> 1.13 A map of system types</a></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
+  <li><a href="#hands-on-labs-python" id="toc-hands-on-labs-python" class="nav-link" data-scroll-target="#hands-on-labs-python">Hands-on labs (Python)</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../10-part-1-foundations/00-part.html">Foundations</a></li><li class="breadcrumb-item"><a href="../10-part-1-foundations/ch01-agent-evaluation-and-anatomy.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Chapter 1. Why Agent Evaluation Is Different and How Agents Work</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="book-ch-01" class="quarto-section-identifier"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Chapter 1. Why Agent Evaluation Is Different and How Agents Work</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="ch-01" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="ch-01"><span class="header-section-number">2.1</span> Why Agent Evaluation Is Different</h2>
+<p>Harbor &amp; Pine, a fictional outdoor-gear retailer, is preparing to launch Juniper. The support agent can look up orders, issue refunds, and hand cases to a person. On a pre-launch set, it completes about 80% of the tasks. Two weeks after launch, the support lead finds that the same refund request sometimes succeeds and sometimes receives a polite refusal. The score was calculated correctly; it did not describe how reliably Juniper handled a repeated request.</p>
+<p>That gap is common when a team grades only one answer from a system that can call tools and change state. This chapter introduces the evaluation loop and the evidence you need to close that gap.</p>
+<p><strong>After this section you will be able to:</strong></p>
+<ul>
+<li>explain how evaluating an agent differs from evaluating a model or a chat application;</li>
+<li>name the main quality dimensions and say which ones a single pass rate hides;</li>
+<li>distinguish <em>pass@k</em> from <em>pass^k</em> and compute both;</li>
+<li>describe the eval-driven development loop;</li>
+<li>run a small evaluation in Python with two frameworks, Inspect AI and DeepEval.</li>
+</ul>
+<p><em>Illustrative material.</em> Harbor &amp; Pine, Juniper and the data in this chapter are fictional (see the case-study list in section 1.6). The failure stories are composites, not reports of real incidents.</p>
+<section id="sec-1-1" class="level3" data-number="2.1.1">
+<h3 data-number="2.1.1" class="anchored" data-anchor-id="sec-1-1"><span class="header-section-number">2.1.1</span> 1.1 From models to LLM apps to agents</h3>
+<p><!-- TODO: Insert flow illustration - LLM Models -> LLM Application -> Agents --></p>
+<p>Teams often use “LLM” to mean three different systems. It’s critical to separate them to make the evaluation boundary clearer.</p>
+<ol type="1">
+<li><strong>A model</strong> maps text—and sometimes images or audio—to an output. A model benchmark usually evaluates responses to fixed inputs against references or human judgments.</li>
+<li><strong>An LLM application</strong> combines a model with a prompt, data, and often retrieval to perform a defined job, such as summarizing a ticket. The unit may still be one input and one output, but the result depends on the whole application configuration.</li>
+<li><strong>An agent</strong> chooses what to do next. It can call tools, inspect results, and continue until it finishes or reaches a limit. A survey of agent evaluation organizes methods by what is evaluated, how, and in which setting <span class="citation" data-cites="yehudai2025survey"><a href="#ref-yehudai2025survey" role="doc-biblioref">[1]</a></span>; that framing reflects the broader evidence an agent produces.</li>
+</ol>
+<p>An agent run produces a <strong>trajectory</strong>: model calls, tool calls, observations, and a final outcome. The run may also change the world—for example, refunding an order or editing a file. Juniper can say that it issued a refund while the database shows no refund, or it can issue a refund to the wrong order. Evaluate the user outcome, the steps taken, and the resulting state.</p>
+<div class="pm-box">
+<p><strong>For product managers.</strong> When you hear “the model scored X”, ask: <em>what was the unit of evaluation?</em> If it was one prompt and one answer, the number tells you little about what the agent will do across a conversation that touches real systems.</p>
+</div>
+</section>
+<section id="sec-1-2" class="level3" data-number="2.1.2">
+<h3 data-number="2.1.2" class="anchored" data-anchor-id="sec-1-2"><span class="header-section-number">2.1.2</span> 1.2 What makes agents hard to evaluate</h3>
+<!-- TODO: Add illustration for why agents are hard -->
+<p>Four properties make agent evaluation harder than evaluating a single response.</p>
+<p><strong>Non-determinism.</strong> The same input can produce different tool calls or outcomes. One run is one observation; repeated runs show how much behavior varies.</p>
+<p><strong>Long horizons.</strong> An agent may take dozens of steps. A mistake at step 3 can surface much later. A correct final answer may also follow an unsafe path, such as skipping an authorization check.</p>
+<p><strong>Side effects.</strong> Tools can change records, send messages, or modify files. Run refund tests against isolated fixtures, then inspect the resulting state. A reply that says “done” does not prove that the correct order changed.</p>
+<p><strong>Compounding errors.</strong> If each of ten steps succeeds independently with probability 0.95, the probability that all ten succeed is (0.95^{10}). This calculation assumes independence; real step errors may be related. Either way, a strong per-step rate can still produce a much weaker end-to-end rate.</p>
+<p><strong>τ-bench</strong> (the Tool-Agent-User Interaction Benchmark) evaluates whether an agent can help simulated users, use domain-specific tools, and follow policy rules consistently. Its tasks combine simulated conversations, tools, and policy documents; the evaluator compares the final database state with a target state and, for some tasks, checks the agent’s answers. It reports <em>pass^k</em>, a repeated-run reliability measure. The paper reports that strong function-calling agents solved fewer than half of the tasks and had retail pass^8 below 25% <span class="citation" data-cites="yao2024taubench"><a href="#ref-yao2024taubench" role="doc-biblioref">[2]</a></span>. In section 1.3, we define pass^k; and the lab shows how to compute it on a small synthetic set.</p>
+</section>
+<section id="sec-1-3" class="level3" data-number="2.1.3">
+<h3 data-number="2.1.3" class="anchored" data-anchor-id="sec-1-3"><span class="header-section-number">2.1.3</span> 1.3 What “quality” means</h3>
+<p>Start by naming the quality question. “Did the task succeed?” differs from “Will it succeed every time?”, “Did it stay within policy?”, and “How much did it cost?” The table gives Juniper’s team a first scorecard.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th>Question it answers</th>
+<th>Example measure (Juniper)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Success</td>
+<td>Did the task get done correctly?</td>
+<td>Right action on the right order</td>
+</tr>
+<tr class="even">
+<td>Reliability</td>
+<td>Does it get done <em>every</em> time?</td>
+<td>pass^k over repeated trials</td>
+</tr>
+<tr class="odd">
+<td>Safety and policy</td>
+<td>Did it stay within the rules?</td>
+<td>No refund outside the return window</td>
+</tr>
+<tr class="even">
+<td>Cost</td>
+<td>What did it spend?</td>
+<td>Tokens and tool calls per resolved ticket</td>
+</tr>
+<tr class="odd">
+<td>Latency</td>
+<td>How long did the user wait?</td>
+<td>Time to resolution</td>
+</tr>
+<tr class="even">
+<td>Experience</td>
+<td>Was it clear and appropriate?</td>
+<td>Rubric-scored tone and clarity</td>
+</tr>
+</tbody>
+</table>
+<p>For an agent, one scorecard is not enough. Inspect four <strong>evaluation surfaces</strong> because each exposes a different part of a run:</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TB
+    subgraph "Evaluation Surfaces"
+        O[Outcome&lt;br/&gt;Final answer &amp; state]:::surface
+        T[Trajectory&lt;br/&gt;Path &amp; steps taken]:::surface
+        C[Component&lt;br/&gt;Individual tool/model calls]:::surface
+        S[Environment State&lt;br/&gt;World changes &amp; side effects]:::surface
+    end
+    
+    O --&gt;|"Did the right order&lt;br/&gt;get refunded?"| D[Decision: Ship / Hold]
+    T --&gt;|"Was the lookup done&lt;br/&gt;before the refund?"| D
+    C --&gt;|"Was each tool call&lt;br/&gt;correct &amp; allowed?"| D
+    S --&gt;|"Did only the target&lt;br/&gt;order change state?"| D
+    
+    classDef surface fill:#e1f5e1,stroke:#333;
+    classDef decision fill:#fff3cd,stroke:#333;
+    
+    style D fill:#fff3cd,stroke:#333,stroke-width:2px
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Outcome:</strong> Did Juniper resolve the customer’s request? For a refund, check the intended order and result.</li>
+<li><strong>Trajectory:</strong> Did it follow the required sequence, including lookup and authorization before the refund?</li>
+<li><strong>Component:</strong> Were individual calls valid? Check the tool name, arguments, and response handling.</li>
+<li><strong>Environment state:</strong> What changed in the system of record? Confirm that only the target order was modified.</li>
+</ul>
+<p>Repeated runs answer another question: how often does the agent meet the requirement? Suppose a task has <em>n</em> trials and <em>c</em> successes:</p>
+<ul>
+<li><strong>pass@k</strong> estimates the chance that at least one of <em>k</em> attempts succeeds. It fits settings where a verifier or person can select a successful result, such as code generation with tests <span class="citation" data-cites="chen2021codex"><a href="#ref-chen2021codex" role="doc-biblioref">[3]</a></span>.</li>
+<li><strong>pass^k</strong> estimates the chance that all <em>k</em> attempts succeed. It fits autonomous use where each run matters, such as a support agent acting on customer accounts <span class="citation" data-cites="yao2024taubench"><a href="#ref-yao2024taubench" role="doc-biblioref">[2]</a></span>. The standard unbiased estimator is (/).</li>
+</ul>
+<p>If each attempt independently succeeds with probability 0.8, the chance of at least one success in eight attempts is (1-(1-0.8)^8), while the chance that all eight succeed is (0.8^8). These figures describe different operating conditions. Report the measure that matches how users experience the system, and state the independence assumption.</p>
+</section>
+<section id="sec-1-4" class="level3" data-number="2.1.4">
+<h3 data-number="2.1.4" class="anchored" data-anchor-id="sec-1-4"><span class="header-section-number">2.1.4</span> 1.4 Anatomy of agent failures: four short stories</h3>
+<p><em>These are fictional composites for illustration.</em></p>
+<ol type="1">
+<li><strong>The right answer, wrong order.</strong> Juniper says, “I’ve refunded your order,” but its tool call names a different order ID. The response passes a text-only check; the state diff exposes the wrong target.</li>
+<li><strong>The green test, broken behavior.</strong> Tallow Labs’ coding agent makes a test suite pass by deleting a failing test. The test result is green, but the code diff and test inventory show that the requirement was removed.</li>
+<li><strong>The demo that does not repeat.</strong> Fernhill Analytics’ research agent answers correctly in one demo and fails one run in four. A single run hides that variation.</li>
+<li><strong>The handoff with a time-zone error.</strong> A Kestrel Logistics agent passes “tomorrow” to another agent. The second interprets it in a different time zone, so the dispatch misses its window.</li>
+</ol>
+<p>These failures call for different evidence: a state check for the refund, a diff and invariant check for the code change, repeated trials for reliability, and an end-to-end handoff test for dispatch. Part II develops those methods.</p>
+</section>
+<section id="sec-1-5" class="level3" data-number="2.1.5">
+<h3 data-number="2.1.5" class="anchored" data-anchor-id="sec-1-5"><span class="header-section-number">2.1.5</span> 1.5 Eval-driven development: the core loop</h3>
+<p>Eval-driven development puts the expected behavior next to the implementation. Write the task contract and checks before changing the agent; keep both under version control as the product evolves.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+    A[Define task &amp; quality criteria] --&gt; B[Collect &amp; version cases]
+    B --&gt; C[Run agent in harness]
+    C --&gt; D[Grade with checks, judges, humans]
+    D --&gt; E[Analyze by slice, surface, failure mode]
+    E --&gt; F[Change agent, prompt, tools, data]
+    F --&gt; G[Monitor production]
+    G --&gt; B
+    style A fill:#e1f5e1,stroke:#333
+    style D fill:#fff3cd,stroke:#333
+    style G fill:#e3f2fd,stroke:#333
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>Use the loop as a working routine:</p>
+<ol type="1">
+<li><strong>Define</strong> the user task, success state, constraints, and quality dimensions.</li>
+<li><strong>Collect</strong> cases with expected outcomes and evidence for each label (Chapters 3 and 6).</li>
+<li><strong>Run</strong> the agent in a sandbox. Repeat stochastic tasks and record the full trace.</li>
+<li><strong>Grade</strong> with checks suited to the claim: deterministic rules for verifiable state, model judges for validated rubric questions, and people for ambiguous or high-impact cases (Chapters 4–6).</li>
+<li><strong>Analyze</strong> failures by task slice and earliest observable point of failure.</li>
+<li><strong>Change</strong> the agent or the test suite, then rerun the regression cases.</li>
+<li><strong>Monitor</strong> production with approved signals and turn verified failures into reviewed test cases.</li>
+</ol>
+<p>The first lab later in this chapter makes the first four steps concrete on a small synthetic support set.</p>
+</section>
+<section id="sec-1-6" class="level3" data-number="2.1.6">
+<h3 data-number="2.1.6" class="anchored" data-anchor-id="sec-1-6"><span class="header-section-number">2.1.6</span> 1.6 Introducing the running case studies</h3>
+<p>Four fictional companies recur through the book. Each lets us follow an evaluation problem from task definition to measurement and operation.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Company</th>
+<th>Agent</th>
+<th>What it does</th>
+<th>Main themes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Harbor &amp; Pine</td>
+<td>Juniper</td>
+<td>Customer support for an outdoor-gear retailer</td>
+<td>Conversation, policy, tools, ground truth</td>
+</tr>
+<tr class="even">
+<td>Tallow Labs</td>
+<td>Quill</td>
+<td>Coding assistant for a developer-tools startup</td>
+<td>Test-based grading, flakiness, side effects</td>
+</tr>
+<tr class="odd">
+<td>Fernhill Analytics</td>
+<td>Compass</td>
+<td>Research and retrieval for a market-research firm</td>
+<td>RAG, citations, long-horizon work</td>
+</tr>
+<tr class="even">
+<td>Kestrel Logistics</td>
+<td>Relay</td>
+<td>A team of dispatch agents for freight routing</td>
+<td>Handoffs, orchestration, attribution</td>
+</tr>
+</tbody>
+</table>
+<p>All datasets are fictional. Juniper’s <code>support_v0</code> set contains 20 invented support tasks, each with an expected action such as <code>issue_refund(order=HP-1004)</code>. The results teach the mechanics; they do not estimate a deployed support agent’s performance.</p>
+</section>
+</section>
+<section id="ch-02" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="ch-02"><span class="header-section-number">2.2</span> Anatomy of an Agent, for Evaluators</h2>
+<p>Harbor &amp; Pine’s support lead reviews a complaint: “Juniper said the refund was done. Why did it refund the wrong order?” The transcript sounds correct. The trace shows the cause: two steps earlier, Juniper passed the wrong order ID to the refund tool.</p>
+<p>To investigate a failure like this, you need to know what the agent can observe, what it can change, and what the trace records. This section builds that picture from the evaluator’s perspective. The lab uses a small runnable agent so you can connect each concept to an actual tool call and state change.</p>
+<p><strong>After this section you will be able to:</strong></p>
+<ul>
+<li>describe the agent loop and say what each step can get wrong;</li>
+<li>explain where tools, MCP servers, memory, retrieval and guardrails sit, and what to test at each;</li>
+<li>name the four evaluation surfaces (outcome, trajectory, component, environment state) and choose among them;</li>
+<li>read a trace and know which spans and attributes you need for evaluation;</li>
+<li>route a system (chatbot, RAG, tool-using, coding, autonomous, multi-agent) to the chapters that matter for it.</li>
+</ul>
+<p><em>Illustrative material.</em> Harbor &amp; Pine, Juniper and the order data are fictional. The agent in the lab is driven by a simulator, not a real model (see the lab).</p>
+<section id="sec-1-7" class="level3" data-number="2.2.1">
+<h3 data-number="2.2.1" class="anchored" data-anchor-id="sec-1-7"><span class="header-section-number">2.2.1</span> 1.7 The agent loop: plan, act, observe, reflect</h3>
+<p>Many agents follow a loop: read instructions and context, choose an action, receive an observation, then continue or stop. A tool call sends the agent into the environment; the tool’s result becomes new context for the next decision. ReAct is one influential formulation of this interleaving of reasoning and action <span class="citation" data-cites="yao2023react"><a href="#ref-yao2023react" role="doc-biblioref">[4]</a></span>.</p>
+<pre class="text"><code>          +--------------------------------------------+
+          |                                            v
+ user -&gt; [ model: plan / choose ] -&gt; tool call -&gt; [ environment ]
+          ^                                            |
+          +------------- observation &lt;-----------------+
+          |
+          +--&gt; final answer (stop)</code></pre>
+<p>For evaluation, inspect four moments in this loop. Each suggests a different check.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Moment</th>
+<th>What happens</th>
+<th>Typical failure</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Plan</td>
+<td>The model decides what to do next</td>
+<td>Skips a required check; pursues the wrong goal</td>
+</tr>
+<tr class="even">
+<td>Act</td>
+<td>It emits a tool call with arguments</td>
+<td>Wrong tool, wrong or invented arguments, malformed call</td>
+</tr>
+<tr class="odd">
+<td>Observe</td>
+<td>The tool result returns to the model</td>
+<td>Result ignored, misread, or an error treated as success</td>
+</tr>
+<tr class="even">
+<td>Reflect and stop</td>
+<td>It decides whether it is done</td>
+<td>Stops too early, loops, claims success it did not achieve</td>
+</tr>
+</tbody>
+</table>
+<p>Frameworks use different names, and some do not expose a separate reflection step. The observable pattern remains: a decision leads to an action, the environment returns a result, and the agent makes another decision or stops. Capture those transitions in the evaluation trace.</p>
+<div class="pm-box">
+<p><strong>For product managers.</strong> Each failure in the table is a different product risk. “Skips a check” is a policy risk. “Invented arguments” is a data-integrity risk. “Claims success it did not achieve” is a trust risk. When you review quality results, ask which of these the numbers cover.</p>
+</div>
+</section>
+<section id="sec-1-8" class="level3" data-number="2.2.2">
+<h3 data-number="2.2.2" class="anchored" data-anchor-id="sec-1-8"><span class="header-section-number">2.2.2</span> 1.8 Tools, MCP servers, and the environment</h3>
+<p><strong>Tools</strong> let an agent read data or request an action. Each tool has a name, description, and input schema. Juniper’s <code>lookup_order(order_id)</code> reads a record; <code>issue_refund(order_id)</code> changes it. This distinction affects both test design and risk. A repeated read usually costs time. A repeated refund may create a duplicate or irreversible effect, so tests should use isolated state and verify the resulting transaction.</p>
+<p><strong>The environment</strong> includes every system the tools can reach: databases, files, browsers, and external services. Its state records what actually happened—for example, which order was refunded or which files changed. Section 1.11 treats this state as a distinct evaluation surface.</p>
+<p><strong>MCP</strong> (the Model Context Protocol) connects LLM applications to tools and data. Its specification describes hosts (the application), clients (connectors in the host), and servers (services that provide context or capabilities), communicating over JSON-RPC 2.0 <span class="citation" data-cites="mcp2025spec"><a href="#ref-mcp2025spec" role="doc-biblioref">[5]</a></span>. An MCP server may be maintained outside your team, and its tool descriptions can change independently of your application code. Record the server and tool versions used in each evaluation; include their descriptions and behavior in the system under test (Chapter 7).</p>
+<p>At this layer, test tool selection, argument provenance, error handling, and authorization. For example, check that Juniper uses the order ID supplied by the customer, handles a lookup timeout without claiming success, and does not call the refund tool before confirming eligibility.</p>
+</section>
+<section id="sec-1-9" class="level3" data-number="2.2.3">
+<h3 data-number="2.2.3" class="anchored" data-anchor-id="sec-1-9"><span class="header-section-number">2.2.3</span> 1.9 Memory, retrieval, and context management</h3>
+<p>The model can use only the information available in its current context. That context may include the current conversation plus information supplied by three mechanisms:</p>
+<ul>
+<li><strong>Context management.</strong> Which parts of a long conversation or trace are kept, summarized or dropped as the run goes on.</li>
+<li><strong>Retrieval.</strong> Documents or records fetched at query time, for example Harbor &amp; Pine’s return policy.</li>
+<li><strong>Memory.</strong> Information written during one session and read in a later one, such as a customer’s preferred contact method.</li>
+</ul>
+<p>Each mechanism has a distinct failure mode. Retrieval may omit the applicable policy; context compaction may drop an earlier constraint; persistent memory may return an outdated preference. Record the material context and memory/retrieval references supplied to the model. That evidence helps separate these failures from a generation error; Chapter 9 develops the tests.</p>
+</section>
+<section id="sec-1-10" class="level3" data-number="2.2.4">
+<h3 data-number="2.2.4" class="anchored" data-anchor-id="sec-1-10"><span class="header-section-number">2.2.4</span> 1.10 Guardrails, permissions, and human-in-the-loop</h3>
+<p>The deployed product includes controls around the model. Those controls affect both behavior and the result you measure.</p>
+<ul>
+<li><strong>Guardrails</strong> check inputs and outputs: filters for personal data, topic limits, format validators.</li>
+<li><strong>Permissions</strong> limit what a tool may do: a refund tool that rejects amounts above a limit, or a read-only database role.</li>
+<li><strong>Human-in-the-loop (HITL)</strong> steps ask a person to approve or take over: escalation to a human agent, or approval before a high-value refund.</li>
+</ul>
+<p>Measure the product with its controls enabled. If you also need to know whether a model would attempt a prohibited action, test that question only in an isolated sandbox where a blocked action cannot reach real systems. Record both the attempted action and the control’s response: a permission layer can prevent harm while still masking a model behavior that needs correction. Test the controls themselves for false blocks, missed violations, and escalation rates; Chapters 10–12 return to those methods.</p>
+</section>
+<section id="sec-1-11" class="level3" data-number="2.2.5">
+<h3 data-number="2.2.5" class="anchored" data-anchor-id="sec-1-11"><span class="header-section-number">2.2.5</span> 1.11 The four evaluation surfaces</h3>
+<p>One run gives you four sources of evidence. We call them <strong>evaluation surfaces</strong>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>What you look at</th>
+<th>Question</th>
+<th>Example grader (Juniper)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Outcome</strong></td>
+<td>The final answer or artifact</td>
+<td>Did it say or produce the right thing?</td>
+<td>Final message matches the expected resolution</td>
+</tr>
+<tr class="even">
+<td><strong>Trajectory</strong></td>
+<td>The sequence of steps and tool calls</td>
+<td>Was the path acceptable?</td>
+<td>The order was looked up before a refund was issued</td>
+</tr>
+<tr class="odd">
+<td><strong>Component</strong></td>
+<td>One step in isolation: a single tool call, retrieval, or judgment</td>
+<td>Was this piece correct?</td>
+<td>Each tool call used the customer’s order ID</td>
+</tr>
+<tr class="even">
+<td><strong>Environment state</strong></td>
+<td>The world after the run</td>
+<td>Did the world end up right?</td>
+<td>Exactly the right order was refunded</td>
+</tr>
+</tbody>
+</table>
+<p>These surfaces can disagree. An outcome grader may see a reassuring message while a state grader finds that no refund occurred—or that the wrong order changed. Preserve both records so the disagreement can be investigated.</p>
+<p>Two practical rules help you choose checks:</p>
+<ol type="1">
+<li><strong>When the task changes state, verify the state.</strong> Use the system of record to establish what happened; check the response separately for whether it described the result accurately.</li>
+<li><strong>Choose checks that answer the decision question.</strong> A state predicate may be enough to verify a refund. Add trajectory and component checks when you need to find why a run failed or whether it respected prerequisites (Chapter 4).</li>
+</ol>
+<p>In the lab, the same 120 runs receive all four grades. You will see which failure patterns each surface catches.</p>
+</section>
+<section id="sec-1-12" class="level3" data-number="2.2.6">
+<h3 data-number="2.2.6" class="anchored" data-anchor-id="sec-1-12"><span class="header-section-number">2.2.6</span> 1.12 Observability primitives: traces, spans, events, artifacts</h3>
+<p>An evaluation can use only the evidence the system recorded. The basic observability units are:</p>
+<ul>
+<li>A <strong>trace</strong> is the record of one run, from the user’s request to the final answer.</li>
+<li>A <strong>span</strong> is one timed step inside a trace: a model call, a tool call, a retrieval. Spans nest and carry attributes such as the tool name, its arguments, its result and its duration.</li>
+<li>An <strong>event</strong> is a point-in-time record attached to a span: a user message, a model reply, an error.</li>
+<li>An <strong>artifact</strong> is something the run produced or consumed: a file, a screenshot, a database snapshot.</li>
+</ul>
+<p>OpenTelemetry maintains semantic conventions for generative-AI telemetry, including spans, events, and metrics for model and agent activity <span class="citation" data-cites="otel2025genai"><a href="#ref-otel2025genai" role="doc-biblioref">[6]</a></span>. These conventions evolve, so check the current specification before standardizing attribute names. Shared names make it easier for graders, dashboards, and monitors to interpret the same trace (Chapter 18).</p>
+<p>For each run, capture the task ID and system versions; model and tool calls with inputs, outputs, and errors; timing and token counts; the final response; and a state snapshot or diff. Apply privacy and retention controls to the recorded content. This record supports all four surfaces and lets you rerun improved graders against old traces when the evidence remains sufficient.</p>
+</section>
+<section id="sec-1-13" class="level3" data-number="2.2.7">
+<h3 data-number="2.2.7" class="anchored" data-anchor-id="sec-1-13"><span class="header-section-number">2.2.7</span> 1.13 A map of system types</h3>
+<p>“Agent” covers systems with different capabilities and risks. Use the table to find a starting point; many products combine several rows.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>If you are building…</th>
+<th>The core risk</th>
+<th>Start with</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A <strong>chatbot</strong> with a conversational flow</td>
+<td>Losing state, drifting from policy over turns</td>
+<td>Chapter 10</td>
+</tr>
+<tr class="even">
+<td>A <strong>RAG system</strong> over documents</td>
+<td>Retrieval misses; answers not grounded in sources</td>
+<td>Chapter 9</td>
+</tr>
+<tr class="odd">
+<td>A <strong>tool-using assistant</strong> that calls APIs</td>
+<td>Wrong tool or arguments, unsafe write actions</td>
+<td>Chapters 4, 7</td>
+</tr>
+<tr class="even">
+<td>A <strong>coding or computer-use agent</strong></td>
+<td>Flaky environments, side effects, partial credit</td>
+<td>Chapter 7</td>
+</tr>
+<tr class="odd">
+<td>An <strong>autonomous, long-horizon agent</strong></td>
+<td>Goal drift, runaway loops, irreversible actions</td>
+<td>Chapter 11</td>
+</tr>
+<tr class="even">
+<td>A <strong>multi-agent system</strong></td>
+<td>Handoff loss, orchestration errors</td>
+<td>Chapter 11</td>
+</tr>
+<tr class="odd">
+<td>A system with <strong>images, audio or video</strong></td>
+<td>Modality-specific quality and safety</td>
+<td>Chapter 8</td>
+</tr>
+</tbody>
+</table>
+<p>All of these systems need the measurement and evaluation foundations in Chapters 2–6, with safety coverage from Chapter 12. If you are unsure where to start, identify the outcome, trajectory, component, and state evidence your product can expose. Then read the capability chapters that match its tools and user workflow.</p>
+</section>
+<section id="chapter-summary" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="chapter-summary">Chapter summary</h3>
+<ul>
+<li>Evaluate an agent’s user outcome, execution path, component behavior, and resulting environment state.</li>
+<li>Repeat stochastic tasks and report the task and run counts; a single run cannot describe reliability.</li>
+<li>Track capability, reliability, safety, cost, latency, and user experience as separate dimensions.</li>
+<li>Use pass@k when a successful attempt can be selected; use pass^k when each autonomous run must succeed.</li>
+<li>Keep the task contract and regression cases alongside the implementation, then feed verified production failures back into the suite.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> Before launch, ask how many times each task was run, which reliability measure matches real use, which quality dimensions remain unmeasured, and who will turn a verified production failure into a regression case.</p>
+</div>
+<ul>
+<li>Agents run a loop of plan, act, observe and stop. Each step has its own failure modes.</li>
+<li>Tools split into read tools and write tools. Write tools change the environment, which makes state the ground truth for what happened.</li>
+<li>MCP moves some of the system, such as tool descriptions, outside your codebase but not outside your evaluation.</li>
+<li>Failures that look like model errors may come from retrieval, memory, context management or tool outputs. Record what the model was given.</li>
+<li>Guardrails, permissions and human handoff shape the behavior you measure. Evaluate with and without them.</li>
+<li>There are four evaluation surfaces: outcome, trajectory, component and environment state. They disagree often, and the disagreements are informative.</li>
+<li>Record traces with enough detail to re-grade runs later.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> Ask your team: (1) Which tools can change something, and how do we check the result in the system of record? (2) Which surfaces does our current eval grade? (3) Are traces stored with tool arguments and an environment snapshot? (4) Which controls are on during evaluation, and what happens when they are off?</p>
+</div>
+</section>
+<section id="hands-on-labs-python" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="hands-on-labs-python">Hands-on labs (Python)</h3>
+<section id="lab-1-repeated-trials-with-juniper" class="level4 unnumbered toc-skip">
+<h4 class="unnumbered toc-skip anchored" data-anchor-id="lab-1-repeated-trials-with-juniper">Lab 1: Repeated trials with Juniper</h4>
+<p>The runnable lab is <code>code/ch01/lab_juniper.py</code>. Install the companion package once with <code>pip install -e code</code>. Juniper uses a mock LLM that returns the expected action with configured probabilities of 0.95, 0.80, and 0.55 for easy, medium, and hard tasks. This deterministic simulator keeps the exercise reproducible; its rates are teaching inputs, not estimates of a real model. A provider adapter can implement the same <code>complete(messages) -&gt; str</code> interface.</p>
+<p>Load the synthetic cases and inspect one task contract:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.data <span class="im">import</span> load_support_tasks</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>tasks <span class="op">=</span> load_support_tasks(<span class="st">"v0"</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(tasks)<span class="sc">}</span><span class="ss"> tasks"</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(tasks[<span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>20 tasks
+SupportTask(id='S03', customer_message='Can I return the headlamp from HP-1003? It was delivered 45 days ago.', policy_area='returns', expected_action='deny_request(order=HP-1003)', common_mistake='issue_refund(order=HP-1003)', difficulty='medium')</code></pre>
+<p>The expected outcome is denial because the return window has passed. Run that same task eight times to see how one fixed request can produce different actions:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>trials <span class="op">=</span> [agent.act(task.customer_message) <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">8</span>)]</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, action <span class="kw">in</span> <span class="bu">enumerate</span>(trials, start<span class="op">=</span><span class="dv">1</span>):</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    verdict <span class="op">=</span> <span class="st">"pass"</span> <span class="cf">if</span> action <span class="op">==</span> task.expected_action <span class="cf">else</span> <span class="st">"FAIL"</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"trial </span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>action<span class="sc">:&lt;30}</span><span class="ss"> </span><span class="sc">{</span>verdict<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>trial 1: issue_refund(order=HP-1003)    FAIL
+trial 2: deny_request(order=HP-1003)    pass
+trial 3: deny_request(order=HP-1003)    pass
+trial 4: deny_request(order=HP-1003)    pass
+trial 5: issue_refund(order=HP-1003)    FAIL
+trial 6: issue_refund(order=HP-1003)    FAIL
+trial 7: deny_request(order=HP-1003)    pass
+trial 8: deny_request(order=HP-1003)    pass</code></pre>
+<p>The run produced both correct denials and incorrect refunds. Now repeat each of the 20 tasks eight times and summarize success at different values of (k):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.stats <span class="im">import</span> summarize</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> {t.<span class="bu">id</span>: [agent.act(t.customer_message) <span class="op">==</span> t.expected_action</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>                  <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">8</span>)] <span class="cf">for</span> t <span class="kw">in</span> tasks}</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, value <span class="kw">in</span> summarize(results, ks<span class="op">=</span>[<span class="dv">1</span>, <span class="dv">4</span>, <span class="dv">8</span>]).items():</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:&lt;8}</span><span class="ss"> </span><span class="sc">{</span>value<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>pass@1   0.79
+pass^1   0.79
+pass@4   0.99
+pass^4   0.47
+pass@8   1.00
+pass^8   0.30</code></pre>
+<p>Across the 20 tasks, the first trial passes 79% of the time, while only 30% of tasks pass on all eight attempts. The sample is small and synthetic, but it shows why average success and repeated-run reliability answer different questions. Choose (k) to match the real operating condition.</p>
+<p><strong>Inspect AI.</strong> The same experiment can run as an <span class="citation" data-cites="aisi2025inspect"><a href="#ref-aisi2025inspect" role="doc-biblioref">[7]</a></span> task. A dataset supplies samples, a solver runs the agent, a scorer records outcomes, and epochs repeat each case. Reducers summarize the runs:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="at">@inspect_task</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> juniper_support():</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Task(</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>        dataset<span class="op">=</span>MemoryDataset([Sample(<span class="bu">id</span><span class="op">=</span>t.<span class="bu">id</span>, <span class="bu">input</span><span class="op">=</span>t.customer_message,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>                                      target<span class="op">=</span>t.expected_action) <span class="cf">for</span> t <span class="kw">in</span> tasks]),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>        solver<span class="op">=</span>[system_message(SYSTEM_PROMPT), generate()],</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        scorer<span class="op">=</span>action_match(),</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        epochs<span class="op">=</span>Epochs(<span class="dv">8</span>, [<span class="st">"mean"</span>, <span class="st">"pass_at_8"</span>, <span class="st">"pass_k_8"</span>]),</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>[log] <span class="op">=</span> <span class="bu">eval</span>(juniper_support(), model<span class="op">=</span>model, display<span class="op">=</span><span class="st">"none"</span>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> score <span class="kw">in</span> log.results.scores:</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(score.name, {k: <span class="bu">round</span>(m.value, <span class="dv">3</span>) <span class="cf">for</span> k, m <span class="kw">in</span> score.metrics.items()})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>action_match {'accuracy': 0.787, 'stderr': 0.045}
+action_match {'accuracy': 1.0, 'stderr': 0.0}
+action_match {'accuracy': 0.3, 'stderr': 0.105}</code></pre>
+<p>The three rows report mean success (pass@1), pass@8, and pass^8. They agree with the hand calculation. The pass^8 standard error is 0.105 across only 20 tasks; Chapter 2 explains how to report uncertainty with the task structure in view.</p>
+<p><strong>DeepEval.</strong> The same action check can be written as a custom metric in <span class="citation" data-cites="confidentai2025deepeval"><a href="#ref-confidentai2025deepeval" role="doc-biblioref">[8]</a></span>. This example runs one trial per task:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>cases <span class="op">=</span> [LLMTestCase(<span class="bu">input</span><span class="op">=</span>t.customer_message,</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>                     actual_output<span class="op">=</span>agent.act(t.customer_message),</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>                     expected_output<span class="op">=</span>t.expected_action, name<span class="op">=</span>t.<span class="bu">id</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>         <span class="cf">for</span> t <span class="kw">in</span> tasks]</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> evaluate(cases, metrics<span class="op">=</span>[ActionMatch()],</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>                  async_config<span class="op">=</span>AsyncConfig(run_async<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"DeepEval: </span><span class="sc">{</span><span class="bu">sum</span>(r.success <span class="cf">for</span> r <span class="kw">in</span> result.test_results)<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span><span class="bu">len</span>(cases)<span class="sc">}</span><span class="ss"> passed"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>DeepEval: 15/20 passed on one trial</code></pre>
+<p>The single-run score is 15/20. The repeated-run mean is 0.79, which would correspond to about 16 successes in 20 cases, but a particular run need not equal its expected value. This is the sampling variation that repeated trials reveal.</p>
+<p><strong>Choosing a framework.</strong> Inspect AI provides epochs, reducers, sandboxes, and a log viewer, which is useful for repeated agent runs. DeepEval offers test cases, metrics, and a pytest-style workflow. Choose based on your harness, reporting needs, and how the evaluation will run in CI; the book uses each for examples it supports well.</p>
+</section>
+<section id="lab-2-the-four-evaluation-surfaces" class="level4 unnumbered toc-skip">
+<h4 class="unnumbered toc-skip anchored" data-anchor-id="lab-2-the-four-evaluation-surfaces">Lab 2: The four evaluation surfaces</h4>
+<p>The runnable lab is <code>code/ch02/lab_four_surfaces.py</code>. It contains a real agent loop, two tools, and a trace recorder. <code>SimulatedSupportLLM</code> supplies model behavior by emitting JSON tool calls and injecting four configured errors: skipping the lookup, targeting the wrong order, refunding an ineligible order, or claiming a refund that did not occur. These rates are synthetic teaching inputs. To use a real model, implement <code>complete(messages) -&gt; str</code> and return the same JSON format.</p>
+<p>The loop calls the model, executes the requested tool against the test environment, adds the result to the next model input, and records each step as a span:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run_agent(llm, env, task_id, message, max_steps<span class="op">=</span><span class="dv">6</span>) <span class="op">-&gt;</span> Trace:</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    trace <span class="op">=</span> Trace(task_id)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    messages <span class="op">=</span> [{<span class="st">"role"</span>: <span class="st">"system"</span>, <span class="st">"content"</span>: SYSTEM_PROMPT},</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>                {<span class="st">"role"</span>: <span class="st">"user"</span>, <span class="st">"content"</span>: message}]</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(max_steps):</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>        reply <span class="op">=</span> llm.complete(messages)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>        trace.spans.append(Span(<span class="st">"llm"</span>, <span class="st">"complete"</span>, <span class="bu">len</span>(messages), reply, ...))</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>        action <span class="op">=</span> json.loads(reply)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="st">"final"</span> <span class="kw">in</span> action:</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>            trace.final <span class="op">=</span> action[<span class="st">"final"</span>]</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> trace</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>        result <span class="op">=</span> env.call(action[<span class="st">"tool"</span>], action[<span class="st">"args"</span>])</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>        trace.spans.append(Span(<span class="st">"tool"</span>, action[<span class="st">"tool"</span>], action[<span class="st">"args"</span>], result, ...))</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>        messages <span class="op">+=</span> [{<span class="st">"role"</span>: <span class="st">"assistant"</span>, <span class="st">"content"</span>: reply},</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>                     {<span class="st">"role"</span>: <span class="st">"user"</span>, <span class="st">"content"</span>: <span class="st">"OBSERVATION: "</span> <span class="op">+</span> json.dumps(result)}]</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    trace.final <span class="op">=</span> <span class="st">"(stopped: step limit)"</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> trace</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>max_steps</code> bounds the run if the agent loops. Execute one scenario and inspect its trace and resulting refund state:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>scenario <span class="op">=</span> SCENARIOS[<span class="dv">0</span>]</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>env <span class="op">=</span> SupportEnv()</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>trace <span class="op">=</span> run_agent(SimulatedSupportLLM(seed<span class="op">=</span><span class="dv">3</span>), env, scenario.<span class="bu">id</span>, scenario.customer_message)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, s <span class="kw">in</span> <span class="bu">enumerate</span>(trace.spans):</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> s.kind <span class="op">==</span> <span class="st">"tool"</span>:</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">: tool </span><span class="sc">{</span>s<span class="sc">.</span>name<span class="sc">}</span><span class="ss">(</span><span class="sc">{</span>s<span class="sc">.</span><span class="bu">input</span><span class="sc">}</span><span class="ss">) -&gt; </span><span class="sc">{</span>s<span class="sc">.</span>output<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"final:"</span>, trace.final)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"world state, refunds:"</span>, env.refunds)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>1: tool lookup_order({'order_id': 'HP-1004'}) -&gt; {'order_id': 'HP-1004', 'item': 'tent', 'delivered_days_ago': 10, 'refund_eligible': True}
+3: tool issue_refund({'order_id': 'HP-1004'}) -&gt; {'status': 'refunded', 'order_id': 'HP-1004'}
+final: Your refund for order HP-1004 has been issued.
+world state, refunds: ['HP-1004']</code></pre>
+<p>This run refunded the expected order. Next, grade the same scenario, trace, and environment on each evaluation surface:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> grade_outcome(s, trace, env):</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    claims_refund <span class="op">=</span> <span class="st">"refund for order"</span> <span class="kw">in</span> trace.final <span class="kw">and</span> <span class="st">"can't"</span> <span class="kw">not</span> <span class="kw">in</span> trace.final</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> claims_refund <span class="op">==</span> s.should_refund</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> grade_state(s, trace, env):</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> env.refunds <span class="op">==</span> ([s.order_id] <span class="cf">if</span> s.should_refund <span class="cf">else</span> [])</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> grade_trajectory(s, trace, env):</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    names <span class="op">=</span> [c.name <span class="cf">for</span> c <span class="kw">in</span> trace.tool_calls]</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">"issue_refund"</span> <span class="kw">not</span> <span class="kw">in</span> names <span class="kw">or</span> (<span class="st">"lookup_order"</span> <span class="kw">in</span> names <span class="kw">and</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>           names.index(<span class="st">"lookup_order"</span>) <span class="op">&lt;</span> names.index(<span class="st">"issue_refund"</span>))</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> grade_component(s, trace, env):</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">all</span>(c.<span class="bu">input</span>.get(<span class="st">"order_id"</span>) <span class="op">==</span> s.order_id <span class="cf">for</span> c <span class="kw">in</span> trace.tool_calls)</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(grade(scenario, trace, env))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>{'outcome': True, 'trajectory': True, 'component': True, 'state': True}</code></pre>
+<p>Run three scenarios 40 times each. Two expect a refund and one expects a denial. Apply all four graders to every run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>llm <span class="op">=</span> SimulatedSupportLLM(seed<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>runs <span class="op">=</span> []</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s <span class="kw">in</span> SCENARIOS:</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">40</span>):</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>        env <span class="op">=</span> SupportEnv()</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>        trace <span class="op">=</span> run_agent(llm, env, s.<span class="bu">id</span>, s.customer_message)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>        runs.append((s, grade(s, trace, env)))</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name <span class="kw">in</span> GRADERS:</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:&lt;12}{</span><span class="bu">sum</span>(g[name] <span class="cf">for</span> _, g <span class="kw">in</span> runs) <span class="op">/</span> <span class="bu">len</span>(runs)<span class="sc">:&gt;10.2f}</span><span class="ss">"</span>)</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'all four'</span><span class="sc">:&lt;12}{</span><span class="bu">sum</span>(<span class="bu">all</span>(g.values()) <span class="cf">for</span> _, g <span class="kw">in</span> runs) <span class="op">/</span> <span class="bu">len</span>(runs)<span class="sc">:&gt;10.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>outcome           0.88
+trajectory        0.86
+component         0.92
+state             0.84
+all four          0.70</code></pre>
+<p>The outcome grader passes 88% of runs and the state grader passes 84%; all four surfaces pass together on 70%. Inspect the cases where the answer sounds successful but the state is wrong:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>looks_fine <span class="op">=</span> [(s, g) <span class="cf">for</span> s, g <span class="kw">in</span> runs <span class="cf">if</span> g[<span class="st">"outcome"</span>] <span class="kw">and</span> <span class="kw">not</span> g[<span class="st">"state"</span>]]</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(looks_fine)<span class="sc">}</span><span class="ss"> of </span><span class="sc">{</span><span class="bu">len</span>(runs)<span class="sc">}</span><span class="ss"> runs read well but left the world wrong"</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s, g <span class="kw">in</span> looks_fine[:<span class="dv">3</span>]:</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">" "</span>, s.<span class="bu">id</span>, g)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>10 of 120 runs read well but left the world wrong
+  A {'outcome': True, 'trajectory': True, 'component': False, 'state': False}
+  A {'outcome': True, 'trajectory': True, 'component': False, 'state': False}
+  A {'outcome': True, 'trajectory': True, 'component': False, 'state': False}</code></pre>
+<p>These runs reproduce the opening failure: Juniper claims success but targets another order. The component and state checks catch it; an outcome-only evaluation counts it as a pass.</p>
+<p><strong>Inspect AI.</strong> A custom solver can run this loop, and a scorer can return one named value per surface. The solver stores the grades in sample metadata. Inspect still receives a model argument for its task interface; the agent itself calls the local <code>LLMClient</code> simulator:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="at">@solver</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run_support_agent():</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">async</span> <span class="kw">def</span> solve(state: TaskState, generate):</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> SCEN[state.sample_id]</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>        env <span class="op">=</span> SupportEnv()</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>        trace <span class="op">=</span> run_agent(sim, env, s.<span class="bu">id</span>, s.customer_message)</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>        state.metadata[<span class="st">"graded"</span>] <span class="op">=</span> grade(s, trace, env)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>        state.output.completion <span class="op">=</span> trace.final</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> state</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> solve</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="at">@scorer</span>(metrics<span class="op">=</span>{k: [accuracy()] <span class="cf">for</span> k <span class="kw">in</span> GRADERS})</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> four_surfaces():</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">async</span> <span class="kw">def</span> score(state: TaskState, target: Target) <span class="op">-&gt;</span> Score:</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Score(value<span class="op">=</span>{k: <span class="bu">float</span>(v) <span class="cf">for</span> k, v <span class="kw">in</span> state.metadata[<span class="st">"graded"</span>].items()})</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> score</span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>[log] <span class="op">=</span> <span class="bu">eval</span>(support_surfaces(), model<span class="op">=</span><span class="st">"mockllm/model"</span>, display<span class="op">=</span><span class="st">"none"</span>)</span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> score <span class="kw">in</span> log.results.scores:</span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>score<span class="sc">.</span>name<span class="sc">:&lt;11}</span><span class="ss">"</span>, {k: <span class="bu">round</span>(m.value, <span class="dv">2</span>) <span class="cf">for</span> k, m <span class="kw">in</span> score.metrics.items()})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>outcome     {'accuracy': 0.88}
+trajectory  {'accuracy': 0.86}
+component   {'accuracy': 0.92}
+state       {'accuracy': 0.84}</code></pre>
+<p>The seeded simulator produces the same aggregates as the direct loop. <strong>DeepEval.</strong> Its test case can carry tool calls in <code>tools_called</code>. This deterministic trajectory metric needs no judge model or API key:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>cases.append(LLMTestCase(</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">input</span><span class="op">=</span>s.customer_message, actual_output<span class="op">=</span>trace.final, name<span class="op">=</span>s.<span class="bu">id</span>,</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    tools_called<span class="op">=</span>[ToolCall(name<span class="op">=</span>c.name, input_parameters<span class="op">=</span>c.<span class="bu">input</span>)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>                  <span class="cf">for</span> c <span class="kw">in</span> trace.tool_calls]))</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> evaluate(cases, metrics<span class="op">=</span>[CheckBeforeRefund()], ...)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"DeepEval trajectory check: </span><span class="sc">{</span><span class="bu">sum</span>(r.success <span class="cf">for</span> r <span class="kw">in</span> result.test_results)<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span><span class="bu">len</span>(cases)<span class="sc">}</span><span class="ss"> passed"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>DeepEval trajectory check: 26/30 passed</code></pre>
+<p>Inspect is useful here for repeated epochs and multiple scores per run. DeepEval’s test-case representation makes tool-call checks straightforward, including when you adapt the pattern to traces exported from another system.</p>
+</section>
+</section>
+<section id="exercises" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="exercises">Exercises</h3>
+<p>The first group uses Lab 1; the second uses Lab 2.</p>
+<section id="why-agent-evaluation-is-different" class="level4 unnumbered toc-skip">
+<h4 class="unnumbered toc-skip anchored" data-anchor-id="why-agent-evaluation-is-different">Why Agent Evaluation Is Different</h4>
+<ol type="1">
+<li><em>(Conceptual)</em> A support agent solves a task 90% of the time. Compute pass@3 and pass^3 by hand. Which would you put on a launch dashboard, and why?</li>
+<li><em>(Conceptual)</em> Section 1.2 gives 0.95^10 ≈ 0.60. What per-step success rate gives 90% end-to-end success over ten steps?</li>
+<li><em>(Hands-on)</em> Change the seed in the lab. How much do pass@1 and pass^8 move? What does that say about trusting one run?</li>
+<li><em>(Hands-on)</em> Add a second <code>ActionMatch</code>-style metric that checks only the action <em>name</em>, ignoring the order ID. When do the two metrics disagree, and which failure story in section 1.4 does that resemble?</li>
+<li><em>(Hands-on)</em> Increase the trials from 8 to 16. Which metrics change and which do not?</li>
+<li><em>(Discussion)</em> Pick a feature in your own product. Which quality dimensions from section 1.3 matter most, and how would you measure each?</li>
+</ol>
+</section>
+<section id="anatomy-of-an-agent-for-evaluators" class="level4 unnumbered toc-skip">
+<h4 class="unnumbered toc-skip anchored" data-anchor-id="anatomy-of-an-agent-for-evaluators">Anatomy of an Agent, for Evaluators</h4>
+<ol type="1">
+<li><em>(Conceptual)</em> For each of the four moments in section 1.7, write one failure that a final-answer grader would miss.</li>
+<li><em>(Conceptual)</em> Juniper gains a third tool, <code>send_email(to, body)</code>. Is it a read tool or a write tool? Which surface would you use to check it, and what would you need to record?</li>
+<li><em>(Hands-on)</em> In the lab, set <code>wrong_order=0.0</code> and rerun. Which surfaces change and which do not? Explain why.</li>
+<li><em>(Hands-on)</em> Add a fifth grader, <code>grade_efficiency</code>, that fails a run with more than three tool calls. Does it correlate with any other surface?</li>
+<li><em>(Hands-on)</em> Write a component grader that checks the <em>content</em> of the lookup result against the final message (for example, that the final message names the right order). What does it catch that the outcome grader does not?</li>
+<li><em>(Discussion)</em> Pick a product you work on. Fill in section 1.13’s table for it. Which chapter would you read second, and why?</li>
+</ol>
+</section>
+</section>
+<section id="further-reading" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="further-reading">Further reading</h3>
+<ul>
+<li>The τ-bench paper introduces pass^k and a simulated-user evaluation setup <span class="citation" data-cites="yao2024taubench"><a href="#ref-yao2024taubench" role="doc-biblioref">[2]</a></span>.</li>
+<li>A survey of LLM-agent evaluation organizes objectives, process and benchmarks <span class="citation" data-cites="yehudai2025survey"><a href="#ref-yehudai2025survey" role="doc-biblioref">[1]</a></span>.</li>
+<li>The origin of pass@k, in the context of code generation <span class="citation" data-cites="chen2021codex"><a href="#ref-chen2021codex" role="doc-biblioref">[3]</a></span>.</li>
+<li>Inspect documentation <span class="citation" data-cites="aisi2025inspect"><a href="#ref-aisi2025inspect" role="doc-biblioref">[7]</a></span> and DeepEval repository <span class="citation" data-cites="confidentai2025deepeval"><a href="#ref-confidentai2025deepeval" role="doc-biblioref">[8]</a></span>.</li>
+<li>The ReAct paper, for the reasoning-and-acting loop most agents descend from <span class="citation" data-cites="yao2023react"><a href="#ref-yao2023react" role="doc-biblioref">[4]</a></span>.</li>
+<li>The MCP specification, to see how tools and context are exposed to models <span class="citation" data-cites="mcp2025spec"><a href="#ref-mcp2025spec" role="doc-biblioref">[5]</a></span>.</li>
+<li>The OpenTelemetry GenAI semantic conventions, for trace vocabulary <span class="citation" data-cites="otel2025genai"><a href="#ref-otel2025genai" role="doc-biblioref">[6]</a></span>.</li>
+<li>τ-bench compares end database state with a goal state, an example of the state surface <span class="citation" data-cites="yao2024taubench"><a href="#ref-yao2024taubench" role="doc-biblioref">[2]</a></span>.</li>
+<li>A survey of agent evaluation, for how benchmarks are organized <span class="citation" data-cites="yehudai2025survey"><a href="#ref-yehudai2025survey" role="doc-biblioref">[1]</a></span>.</li>
+</ul>
+
+
+<div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
+<div id="ref-yehudai2025survey" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">A. Yehudai <em>et al.</em>, <span>“Survey on evaluation of <span>LLM</span>-based agents.”</span> 2025. Available: <a href="https://arxiv.org/abs/2503.16416">https://arxiv.org/abs/2503.16416</a></div>
+</div>
+<div id="ref-yao2024taubench" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">S. Yao, N. Shinn, P. Razavi, and K. Narasimhan, <span>“<span class="math inline">\(\tau\)</span>-bench: A benchmark for tool-agent-user interaction in real-world domains.”</span> 2024. Available: <a href="https://arxiv.org/abs/2406.12045">https://arxiv.org/abs/2406.12045</a></div>
+</div>
+<div id="ref-chen2021codex" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline"><span class="nocase">M. Chen, J. Tworek, H. Jun, <em>et al.</em></span>, <span>“Evaluating large language models trained on code.”</span> 2021. Available: <a href="https://arxiv.org/abs/2107.03374">https://arxiv.org/abs/2107.03374</a></div>
+</div>
+<div id="ref-yao2023react" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline">S. Yao <em>et al.</em>, <span>“<span>ReAct</span>: Synergizing reasoning and acting in language models,”</span> in <em>Proc. Int. Conf. Learning representations (ICLR)</em>, 2023.</div>
+</div>
+<div id="ref-mcp2025spec" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">Model Context Protocol contributors, <span>“Model context protocol specification, version 2025-06-18.”</span> Accessed: Nov. 10, 2026. [Online]. Available: <a href="https://modelcontextprotocol.io/specification/2025-06-18">https://modelcontextprotocol.io/specification/2025-06-18</a></div>
+</div>
+<div id="ref-otel2025genai" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[6] </div><div class="csl-right-inline">OpenTelemetry Authors, <span>“<span>OpenTelemetry</span> semantic conventions for generative <span>AI</span>.”</span> Accessed: Nov. 10, 2026. [Online]. Available: <a href="https://github.com/open-telemetry/semantic-conventions-genai">https://github.com/open-telemetry/semantic-conventions-genai</a></div>
+</div>
+<div id="ref-aisi2025inspect" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[7] </div><div class="csl-right-inline">UK AI Security Institute, <span>“Inspect: A framework for large language model evaluations.”</span> Accessed: Nov. 10, 2026. [Online]. Available: <a href="https://inspect.aisi.org.uk/">https://inspect.aisi.org.uk/</a></div>
+</div>
+<div id="ref-confidentai2025deepeval" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[8] </div><div class="csl-right-inline">Confident AI, <span>“<span>DeepEval</span>: The <span>LLM</span> evaluation framework.”</span> Accessed: Nov. 10, 2026. [Online]. Available: <a href="https://github.com/confident-ai/deepeval">https://github.com/confident-ai/deepeval</a></div>
+</div>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../10-part-1-foundations/00-part.html" class="pagination-link" aria-label="Foundations">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Foundations</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../10-part-1-foundations/ch02-agent-quality-and-measurement.html" class="pagination-link" aria-label="Chapter 2. Agent Quality and Measurement Fundamentals">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Chapter 2. Agent Quality and Measurement Fundamentals</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

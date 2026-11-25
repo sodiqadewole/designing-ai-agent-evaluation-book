@@ -1,0 +1,15 @@
+.pm-box,
+.bridge,
+.todo,
+.example,
+.note {
+  border-left: 0.25rem solid #5b7c99;
+  background: #f5f7fa;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+}
+
+.todo {
+  border-left-color: #d97706;
+  background: #fff7ed;
+}
