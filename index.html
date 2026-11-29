@@ -522,7 +522,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#what-youll-learn" id="toc-what-youll-learn" class="nav-link active" data-scroll-target="#what-youll-learn">What you’ll learn</a></li>
-  <li><a href="#book-contents" id="toc-book-contents" class="nav-link" data-scroll-target="#book-contents">Book contents</a></li>
+  <li><a href="#content-and-structure" id="toc-content-and-structure" class="nav-link" data-scroll-target="#content-and-structure">Content and structure</a></li>
   <li><a href="#find-your-starting-point" id="toc-find-your-starting-point" class="nav-link" data-scroll-target="#find-your-starting-point">Find your starting point</a></li>
   <li><a href="#citation" id="toc-citation" class="nav-link" data-scroll-target="#citation">Citation</a></li>
   <li><a href="#copyright-and-license" id="toc-copyright-and-license" class="nav-link" data-scroll-target="#copyright-and-license">Copyright and license</a></li>
@@ -561,6 +561,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Preview copy.</strong></p>
 <p>An AI agent can give a convincing answer and still refund the wrong order, skip a necessary check, or claim to have completed a task it never finished. How do you know whether it is ready to act on a user’s behalf—and what evidence would change your mind?</p>
 <p>This book helps you design evaluation systems that answer those questions. It connects test cases and measurement to offline experiments, production monitoring, and safer release decisions. Along the way, fictional case studies and Python examples make the ideas concrete; their results illustrate the methods and not an indicator of real-world performance.</p>
+<p><strong><a href="./00-front-matter/01-foreword.html">Start with the introduction →</a></strong></p>
 <section id="what-youll-learn" class="level2">
 <h2 class="anchored" data-anchor-id="what-youll-learn">What you’ll learn</h2>
 <ul>
@@ -571,14 +572,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 <p>The book is for AI (applied) engineers, applied scientist, product managers, and operational leaders who build agents or make decisions about their quality. You can read it in order or start with the question your team faces today.</p>
 </section>
-<section id="book-contents" class="level2">
-<h2 class="anchored" data-anchor-id="book-contents">Book contents</h2>
-<p>The book follows the evaluation lifecycle, then applies it to different agent capabilities and the organizations responsible for them:</p>
+<section id="content-and-structure" class="level2">
+<h2 class="anchored" data-anchor-id="content-and-structure">Content and structure</h2>
+<p>The book begins with shared foundations, then follows four connected workflows: build an offline evaluation, compare candidates, evaluate production behavior, and run safe rollouts and online experiments. The later parts apply those methods to different agent capabilities, economics, and governance; the capstone brings them together in a support-agent case study.</p>
+<p>The map below suggests a reading path, not a mandatory sequence. Production findings can also feed back into offline evaluation, while urgent incidents require immediate action. Select a part or chapter to explore it.</p>
+<div class="book-map">
+<div class="book-map-part book-map-foundations">
 <p><strong><a href="./10-part-1-foundations-what-are-we-evaluating/00-part.html">Part I. Foundations: What Are We Evaluating?</a></strong></p>
 <ul>
 <li><a href="./10-part-1-foundations-what-are-we-evaluating/ch01-agent-systems-and-evaluation-fundamentals.html">Chapter 1. Agent Systems and Evaluation Fundamentals</a></li>
 <li><a href="./10-part-1-foundations-what-are-we-evaluating/ch02-quality-metrics-and-statistical-reasoning.html">Chapter 2. Quality, Metrics, and Statistical Reasoning</a></li>
 </ul>
+</div>
+<div class="book-map-part book-map-workflow">
 <p><strong><a href="./20-part-2-build-an-offline-evaluation-system/00-part.html">Part II. Build an Offline Evaluation System</a></strong></p>
 <ul>
 <li><a href="./20-part-2-build-an-offline-evaluation-system/ch03-test-cases-and-cold-start-data.html">Chapter 3. Test Cases and Cold-Start Data</a></li>
@@ -589,6 +595,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="./20-part-2-build-an-offline-evaluation-system/ch08-offline-evaluation-end-to-end-implementation.html">Chapter 8. Offline Evaluation: End-to-End Implementation</a></li>
 <li><a href="./20-part-2-build-an-offline-evaluation-system/ch09-benchmarks-and-tooling-for-offline-evaluation.html">Chapter 9. Benchmarks and Tooling for Offline Evaluation</a></li>
 </ul>
+</div>
+<div class="book-map-part book-map-workflow">
 <p><strong><a href="./30-part-3-run-offline-experiments/00-part.html">Part III. Run Offline Experiments</a></strong></p>
 <ul>
 <li><a href="./30-part-3-run-offline-experiments/ch10-comparing-prompts-models-and-agent-configurations-offline.html">Chapter 10. Comparing Prompts, Models, and Agent Configurations Offline</a></li>
@@ -596,6 +604,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="./30-part-3-run-offline-experiments/ch12-reward-models-and-preference-learning-for-evaluation.html">Chapter 12. Reward Models and Preference Learning for Evaluation</a></li>
 <li><a href="./30-part-3-run-offline-experiments/ch13-causal-and-counterfactual-evaluation-from-logged-data.html">Chapter 13. Causal and Counterfactual Evaluation from Logged Data</a></li>
 </ul>
+</div>
+<div class="book-map-part book-map-workflow">
 <p><strong><a href="./40-part-4-online-evaluation-and-evaluation-as-a-service/00-part.html">Part IV. Online Evaluation and Evaluation as a Service</a></strong></p>
 <ul>
 <li><a href="./40-part-4-online-evaluation-and-evaluation-as-a-service/ch14-production-trace-evaluation-collection-privacy-and-decisions.html">Chapter 14. Production Trace Evaluation: Collection, Privacy, and Decisions</a></li>
@@ -603,6 +613,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="./40-part-4-online-evaluation-and-evaluation-as-a-service/ch16-evaluation-as-a-service-architecture-and-operations.html">Chapter 16. Evaluation as a Service: Architecture and Operations</a></li>
 <li><a href="./40-part-4-online-evaluation-and-evaluation-as-a-service/ch17-production-failures-and-the-evaluation-data-flywheel.html">Chapter 17. Production Failures and the Evaluation Data Flywheel</a></li>
 </ul>
+</div>
+<div class="book-map-part book-map-workflow book-map-last-workflow">
 <p><strong><a href="./50-part-5-run-online-experiments-and-safe-rollouts/00-part.html">Part V. Run Online Experiments and Safe Rollouts</a></strong></p>
 <ul>
 <li><a href="./50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html">Chapter 18. Release Readiness and Configuration Integrity</a></li>
@@ -610,6 +622,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="./50-part-5-run-online-experiments-and-safe-rollouts/ch20-randomized-online-a-b-experiments.html">Chapter 20. Randomized Online A/B Experiments</a></li>
 <li><a href="./50-part-5-run-online-experiments-and-safe-rollouts/ch21-longitudinal-and-temporal-evaluation.html">Chapter 21. Longitudinal and Temporal Evaluation</a></li>
 </ul>
+</div>
+<div class="book-map-part book-map-applications">
 <p><strong><a href="./60-part-6-apply-the-system-to-agent-capabilities/00-part.html">Part VI. Apply the System to Agent Capabilities</a></strong></p>
 <ul>
 <li><a href="./60-part-6-apply-the-system-to-agent-capabilities/ch22-tool-using-coding-and-computer-use-agents.html">Chapter 22. Tool-Using, Coding, and Computer-Use Agents</a></li>
@@ -622,6 +636,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="./60-part-6-apply-the-system-to-agent-capabilities/ch29-cross-lingual-and-cross-cultural-evaluation.html">Chapter 29. Cross-Lingual and Cross-Cultural Evaluation</a></li>
 <li><a href="./60-part-6-apply-the-system-to-agent-capabilities/ch30-scientific-agent-evaluation.html">Chapter 30. Scientific Agent Evaluation</a></li>
 </ul>
+</div>
+<div class="book-map-part book-map-applications">
 <p><strong><a href="./70-part-7-economics-governance-and-the-frontier/00-part.html">Part VII. Economics, Governance, and the Frontier</a></strong></p>
 <ul>
 <li><a href="./70-part-7-economics-governance-and-the-frontier/ch31-economics-and-efficiency.html">Chapter 31. Economics and Efficiency</a></li>
@@ -629,10 +645,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="./70-part-7-economics-governance-and-the-frontier/ch33-evaluation-integrity-and-publication-bias.html">Chapter 33. Evaluation Integrity and Publication Bias</a></li>
 <li><a href="./70-part-7-economics-governance-and-the-frontier/ch34-open-problems-and-the-road-ahead.html">Chapter 34. Open Problems and the Road Ahead</a></li>
 </ul>
+</div>
+<div class="book-map-part book-map-capstone">
 <p><strong><a href="./60-capstone/00-part.html">Capstone</a></strong></p>
 <ul>
 <li><a href="./60-capstone/ch35-end-to-end-case-study-evaluating-a-support-agent.html">Chapter 35. End-to-End Case Study: Evaluating a Support Agent</a></li>
 </ul>
+</div>
+</div>
 <p>The sidebar also lists the reference appendices, glossary, and index.</p>
 </section>
 <section id="find-your-starting-point" class="level2">

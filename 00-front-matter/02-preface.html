@@ -76,6 +76,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../styles.css">
@@ -488,6 +491,7 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#who-this-book-is-for" id="toc-who-this-book-is-for" class="nav-link active" data-scroll-target="#who-this-book-is-for">Who this book is for</a></li>
   <li><a href="#how-to-read-the-book" id="toc-how-to-read-the-book" class="nav-link" data-scroll-target="#how-to-read-the-book">How to read the book</a></li>
+  <li><a href="#how-the-chapters-connect" id="toc-how-the-chapters-connect" class="nav-link" data-scroll-target="#how-the-chapters-connect">How the chapters connect</a></li>
   <li><a href="#the-running-examples" id="toc-the-running-examples" class="nav-link" data-scroll-target="#the-running-examples">The running examples</a></li>
   <li><a href="#about-the-code" id="toc-about-the-code" class="nav-link" data-scroll-target="#about-the-code">About the code</a></li>
   <li><a href="#evidence-and-citations" id="toc-evidence-and-citations" class="nav-link" data-scroll-target="#evidence-and-citations">Evidence and citations</a></li>
@@ -532,6 +536,70 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <p>These paths are suggestions rather than prerequisites: start with the decision in front of you, then return to other chapters as questions arise. Although a support agent, a RAG application, a coding agent, and a long-horizon workflow share some evaluation needs, each also brings distinct risks that call for additional evidence.</p>
 <p>The workflows form a feedback loop, not a mandatory one-way release pipeline. Production monitoring and online experiments may surface findings that need investigation and adjudication; after privacy review, appropriate cases and evaluator updates can strengthen versioned offline evaluations and candidate comparisons. Those results can then inform a safe rollout, which in turn continues to be monitored. Throughout the cycle, protect independent holdouts and distinguish targeted failure review from population estimates. Urgent incidents require immediate mitigation, not a wait for the next evaluation cycle.</p>
+</section>
+<section id="how-the-chapters-connect" class="level2">
+<h2 class="anchored" data-anchor-id="how-the-chapters-connect">How the chapters connect</h2>
+<p>The map below groups related chapters to show how their ideas support one another. Solid arrows indicate useful connections, not mandatory prerequisites; the dashed arrow shows how reviewed production findings can strengthen offline tests. The capability and governance chapters apply across the workflows, and the capstone brings them together. Chapter numbers let you find the full titles in the landing page or sidebar. Scroll horizontally if needed to read the map.</p>
+<div class="chapter-relationship-map" tabindex="0" role="region" aria-label="Chapter relationship map; scroll horizontally to view">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js" data-fig-alt="Chapter relationship map: foundations 1–2 inform cases and harnesses 3–4, grading and review 5–7, and comparisons 10–11. Cases and grading feed implementation and benchmarks 8–9, then comparisons. Preference methods 12 connect with grading and comparisons. Production traces 14 feed monitoring and evaluation operations 15–17 and logged-data analysis 13. Comparisons inform release readiness and shadow or canary evaluation 18–19, which can precede online and longitudinal experiments 20–21. Online use produces traces, and reviewed production findings return to cases. Capability chapters 22–30 and economics and governance chapters 31–34 inform the workflow; the capstone 35 connects its pieces.">flowchart TB
+    F["1–2 · Agent systems&lt;br/&gt;and measurement"]
+    D["3–4 · Cases&lt;br/&gt;and harnesses"]
+    G["5–7 · Metrics, human review&lt;br/&gt;and model judges"]
+    I["8–9 · Offline implementation&lt;br/&gt;and benchmarks"]
+    C["10–11 · Comparisons&lt;br/&gt;and release decisions"]
+    P["12 · Preference methods"]
+    T["14 · Production traces"]
+    M["15–17 · Monitoring,&lt;br/&gt;evaluation service and flywheel"]
+    L["13 · Logged-data&lt;br/&gt;causal analysis"]
+    R["18–19 · Release readiness,&lt;br/&gt;shadow and canary"]
+    A["20–21 · Online experiments&lt;br/&gt;and longitudinal evaluation"]
+    S["22–30 · Agent capabilities"]
+    O["31–34 · Economics&lt;br/&gt;and governance"]
+    K["35 · End-to-end capstone"]
+
+    F --&gt; D
+    F --&gt; G
+    F --&gt; C
+    D --&gt; I
+    G --&gt; I
+    G --&gt; P
+    P --&gt; C
+    I --&gt; C
+    C --&gt; R
+    R --&gt; A
+    A --&gt; T
+    T --&gt; M
+    T --&gt; L
+    M -. "reviewed findings" .-&gt; D
+    S --&gt; D
+    S --&gt; G
+    O --&gt; C
+    O --&gt; M
+    M --&gt; K
+    A --&gt; K
+
+    classDef foundation fill:#edf4fa,stroke:#28668e,color:#17364b;
+    classDef workflow fill:#f1f7f3,stroke:#427451,color:#173b25;
+    classDef crosscutting fill:#fbf3eb,stroke:#a25a16,color:#4d2d10;
+    classDef capstone fill:#f5f1f8,stroke:#70538d,color:#39264e;
+    class F foundation;
+    class D,G,I,C,P,T,M,L,R,A workflow;
+    class S,O crosscutting;
+    class K capstone;
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
+<p>For example, Chapters 3–7 build the cases and judgments used by the offline implementation in Chapter 8. Chapters 10–11 use that evidence to compare candidates, while Chapters 18–21 address controlled exposure and online questions. Production traces in Chapter 14 can inform both monitoring (Chapters 15–17) and logged-data analysis (Chapter 13), but those uses require different sampling and causal assumptions. Findings return to the test set only after investigation, adjudication, and privacy review; protected holdouts remain separate.</p>
 </section>
 <section id="the-running-examples" class="level2">
 <h2 class="anchored" data-anchor-id="the-running-examples">The running examples</h2>
