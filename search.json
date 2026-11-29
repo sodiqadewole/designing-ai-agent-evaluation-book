@@ -4,7 +4,17 @@
     "href": "index.html",
     "title": "Designing Evaluation Systems for AI Agents",
     "section": "",
-    "text": "Copyright (c) 2026 Sodiq Adewole.\nPreview copy.\nBook text is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License, except where otherwise noted. Companion software and code examples embedded in the book are licensed under the MIT License. Book text in notebooks remains under CC BY-SA 4.0. Third-party material, including any separately identified images, datasets, and software, may be subject to different terms and is not licensed by this notice. Check its source and rights before reuse.\nThis book connects evaluation design, experimentation, and production operations for AI agents. Its chapters, parts, and appendices are available in HTML, PDF, EPUB, and Word formats.",
+    "text": "Suggested citation\nCopyright (c) 2026 Sodiq Adewole.\nPreview copy.\nBook text is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License, except where otherwise noted. Companion software and code examples embedded in the book are licensed under the MIT License. Book text in notebooks remains under CC BY-SA 4.0. Third-party material, including any separately identified images, datasets, and software, may be subject to different terms and is not licensed by this notice. Check its source and rights before reuse.\nThis book connects evaluation design, experimentation, and production operations for AI agents. Its chapters, parts, and appendices are available in HTML, PDF, EPUB, and Word formats.\nGoogle Scholar generally discovers scholarly works through automated indexing; adding this book manually to a Scholar profile can list it on your profile but does not make it appear in public Scholar search results. For a book, Google recommends submitting it through Google Books Partner Center, which can make eligible books available to Scholar. Inclusion is not guaranteed. See the Scholar inclusion guidelines for details.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Designing Evaluation Systems for AI Agents</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#suggested-citation",
+    "href": "index.html#suggested-citation",
+    "title": "Designing Evaluation Systems for AI Agents",
+    "section": "",
+    "text": "Adewole, S. (2026). Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability (preview copy). https://sodiqadewole.github.io/designing-ai-agent-evaluation-book/\n\n@book{adewole2026designingevaluation,\n  author = {Adewole, Sodiq},\n  title = {Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability},\n  year = {2026},\n  url = {https://sodiqadewole.github.io/designing-ai-agent-evaluation-book/},\n  note = {Preview copy}\n}",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>Designing Evaluation Systems for AI Agents</span>"
     ]
