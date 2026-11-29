@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this book, please cite it using the metadata below."
+authors:
+  - family-names: Adewole
+    given-names: Sodiq
+title: "Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability"
+license: CC-BY-SA-4.0
+url: "https://sodiqadewole.github.io/designing-ai-agent-evaluation-book/"
+preferred-citation:
+  type: book
+  authors:
+    - family-names: Adewole
+      given-names: Sodiq
+  title: "Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability"
+  year: 2026
+  url: "https://sodiqadewole.github.io/designing-ai-agent-evaluation-book/"

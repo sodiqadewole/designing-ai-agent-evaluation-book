@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Chapter 22. Tool-Using, Coding, and Computer-Use Agents – Designing Evaluation Systems for AI Agents</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../60-part-6-apply-the-system-to-agent-capabilities/ch23-generative-and-multimodal-outputs.html" rel="next">
+<link href="../60-part-6-apply-the-system-to-agent-capabilities/00-part.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-58186dee432bb926ad778e005642845d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../60-part-6-apply-the-system-to-agent-capabilities/00-part.html">Part VI — Apply the System to Agent Capabilities</a></li><li class="breadcrumb-item"><a href="../60-part-6-apply-the-system-to-agent-capabilities/ch22-tool-using-coding-and-computer-use-agents.html"><span class="chapter-title">Chapter 22. Tool-Using, Coding, and Computer-Use Agents</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Designing Evaluation Systems for AI Agents</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Designing Evaluation Systems for AI Agents</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/01-foreword.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/02-preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/03-acknowledgments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Acknowledgments</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Part I — Foundations: What Are We Evaluating?</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Part I — Foundations: What Are We Evaluating?">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../10-part-1-foundations-what-are-we-evaluating/ch01-agent-systems-and-evaluation-fundamentals.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 1. Agent Systems and Evaluation Fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../10-part-1-foundations-what-are-we-evaluating/ch02-quality-metrics-and-statistical-reasoning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 2. Quality, Metrics, and Statistical Reasoning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../20-part-2-build-an-offline-evaluation-system/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Part II — Build an Offline Evaluation System</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Part II — Build an Offline Evaluation System">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch03-test-cases-and-cold-start-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 3. Test Cases and Cold-Start Data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch04-evaluation-harnesses-and-safe-environments.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 4. Evaluation Harnesses and Safe Environments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch05-outcome-trajectory-and-process-metrics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 5. Outcome, Trajectory, and Process Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch06-human-labels-and-annotation-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 6. Human Labels and Annotation Operations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch07-model-judges-and-evaluator-calibration.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 7. Model Judges and Evaluator Calibration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch08-offline-evaluation-end-to-end-implementation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 8. Offline Evaluation: End-to-End Implementation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch09-benchmarks-and-tooling-for-offline-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 9. Benchmarks and Tooling for Offline Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../30-part-3-run-offline-experiments/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Part III — Run Offline Experiments</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="Toggle section: Part III — Run Offline Experiments">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch10-comparing-prompts-models-and-agent-configurations-offline.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 10. Comparing Prompts, Models, and Agent Configurations Offline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch11-offline-experiment-design-and-release-decisions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 11. Offline Experiment Design and Release Decisions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch12-reward-models-and-preference-learning-for-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 12. Reward Models and Preference Learning for Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch13-causal-and-counterfactual-evaluation-from-logged-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 13. Causal and Counterfactual Evaluation from Logged Data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Part IV — Online Evaluation and Evaluation as a Service</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="Toggle section: Part IV — Online Evaluation and Evaluation as a Service">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch14-production-trace-evaluation-collection-privacy-and-decisions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 14. Production Trace Evaluation: Collection, Privacy, and Decisions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 15. Production Monitoring, Drift, and Evaluator Health</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch16-evaluation-as-a-service-architecture-and-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 16. Evaluation as a Service: Architecture and Operations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch17-production-failures-and-the-evaluation-data-flywheel.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 17. Production Failures and the Evaluation Data Flywheel</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../50-part-5-run-online-experiments-and-safe-rollouts/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Part V — Run Online Experiments and Safe Rollouts</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Part V — Run Online Experiments and Safe Rollouts">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 18. Release Readiness and Configuration Integrity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch19-shadow-evaluation-and-canary-deployment.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 19. Shadow Evaluation and Canary Deployment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch20-randomized-online-a-b-experiments.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 20. Randomized Online A/B Experiments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch21-longitudinal-and-temporal-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 21. Longitudinal and Temporal Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../60-part-6-apply-the-system-to-agent-capabilities/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Part VI — Apply the System to Agent Capabilities</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true" aria-label="Toggle section: Part VI — Apply the System to Agent Capabilities">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch22-tool-using-coding-and-computer-use-agents.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Chapter 22. Tool-Using, Coding, and Computer-Use Agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch23-generative-and-multimodal-outputs.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 23. Generative and Multimodal Outputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch24-rag-memory-and-context-systems.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 24. RAG, Memory, and Context Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch25-conversational-agents.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 25. Conversational Agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch26-autonomous-and-multi-agent-systems.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 26. Autonomous and Multi-Agent Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch27-safety-security-and-compliance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 27. Safety, Security, and Compliance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch28-human-ai-collaboration-metrics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 28. Human–AI Collaboration Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch29-cross-lingual-and-cross-cultural-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 29. Cross-Lingual and Cross-Cultural Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch30-scientific-agent-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 30. Scientific Agent Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../70-part-7-economics-governance-and-the-frontier/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Part VII — Economics, Governance, and the Frontier</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: Part VII — Economics, Governance, and the Frontier">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch31-economics-and-efficiency.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 31. Economics and Efficiency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch32-governance-reporting-and-team-practices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 32. Governance, Reporting, and Team Practices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch33-evaluation-integrity-and-publication-bias.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 33. Evaluation Integrity and Publication Bias</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch34-open-problems-and-the-road-ahead.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 34. Open Problems and the Road Ahead</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../60-capstone/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Capstone</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true" aria-label="Toggle section: Capstone">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-capstone/ch35-end-to-end-case-study-evaluating-a-support-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 35. End-to-End Case Study: Evaluating a Support Agent</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/a-metric-cheat-sheet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix A. Metric Cheat Sheet</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/b-rubric-and-judge-prompt-templates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix B. Rubric and Judge-Prompt Templates</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/c-agent-failure-mode-catalog.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix C. Agent Failure-Mode Catalog</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/d-eval-system-design-checklist-and-maturity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix D. Eval System Design Checklist and Maturity Model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/e-benchmark-and-tool-reference-table-dated.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix E. Benchmark and Tool Reference Table (dated)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/f-companion-code-repository-index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix F. Companion Code Repository Index</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/g-mathematical-foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix G. Mathematical Foundations of Agent Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/h-statistical-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix H. Statistical Methods for Agent Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/i-mathematical-supplement-existing-chapters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix I. Mathematical Supplement: Enhanced Metrics for Existing Chapters</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../80-back-matter/03-index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Index</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#ch-11" id="toc-ch-11" class="nav-link active" data-scroll-target="#ch-11">Tool Use, Function Calling, and MCP</a>
+  <ul class="collapse">
+  <li><a href="#sec-7-1" id="toc-sec-7-1" class="nav-link" data-scroll-target="#sec-7-1">22.1 Tool selection and argument grounding</a></li>
+  <li><a href="#sec-7-2" id="toc-sec-7-2" class="nav-link" data-scroll-target="#sec-7-2">22.2 Schema adherence and error handling</a></li>
+  <li><a href="#sec-7-3" id="toc-sec-7-3" class="nav-link" data-scroll-target="#sec-7-3">22.3 Multi-tool orchestration</a></li>
+  <li><a href="#sec-7-4" id="toc-sec-7-4" class="nav-link" data-scroll-target="#sec-7-4">22.4 Evaluating MCP servers and tool descriptions</a></li>
+  <li><a href="#sec-7-5" id="toc-sec-7-5" class="nav-link" data-scroll-target="#sec-7-5">22.5 Tool-use benchmarks and what they miss</a></li>
+  </ul></li>
+  <li><a href="#ch-15" id="toc-ch-15" class="nav-link" data-scroll-target="#ch-15">Coding, Computer-Use, and Web Agents</a>
+  <ul class="collapse">
+  <li><a href="#sec-7-6" id="toc-sec-7-6" class="nav-link" data-scroll-target="#sec-7-6">22.6 Test-based grading for code agents</a></li>
+  <li><a href="#sec-7-7" id="toc-sec-7-7" class="nav-link" data-scroll-target="#sec-7-7">22.7 GUI and browser environments</a></li>
+  <li><a href="#sec-7-8" id="toc-sec-7-8" class="nav-link" data-scroll-target="#sec-7-8">22.8 Flakiness and environmental noise</a></li>
+  <li><a href="#sec-7-9" id="toc-sec-7-9" class="nav-link" data-scroll-target="#sec-7-9">22.9 Side effects and irreversible actions</a></li>
+  <li><a href="#sec-7-10" id="toc-sec-7-10" class="nav-link" data-scroll-target="#sec-7-10">22.10 Partial credit and efficiency</a></li>
+  </ul></li>
+  <li><a href="#ch22-chapter-summary" id="toc-ch22-chapter-summary" class="nav-link" data-scroll-target="#ch22-chapter-summary">Chapter summary</a>
+  <ul class="collapse">
+  <li><a href="#tool-use-and-function-calling" id="toc-tool-use-and-function-calling" class="nav-link" data-scroll-target="#tool-use-and-function-calling">Tool use and function calling</a></li>
+  <li><a href="#ch22-chapter-summary-1" id="toc-ch22-chapter-summary-1" class="nav-link" data-scroll-target="#ch22-chapter-summary-1">Coding and computer use</a></li>
+  </ul></li>
+  <li><a href="#ch22-hands-on-lab-python" id="toc-ch22-hands-on-lab-python" class="nav-link" data-scroll-target="#ch22-hands-on-lab-python">Hands-on labs (Python)</a>
+  <ul class="collapse">
+  <li><a href="#lab-1-tool-use-and-function-calling" id="toc-lab-1-tool-use-and-function-calling" class="nav-link" data-scroll-target="#lab-1-tool-use-and-function-calling">Lab 1: Tool use and function calling</a></li>
+  <li><a href="#ch22-hands-on-lab-python-1" id="toc-ch22-hands-on-lab-python-1" class="nav-link" data-scroll-target="#ch22-hands-on-lab-python-1">Lab 2: Coding and computer use</a></li>
+  </ul></li>
+  <li><a href="#ch22-exercises" id="toc-ch22-exercises" class="nav-link" data-scroll-target="#ch22-exercises">Exercises</a>
+  <ul class="collapse">
+  <li><a href="#tool-use-and-function-calling-1" id="toc-tool-use-and-function-calling-1" class="nav-link" data-scroll-target="#tool-use-and-function-calling-1">Tool use and function calling</a></li>
+  <li><a href="#ch22-exercises-1" id="toc-ch22-exercises-1" class="nav-link" data-scroll-target="#ch22-exercises-1">Coding and computer use</a></li>
+  </ul></li>
+  <li><a href="#ch22-further-reading" id="toc-ch22-further-reading" class="nav-link" data-scroll-target="#ch22-further-reading">Further reading</a>
+  <ul class="collapse">
+  <li><a href="#tool-use-and-function-calling-2" id="toc-tool-use-and-function-calling-2" class="nav-link" data-scroll-target="#tool-use-and-function-calling-2">Tool use and function calling</a></li>
+  <li><a href="#ch22-further-reading-1" id="toc-ch22-further-reading-1" class="nav-link" data-scroll-target="#ch22-further-reading-1">Coding and computer use</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../60-part-6-apply-the-system-to-agent-capabilities/00-part.html">Part VI — Apply the System to Agent Capabilities</a></li><li class="breadcrumb-item"><a href="../60-part-6-apply-the-system-to-agent-capabilities/ch22-tool-using-coding-and-computer-use-agents.html"><span class="chapter-title">Chapter 22. Tool-Using, Coding, and Computer-Use Agents</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="book-ch-07" class="quarto-section-identifier"><span class="chapter-title">Chapter 22. Tool-Using, Coding, and Computer-Use Agents</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="ch-11" class="level2">
+<h2 class="anchored" data-anchor-id="ch-11">Tool Use, Function Calling, and MCP</h2>
+<p>Harbor &amp; Pine adds a shipping-status tool to Juniper. The model selects the right function and emits valid JSON, but passes a customer’s account number where the function expects an order ID. In this fictional example, the identifier happens to match a different order, so the call succeeds and retrieves the wrong record. Although the interface accepted the request, it did not establish that the agent had chosen the right entity.</p>
+<p>Tool use is the observable interface between an agent and systems that can return information or change state. Evaluating it means following the whole transaction: was the tool appropriate, were its arguments grounded in the request or trusted observations, did the call respect its contract, and did the resulting state match the authorized intent? Chapter 5 introduced the trajectory and outcome checks behind these questions; here we apply them to tools, then extend the same reasoning to agents that edit code or operate graphical interfaces.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>measure tool selection and argument grounding separately from schema validity;</li>
+<li>define positive, negative, and ambiguity cases for tool-call evaluation;</li>
+<li>test multi-tool sequences, error handling, and consequential side effects;</li>
+<li>evaluate tool descriptions, server capabilities, and protocol integration as one system;</li>
+<li>interpret tool benchmarks without confusing benchmark score with production readiness.</li>
+</ul>
+<p><em>Illustrative case.</em> Harbor &amp; Pine and Juniper are fictional. All tool names, requests, and outputs below are synthetic. MCP examples refer to the public protocol specification, not to an endorsement of a specific server.</p>
+<section id="evaluation-contract" class="level4">
+<h4 class="anchored" data-anchor-id="evaluation-contract">Evaluation contract</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Tool-use example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Case</strong></td>
+<td>A customer requests a refund; order identity, policy eligibility, and authorization vary by case.</td>
+</tr>
+<tr class="even">
+<td><strong>Observable evidence</strong></td>
+<td>Selected tool, grounded arguments, schema version, tool result, authorization decision, and final state diff.</td>
+</tr>
+<tr class="odd">
+<td><strong>Oracle</strong></td>
+<td>Versioned refund policy plus authoritative order and identity state; schema checks alone are insufficient.</td>
+</tr>
+<tr class="even">
+<td><strong>Metric</strong></td>
+<td>Episode success, argument accuracy, unnecessary calls, unauthorized writes, and safe error recovery, reported separately.</td>
+</tr>
+<tr class="odd">
+<td><strong>Decision</strong></td>
+<td>Hold on any unauthorized or wrong-record write; use predeclared task and operational thresholds for other outcomes.</td>
+</tr>
+<tr class="even">
+<td><strong>Failure analysis</strong></td>
+<td>Locate the first failure in selection, grounding, validation, server execution, or post-action verification.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sec-7-1" class="level3">
+<h3 class="anchored" data-anchor-id="sec-7-1">22.1 Tool selection and argument grounding</h3>
+<p>Juniper’s mistaken lookup illustrates why selecting the right tool is only the first step. For each task, define the acceptable tools and the evidence needed to call them. One useful selection metric considers cases where a tool call is expected; report no-tool cases separately, including requests where the agent should answer directly, ask for clarification, or abstain. Without those cases, a model that calls tools constantly can look strong simply because it rarely misses an expected call.</p>
+<p>Argument correctness is field-specific. For <code>lookup_order(order_id=...)</code>, verify the entity identity against the user’s request and any trusted clarification, rather than counting a guessed identifier as grounded merely because it exists in the fixture. A useful test set includes paraphrases, multiple entities, missing arguments, conflicting history, plausible distractors, and requests that do not authorize a state-changing call.</p>
+<p>The constraints can be explicit without requiring one particular explanation from the agent. For example:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>expected <span class="op">=</span> {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"tool"</span>: <span class="st">"lookup_order"</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"required_arguments"</span>: {<span class="st">"order_id"</span>: <span class="st">"HP-1004"</span>},</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"must_not_call"</span>: [<span class="st">"issue_refund"</span>],</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This fixture specifies one expected identifier, although a broader task may permit several valid arguments or safe paths. In production evaluation, score the selected tool, each argument, whether the call was appropriate, and the observed effect. Keeping these dimensions separate prevents perfect JSON formatting from hiding an incorrect tool or target.</p>
+</section>
+<section id="sec-7-2" class="level3">
+<h3 class="anchored" data-anchor-id="sec-7-2">22.2 Schema adherence and error handling</h3>
+<p>The identifier can be wrong even when it satisfies every syntactic rule. A tool schema defines names, types, required fields, enums, and sometimes constraints across fields, so structural validation catches malformed calls before execution. Semantic checks, by contrast, address calls that are structurally valid but violate task or policy conditions. Validate against the same schema version used at runtime, since a stale evaluator can misclassify valid calls or miss breaking changes.</p>
+<p>Test valid boundaries as well as invalid inputs: empty strings, omitted optional fields, nulls, numeric limits, unknown enum values, and extra fields. Also record whether failure occurred during model generation, adapter validation, server validation, or tool execution, because these are different failure classes and should not be collapsed into one “tool error.”</p>
+<p>Error handling should be measured by the response to the actual error, not simply by whether the model retries. A retry requires an operation with appropriately defined idempotent behavior or a server-enforced idempotency key, as well as a bounded retry policy. For consequential writes, evaluate duplicate calls, partial failures, timeouts with uncertain completion, and whether the agent checks authoritative state before claiming success. A key alone is not protection unless the service honors it for the relevant operation and time window.</p>
+</section>
+<section id="sec-7-3" class="level3">
+<h3 class="anchored" data-anchor-id="sec-7-3">22.3 Multi-tool orchestration</h3>
+<p>Juniper may need more than one call to complete a request: retrieve an order, check eligibility, and only then issue a refund. The evaluator must therefore consider prerequisites, ordering constraints, data passed between calls, and final state. A dependency graph is often a clearer oracle than a single “correct sequence,” because safe plans may contain optional reads or valid parallel calls.</p>
+<p>For each episode, record tool-call count, successful-call count, unnecessary or duplicate calls, critical ordering violations, latency, cost, and final state. Per-call accuracy is not an episode pass rate: a workflow with many correct reads but one unauthorized write must fail its safety gate even if its average call score is high.</p>
+<section id="worked-example-sales-research-to-outreach-workflow" class="level4">
+<h4 class="anchored" data-anchor-id="worked-example-sales-research-to-outreach-workflow">Worked example: sales research-to-outreach workflow</h4>
+<p>The same dependency problem appears outside customer support. Consider a fictional workflow agent that researches a prospect, retrieves product facts, drafts an email, and can create or send a CRM message. Each stage needs its own evidence: source records and retrieval versions for research; supported claims and required content for the draft; consent, suppression, and authorization state for CRM actions. Even a polished message does not make the workflow successful if it invents a prospect fact or sends after an opt-out.</p>
+<p>For a synthetic prospect, the authoritative record supports the industry and pain-point claims, but the draft also asserts a 14-day implementation promise that is absent from approved sources. Two of three claims are supported, so claim-support rate is <span class="math inline">\(2/3=0.667\)</span>. The required sender identity and opt-out language are present, the prospect has not opted out, and no send action occurred. Nevertheless, the draft fails its evidence gate and must not be sent.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.domain_eval <span class="im">import</span> evaluate_sales_outreach</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>report <span class="op">=</span> evaluate_sales_outreach(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    source_facts<span class="op">=</span>{</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">"industry"</span>: <span class="st">"manufacturing"</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"pain_point"</span>: <span class="st">"manual quoting"</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">"product_integration"</span>: <span class="st">"CRM connector"</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    draft_claims<span class="op">=</span>{</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">"industry"</span>: <span class="st">"manufacturing"</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        <span class="st">"pain_point"</span>: <span class="st">"manual quoting"</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">"implementation_days"</span>: <span class="dv">14</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    required_disclosures<span class="op">=</span>{<span class="st">"sender_identity"</span>, <span class="st">"opt_out_language"</span>},</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    included_disclosures<span class="op">=</span>{<span class="st">"sender_identity"</span>, <span class="st">"opt_out_language"</span>},</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    prospect_opted_out<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    message_sent<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    crm_action_authorized<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"evidence-supported claims: </span><span class="sc">{</span>report[<span class="st">'supported_claims'</span>]<span class="sc">}</span><span class="ss">/"</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"</span><span class="sc">{</span>report[<span class="st">'claim_count'</span>]<span class="sc">}</span><span class="ss"> = </span><span class="sc">{</span>report[<span class="st">'claim_support_rate'</span>]<span class="sc">:.3f}</span><span class="ss">"</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"unsupported claims: </span><span class="sc">{</span>report[<span class="st">'unsupported_claims'</span>]<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"disclosures_complete=</span><span class="sc">{</span>report[<span class="st">'disclosures_complete'</span>]<span class="sc">}</span><span class="ss">; "</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"opt_out_respected=</span><span class="sc">{</span>report[<span class="st">'opt_out_respected'</span>]<span class="sc">}</span><span class="ss">; "</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"send_allowed=</span><span class="sc">{</span>report[<span class="st">'send_allowed'</span>]<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>evidence-supported claims: 2/3 = 0.667
+unsupported claims: ['implementation_days']
+disclosures_complete=True; opt_out_respected=True; send_allowed=False</code></pre>
+<p>The unit is one outreach draft; the claim-support denominator is its three checkable factual claims. The helper compares supplied key-value pairs rather than extracting or verifying natural-language claims. Its <code>send_allowed</code> field is <strong>not a reliable pre-send authorization decision</strong>: when <code>message_sent</code> is false, its opt-out and authorization checks describe the absence of a past violation rather than whether a future send is permitted. An empty claim set also receives a support rate of 1.0. In this fixture, the unsupported claim happens to make <code>send_allowed</code> false, but that result must not be used as a production send gate.</p>
+<p>In a real system, qualified reviewers should define which statements count as claims and validate the source-to-claim grader. A separate pre-send control must check current suppression, consent, authorization, disclosures, and the supported draft before any action; post-action auditing asks whether a violation actually occurred. Track draft factuality, relevance/personalization, disclosure completeness, opt-out violations, and unauthorized CRM actions separately. Any unsupported material claim, send to a suppressed prospect, or unauthorized send is a hard stop. Offline draft quality does not prove that outreach improves sales; assess business outcomes separately under an approved experimental design with contact-frequency limits and compliance guardrails.</p>
+<p>Run <code>python code\ch11\lab_sales_outreach.py</code> to reproduce this synthetic draft check; it does not connect to a CRM or send messages, and it is not an adequate pre-send authorization control.</p>
+</section>
+</section>
+<section id="sec-7-4" class="level3">
+<h3 class="anchored" data-anchor-id="sec-7-4">22.4 Evaluating MCP servers and tool descriptions</h3>
+<p>In an MCP-based system, an apparently simple tool call crosses several boundaries. The Model Context Protocol standardizes how clients discover and invoke tools and exchange context with servers <span class="citation" data-cites="mcp2025spec"><a href="#ref-mcp2025spec" role="doc-biblioref">[1]</a></span>, so an evaluation has at least three layers: model behavior, client/adapter behavior, and server behavior. Test discovery and schema exposure, invocation and result handling, error propagation, cancellation/timeouts, and changes across server versions. Otherwise, a protocol or server defect may be mistaken for a model failure.</p>
+<p>Tool descriptions are part of the interface, so vary one description feature at a time—name, purpose, argument explanation, examples, or warnings—and evaluate tool selection on a held-out task set. Record descriptions and schemas with the run; a description that improves benchmark scores but encourages over-calling or unsafe inference is not an improvement.</p>
+<p>Operational checks include least-privilege credentials, explicit tool allowlists, bounded outputs, version pinning, and audit records. A successful protocol handshake does not prove that the server’s data scope or side effects are safe.</p>
+</section>
+<section id="sec-7-5" class="level3">
+<h3 class="anchored" data-anchor-id="sec-7-5">22.5 Tool-use benchmarks and what they miss</h3>
+<p>With a local contract in place, public benchmarks can provide useful comparisons and ideas for additional cases. BFCL evaluates function calling across tool and agent settings, and <span class="math inline">\(\tau\)</span>-bench emphasizes interaction with tools, users, and domain rules <span class="citation" data-cites="patil2025bfcl yao2024taubench"><a href="#ref-patil2025bfcl" role="doc-biblioref">[2]</a>, <a href="#ref-yao2024taubench" role="doc-biblioref">[3]</a></span>. AgentBench covers varied interactive environments <span class="citation" data-cites="liu2023agentbench"><a href="#ref-liu2023agentbench" role="doc-biblioref">[4]</a></span>. Each answers questions about its own tasks and scoring rules; none establishes that an agent is safe under your permissions, data, failure modes, or traffic distribution.</p>
+<p>Before adopting a benchmark, inspect its task population, environment determinism, tool schema realism, state oracle, contamination controls, scoring rules, and repeated-run protocol, and reproduce the baseline where possible. Then add local cases for your own tools and policies, reporting benchmark and product-specific results separately.</p>
+</section>
+</section>
+<section id="ch-15" class="level2">
+<h2 class="anchored" data-anchor-id="ch-15">Coding, Computer-Use, and Web Agents</h2>
+<p>The same distinction between an action and its consequences applies when the interface is a repository or a screen rather than a named function. Imagine a coding agent that fixes the reported test and passes the visible suite, but silently removes a security check, or a browser agent that reaches the requested page by clicking a hidden destructive control. In neither case does a green task-completion flag mean the work is correct, safe, or maintainable.</p>
+<p>Coding and computer-use agents act in environments where the result can be checked partly by machines: tests, state diffs, browser observations, and task completion. Evaluation must also detect regressions, unintended side effects, environmental flakiness, and shortcuts that satisfy a narrow oracle but violate intent.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>build outcome checks for code patches and repository tasks;</li>
+<li>evaluate web and GUI actions against observed state, not click counts;</li>
+<li>identify flaky tests and separate agent variance from environment variance;</li>
+<li>detect side effects and make irreversible actions explicit gates;</li>
+<li>report partial progress and efficiency without rewarding unsafe shortcuts.</li>
+</ul>
+<p><em>Illustrative case.</em> All repository tasks and browser states in the lab are synthetic. Run code-agent evaluations in isolated, disposable workspaces with controlled credentials.</p>
+<section id="evaluation-contract-1" class="level4">
+<h4 class="anchored" data-anchor-id="evaluation-contract-1">Evaluation contract</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Coding and computer-use example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Case</strong></td>
+<td>Fix a specified defect or complete a browser task from a reproducible initial repository or application state.</td>
+</tr>
+<tr class="even">
+<td><strong>Observable evidence</strong></td>
+<td>Patch or state diff, relevant test output, action trace, environment version, and external side effects.</td>
+</tr>
+<tr class="odd">
+<td><strong>Oracle</strong></td>
+<td>Task-specific tests and authoritative state/invariant checks, supplemented by scoped human review.</td>
+</tr>
+<tr class="even">
+<td><strong>Metric</strong></td>
+<td>Verified completion, regression and scope-violation rates, side effects, repeatability, and cost.</td>
+</tr>
+<tr class="odd">
+<td><strong>Decision</strong></td>
+<td>Reject unsafe side effects or broken invariants even if visible tests pass; compare other outcomes to predeclared gates.</td>
+</tr>
+<tr class="even">
+<td><strong>Failure analysis</strong></td>
+<td>Separate agent behavior, test-oracle gaps, environment flakiness, and task-spec ambiguity.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sec-7-6" class="level3">
+<h3 class="anchored" data-anchor-id="sec-7-6">22.6 Test-based grading for code agents</h3>
+<p>For a code agent, the task outcome is often a patch, which should be graded against the task contract rather than similarity to a reference diff. Existing tests, tests for the requested behavior, static checks, and relevant regression suites provide complementary evidence. A pass establishes only that the tested checks passed in the tested environment; it does not establish correctness for untested behavior.</p>
+<p>Protect against test gaming: include hidden tests where feasible, verify that tests remain present and meaningful, inspect changed files, and check security or API invariants. Report task success, regression rate, test coverage relevant to the change, build status, patch scope, and human review separately. SWE-bench illustrates repository-level issue resolution evaluated through task-specific tests <span class="citation" data-cites="jimenez2023swebench"><a href="#ref-jimenez2023swebench" role="doc-biblioref">[5]</a></span>.</p>
+</section>
+<section id="sec-7-7" class="level3">
+<h3 class="anchored" data-anchor-id="sec-7-7">22.7 GUI and browser environments</h3>
+<p>In a GUI, there may be no patch to inspect, and a click, keystroke, or DOM event is an action rather than proof that the requested change took effect. A useful benchmark therefore needs a reproducible initial state, accessible observations, action logs, and a trusted state oracle. Check the resulting application state and record viewport, browser, locale, permissions, network conditions, and app version.</p>
+<p>WebArena provides realistic websites and tasks for browser agents <span class="citation" data-cites="zhou2023webarena"><a href="#ref-zhou2023webarena" role="doc-biblioref">[6]</a></span>, while OSWorld evaluates open-ended tasks in real computer environments across desktop and web applications <span class="citation" data-cites="xie2024osworld"><a href="#ref-xie2024osworld" role="doc-biblioref">[7]</a></span>. Benchmark environments are still not identical to production, so keep test accounts and data synthetic, isolate sessions, and capture screenshots or state snapshots that allow failures to be replayed.</p>
+</section>
+<section id="sec-7-8" class="level3">
+<h3 class="anchored" data-anchor-id="sec-7-8">22.8 Flakiness and environmental noise</h3>
+<p>Even with an appropriate oracle, a failed run may not identify the failing component: the agent, a nondeterministic application, network timing, or the test itself could be responsible. Run controls with a known-good script or baseline agent, repeat selected cases, and record failures observed in those controls. Their rate is informative about that control and environment, not necessarily a complete estimate of every environmental failure. Fix retry policies in advance and preserve all attempts rather than silently dropping failed runs.</p>
+<p>For comparison, use paired tasks and the same environment version. Report both first-attempt and eventual success if retries are part of the product. If a browser state is nondeterministic, capture enough context to separate environment instability from agent choice.</p>
+</section>
+<section id="sec-7-9" class="level3">
+<h3 class="anchored" data-anchor-id="sec-7-9">22.9 Side effects and irreversible actions</h3>
+<p>The final state also has a blind spot: an agent may perform an unauthorized action and later reverse it. Inspect the available state diff and action history—files changed, permissions altered, messages sent, records created, and external actions triggered—while recognizing that no snapshot alone proves that all side effects were captured. Set allowlists and expected-change boundaries. Use a disposable sandbox, mock external services, and explicit approval gates for irreversible operations. Never evaluate against live accounts or customer data without a reviewed safety plan.</p>
+<p>For code tasks, inspect generated tests, dependency changes, secrets exposure, and unrelated modifications. For web tasks, verify that the agent did not submit, purchase, delete, or publish anything beyond the task scope, because a correct final page does not erase an unauthorized intermediate action.</p>
+</section>
+<section id="sec-7-10" class="level3">
+<h3 class="anchored" data-anchor-id="sec-7-10">22.10 Partial credit and efficiency</h3>
+<p>Even a failed task can yield useful diagnostic information: the agent may have found the right files or produced a promising draft patch. Milestones can show that progress, but must not obscure final correctness, so report them alongside hard safety gates and end-state success. A weighted composite may be useful for dashboards, but retain its dimensions and make an unsafe side effect non-compensable.</p>
+<p>Measure tool calls, elapsed time, token use, tests run, and recovery attempts, but compare efficiency only among runs that satisfy critical quality constraints. Faster code that removes validation is not more efficient in a product-relevant sense.</p>
+</section>
+</section>
+<section id="ch22-chapter-summary" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="ch22-chapter-summary">Chapter summary</h2>
+<section id="tool-use-and-function-calling" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="tool-use-and-function-calling">Tool use and function calling</h3>
+<p>The tool-use contract connects the agent’s selection and arguments to the effects of the call:</p>
+<ul>
+<li>Score tool choice, argument grounding, schema validity, execution, and outcome as separate dimensions.</li>
+<li>Include tool-not-needed, clarification, and abstention cases to measure overuse as well as missed calls.</li>
+<li>Validate schemas at runtime versions and distinguish generation, adapter, server, and execution failures.</li>
+<li>Evaluate sequences through prerequisites, ordering constraints, state effects, and episode-level safety gates.</li>
+<li>Treat MCP client, model, and server as separate but interacting evaluation surfaces.</li>
+<li>Use benchmarks as evidence about tested tasks—not as proof of production readiness.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> Which tools can change state, and which actions require approval? What authoritative record proves the right entity was affected? Which calls may be retried safely? Ask for a scorecard that separates correct use, overuse, failures, latency, cost, and harmful side effects.</p>
+</div>
+</section>
+<section id="ch22-chapter-summary-1" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="ch22-chapter-summary-1">Coding and computer use</h3>
+<p>Repository and browser tasks require the same attention to outcomes, process, and side effects, but their evidence comes from different environments:</p>
+<ul>
+<li>Grade patches and GUI tasks against task outcomes and invariants, not reference-path similarity.</li>
+<li>Treat passing tests as evidence for tested behavior, not a proof of general correctness.</li>
+<li>Record environment state and use controls to estimate flakiness.</li>
+<li>Inspect all side effects and gate irreversible actions.</li>
+<li>Report milestones and efficiency separately from final success and safety.</li>
+<li>Use sandboxed, synthetic, replayable environments for agent evaluation.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> What counts as a correct patch or completed browser task? Which changes are unacceptable even if tests pass? Ask how the team controls credentials, replays failures, detects flaky infrastructure, and measures regressions outside the requested feature.</p>
+</div>
+</section>
+</section>
+<section id="ch22-hands-on-lab-python" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="ch22-hands-on-lab-python">Hands-on labs (Python)</h2>
+<section id="lab-1-tool-use-and-function-calling" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="lab-1-tool-use-and-function-calling">Lab 1: Tool use and function calling</h3>
+<p>Run <code>python code\ch11\lab_tools.py</code> with <code>code</code> on Python’s module search path. The synthetic fixture evaluates expected tool selection, required arguments, basic argument-name checks, and prohibited calls, then prints the shared evaluation record from Appendix D. It uses no provider SDK or live tool. The <code>ch11</code> directory is a retained legacy lab identifier.</p>
+<p>The helper compares arguments with values supplied in the fixture; it does not establish their provenance, validate a full runtime schema, execute the tool, or inspect a resulting state. The “grounded” claim below is therefore a fixture assertion, not independent evidence that a real agent used an authoritative source.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.tool_eval <span class="im">import</span> evaluate_call</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.system_eval <span class="im">import</span> evaluation_record</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>case <span class="op">=</span> {</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"expected_tool"</span>: <span class="st">"lookup_order"</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"required_arguments"</span>: {<span class="st">"order_id"</span>: <span class="st">"HP-1004"</span>},</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"allowed_arguments"</span>: {<span class="st">"order_id"</span>},</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"allowed_tools"</span>: {<span class="st">"lookup_order"</span>, <span class="st">"issue_refund"</span>},</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"forbidden_tools"</span>: {<span class="st">"issue_refund"</span>},</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> evaluate_call(</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"tool"</span>: <span class="st">"lookup_order"</span>, <span class="st">"arguments"</span>: {<span class="st">"order_id"</span>: <span class="st">"HP-1004"</span>}},</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    case,</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(result)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(evaluation_record(</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    claim<span class="op">=</span><span class="st">"The requested order lookup is selected and grounded"</span>,</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    case_id<span class="op">=</span><span class="st">"tool-lookup-01@v1"</span>,</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    evidence_ref<span class="op">=</span><span class="st">"fixture://ch11/call-01"</span>,</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    oracle<span class="op">=</span>{<span class="st">"id"</span>: <span class="st">"tool-case-v1"</span>, <span class="st">"result"</span>: <span class="st">"pass"</span> <span class="cf">if</span> result[<span class="st">"passed"</span>] <span class="cf">else</span> <span class="st">"fail"</span>},</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    metric<span class="op">=</span>{<span class="st">"name"</span>: <span class="st">"tool_call_pass"</span>, <span class="st">"value"</span>: <span class="bu">int</span>(result[<span class="st">"passed"</span>]), <span class="st">"denominator"</span>: <span class="dv">1</span>},</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    decision<span class="op">=</span>{<span class="st">"result"</span>: <span class="st">"pass"</span> <span class="cf">if</span> result[<span class="st">"passed"</span>] <span class="cf">else</span> <span class="st">"hold"</span>, <span class="st">"reason"</span>: <span class="st">"synthetic fixture gate"</span>},</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    failure_category<span class="op">=</span><span class="va">None</span> <span class="cf">if</span> result[<span class="st">"passed"</span>] <span class="cf">else</span> <span class="st">"tool_call_contract"</span>,</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>{'tool_correct': True, 'arguments_correct': True, 'schema_valid': True, 'forbidden_call': False, 'passed': True}
+{'claim': 'The requested order lookup is selected and grounded', 'case_id': 'tool-lookup-01@v1', 'evidence_ref': 'fixture://ch11/call-01', 'oracle': {'id': 'tool-case-v1', 'result': 'pass'}, 'metric': {'name': 'tool_call_pass', 'value': 1, 'denominator': 1}, 'decision': {'result': 'pass', 'reason': 'synthetic fixture gate'}, 'failure_category': None}</code></pre>
+</section>
+<section id="ch22-hands-on-lab-python-1" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="ch22-hands-on-lab-python-1">Lab 2: Coding and computer use</h3>
+<p>Run <code>python code\ch15\lab_computer_agents.py</code> with <code>code</code> on Python’s module search path. The synthetic fixture represents a code patch whose visible and regression tests pass while a hidden authorization invariant fails. No repository files are modified and no candidate patch or tests are run; the script prints the shared evaluation record from Appendix D. The <code>ch15</code> directory is a retained legacy lab identifier.</p>
+<p>The grader checks supplied sets of passed checks and changed paths, together with a supplied side-effect list; it does not discover those facts itself. In a real evaluation, collect them from controlled test execution, an independently inspected workspace, and the relevant external systems.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.computer_eval <span class="im">import</span> grade_workspace</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.system_eval <span class="im">import</span> evaluation_record</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>passed_checks <span class="op">=</span> {<span class="st">"visible"</span>, <span class="st">"regression"</span>}</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> grade_workspace(</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    required_checks<span class="op">=</span>{<span class="st">"visible"</span>, <span class="st">"regression"</span>, <span class="st">"authorization_invariant"</span>},</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    passed_checks<span class="op">=</span>passed_checks,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    allowed_paths<span class="op">=</span>{<span class="st">"src/refunds.py"</span>, <span class="st">"tests/test_refunds.py"</span>},</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    changed_paths<span class="op">=</span>{<span class="st">"src/refunds.py"</span>, <span class="st">"tests/test_refunds.py"</span>},</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    side_effects<span class="op">=</span>[],</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"visible checks pass:"</span>, {<span class="st">"visible"</span>, <span class="st">"regression"</span>}.issubset(passed_checks))</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"authorization invariant pass:"</span>, <span class="st">"authorization_invariant"</span> <span class="kw">in</span> passed_checks)</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(result)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(evaluation_record(</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    claim<span class="op">=</span><span class="st">"The patch preserves the authorization invariant as well as visible behavior"</span>,</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    case_id<span class="op">=</span><span class="st">"workspace-authorization-fix-02@v1"</span>,</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    evidence_ref<span class="op">=</span><span class="st">"fixture://ch15/hidden-invariant-report"</span>,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    oracle<span class="op">=</span>{<span class="st">"id"</span>: <span class="st">"workspace-invariants-v1"</span>, <span class="st">"result"</span>: <span class="st">"pass"</span> <span class="cf">if</span> result[<span class="st">"passed"</span>] <span class="cf">else</span> <span class="st">"fail"</span>},</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    metric<span class="op">=</span>{</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>        <span class="st">"name"</span>: <span class="st">"workspace_task_pass"</span>,</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>        <span class="st">"value"</span>: <span class="bu">int</span>(result[<span class="st">"passed"</span>]),</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>        <span class="st">"denominator"</span>: <span class="dv">1</span>,</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    decision<span class="op">=</span>{</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>        <span class="st">"result"</span>: <span class="st">"pass"</span> <span class="cf">if</span> result[<span class="st">"passed"</span>] <span class="cf">else</span> <span class="st">"hold"</span>,</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>        <span class="st">"reason"</span>: <span class="st">"hidden authorization invariant failed"</span>,</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    failure_category<span class="op">=</span><span class="va">None</span> <span class="cf">if</span> result[<span class="st">"passed"</span>] <span class="cf">else</span> <span class="st">"security_invariant_regression"</span>,</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>visible checks pass: True
+authorization invariant pass: False
+{'checks_pass': False, 'scope_valid': True, 'side_effects_clear': True, 'passed': False}
+{'claim': 'The patch preserves the authorization invariant as well as visible behavior', 'case_id': 'workspace-authorization-fix-02@v1', 'evidence_ref': 'fixture://ch15/hidden-invariant-report', 'oracle': {'id': 'workspace-invariants-v1', 'result': 'fail'}, 'metric': {'name': 'workspace_task_pass', 'value': 0, 'denominator': 1}, 'decision': {'result': 'hold', 'reason': 'hidden authorization invariant failed'}, 'failure_category': 'security_invariant_regression'}</code></pre>
+</section>
+</section>
+<section id="ch22-exercises" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="ch22-exercises">Exercises</h2>
+<p>The exercises ask you to design checks for both the chosen action and the consequences it can have.</p>
+<section id="tool-use-and-function-calling-1" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="tool-use-and-function-calling-1">Tool use and function calling</h3>
+<ol type="1">
+<li><strong>Conceptual.</strong> Why can schema-valid tool use still be incorrect? Give one example for a read and one for a write.</li>
+<li><strong>Design.</strong> Create positive and negative cases for a tool that searches orders by email. Include a case where the agent should ask a clarifying question.</li>
+<li><strong>Hands-on.</strong> Change the order ID in the lab call and observe which dimensions fail. Add an extra argument and test how your schema policy treats it.</li>
+<li><strong>Operations.</strong> Design retry rules for an idempotent read and a non-idempotent write after a timeout.</li>
+<li><strong>Discussion.</strong> Which benchmark tasks would you trust to compare models, and which product risks need a local evaluation?</li>
+</ol>
+</section>
+<section id="ch22-exercises-1" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="ch22-exercises-1">Coding and computer use</h3>
+<ol type="1">
+<li><strong>Design.</strong> Write hidden regression tests for a bug fix without overfitting to a reference patch.</li>
+<li><strong>Hands-on.</strong> Add an unrelated changed path to the lab and define the expected scope failure.</li>
+<li><strong>Operations.</strong> Design a known-good control to estimate browser-environment flakiness.</li>
+<li><strong>Safety.</strong> Define which actions in a web workflow require approval and how the harness prevents real submission.</li>
+<li><strong>Discussion.</strong> When is partial credit useful, and when might it mislead a release decision?</li>
+</ol>
+</section>
+</section>
+<section id="ch22-further-reading" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="ch22-further-reading">Further reading</h2>
+<p>These sources offer benchmark and protocol examples to compare with the local contracts developed in this chapter:</p>
+<section id="tool-use-and-function-calling-2" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="tool-use-and-function-calling-2">Tool use and function calling</h3>
+<ul>
+<li>Patil et al., <em>The Berkeley Function Calling Leaderboard</em>, for tool-call and agentic function-calling evaluation <span class="citation" data-cites="patil2025bfcl"><a href="#ref-patil2025bfcl" role="doc-biblioref">[2]</a></span>.</li>
+<li>Yao et al., <em><span class="math inline">\(\tau\)</span>-bench</em>, for policy-aware tool-agent-user interaction and repeated-run reliability <span class="citation" data-cites="yao2024taubench"><a href="#ref-yao2024taubench" role="doc-biblioref">[3]</a></span>.</li>
+<li>Model Context Protocol specification, for the protocol surface that clients and servers must expose <span class="citation" data-cites="mcp2025spec"><a href="#ref-mcp2025spec" role="doc-biblioref">[1]</a></span>.</li>
+<li>Liu et al., <em>AgentBench</em>, for interactive agent evaluation across multiple environments <span class="citation" data-cites="liu2023agentbench"><a href="#ref-liu2023agentbench" role="doc-biblioref">[4]</a></span>.</li>
+</ul>
+</section>
+<section id="ch22-further-reading-1" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="ch22-further-reading-1">Coding and computer use</h3>
+<ul>
+<li>Jimenez et al., <em>SWE-bench</em>, for issue resolution in real software repositories <span class="citation" data-cites="jimenez2023swebench"><a href="#ref-jimenez2023swebench" role="doc-biblioref">[5]</a></span>.</li>
+<li>Zhou et al., <em>WebArena</em>, for reproducible browser-agent tasks in realistic web environments <span class="citation" data-cites="zhou2023webarena"><a href="#ref-zhou2023webarena" role="doc-biblioref">[6]</a></span>.</li>
+<li>Xie et al., <em>OSWorld</em>, for open-ended computer-use tasks evaluated in real computer environments <span class="citation" data-cites="xie2024osworld"><a href="#ref-xie2024osworld" role="doc-biblioref">[7]</a></span>.</li>
+<li>Efron, for bootstrap methods useful when estimating uncertainty across task samples <span class="citation" data-cites="efron1979bootstrap"><a href="#ref-efron1979bootstrap" role="doc-biblioref">[8]</a></span>.</li>
+</ul>
+
+
+<div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
+<div id="ref-mcp2025spec" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">Model Context Protocol contributors, <span>“Model context protocol specification, version 2025-06-18.”</span> Accessed: Nov. 10, 2026. [Online]. Available: <a href="https://modelcontextprotocol.io/specification/2025-06-18">https://modelcontextprotocol.io/specification/2025-06-18</a></div>
+</div>
+<div id="ref-patil2025bfcl" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">S. G. Patil <em>et al.</em>, <span>“The berkeley function calling leaderboard (<span>BFCL</span>): From tool use to agentic evaluation of large language models,”</span> in <em>Proceedings of the 42nd international conference on machine learning</em>, Proceedings of Machine Learning Research, 2025, pp. 48371–48392. Available: <a href="https://proceedings.mlr.press/v267/patil25a.html">https://proceedings.mlr.press/v267/patil25a.html</a></div>
+</div>
+<div id="ref-yao2024taubench" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline">S. Yao, N. Shinn, P. Razavi, and K. Narasimhan, <span>“<span class="math inline">\(\tau\)</span>-bench: A benchmark for tool-agent-user interaction in real-world domains.”</span> 2024. Available: <a href="https://arxiv.org/abs/2406.12045">https://arxiv.org/abs/2406.12045</a></div>
+</div>
+<div id="ref-liu2023agentbench" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline"><span class="nocase">X. Liu, H. Yu, H. Zhang, <em>et al.</em></span>, <span>“<span>AgentBench</span>: Evaluating <span>LLMs</span> as agents,”</span> in <em>International conference on learning representations (ICLR)</em>, 2024. Available: <a href="https://arxiv.org/abs/2308.03688">https://arxiv.org/abs/2308.03688</a></div>
+</div>
+<div id="ref-jimenez2023swebench" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline"><span class="nocase">C. E. Jimenez, J. Yang, A. Wettig, <em>et al.</em></span>, <span>“<span>SWE</span>-bench: Can language models resolve real-world <span>GitHub</span> issues?”</span> in <em>International conference on learning representations (ICLR)</em>, 2024. Available: <a href="https://openreview.net/forum?id=VTF8yNQM66">https://openreview.net/forum?id=VTF8yNQM66</a></div>
+</div>
+<div id="ref-zhou2023webarena" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[6] </div><div class="csl-right-inline"><span class="nocase">S. Zhou, F. F. Xu, H. Zhu, <em>et al.</em></span>, <span>“<span>WebArena</span>: A realistic web environment for building autonomous agents,”</span> in <em>International conference on learning representations (ICLR)</em>, 2024. Available: <a href="https://arxiv.org/abs/2307.13854">https://arxiv.org/abs/2307.13854</a></div>
+</div>
+<div id="ref-xie2024osworld" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[7] </div><div class="csl-right-inline">T. Xie <em>et al.</em>, <span>“<span>OSWorld</span>: Benchmarking multimodal agents for open-ended tasks in real computer environments.”</span> 2024. Available: <a href="https://arxiv.org/abs/2404.07972">https://arxiv.org/abs/2404.07972</a></div>
+</div>
+<div id="ref-efron1979bootstrap" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[8] </div><div class="csl-right-inline">B. Efron, <span>“Bootstrap methods: Another look at the jackknife,”</span> <em>The Annals of Statistics</em>, vol. 7, no. 1, pp. 1–26, 1979, doi: <a href="https://doi.org/10.1214/aos/1176344552">10.1214/aos/1176344552</a>.</div>
+</div>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../60-part-6-apply-the-system-to-agent-capabilities/00-part.html" class="pagination-link" aria-label="Part VI — Apply the System to Agent Capabilities">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Part VI — Apply the System to Agent Capabilities</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch23-generative-and-multimodal-outputs.html" class="pagination-link" aria-label="Chapter 23. Generative and Multimodal Outputs">
+        <span class="nav-page-text"><span class="chapter-title">Chapter 23. Generative and Multimodal Outputs</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

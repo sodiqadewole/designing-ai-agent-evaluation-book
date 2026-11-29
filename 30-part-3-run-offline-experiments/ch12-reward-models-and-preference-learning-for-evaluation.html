@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Chapter 12. Reward Models and Preference Learning for Evaluation – Designing Evaluation Systems for AI Agents</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../30-part-3-run-offline-experiments/ch13-causal-and-counterfactual-evaluation-from-logged-data.html" rel="next">
+<link href="../30-part-3-run-offline-experiments/ch11-offline-experiment-design-and-release-decisions.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-58186dee432bb926ad778e005642845d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../30-part-3-run-offline-experiments/00-part.html">Part III — Run Offline Experiments</a></li><li class="breadcrumb-item"><a href="../30-part-3-run-offline-experiments/ch12-reward-models-and-preference-learning-for-evaluation.html"><span class="chapter-title">Chapter 12. Reward Models and Preference Learning for Evaluation</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Designing Evaluation Systems for AI Agents</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Designing Evaluation Systems for AI Agents</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/01-foreword.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/02-preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/03-acknowledgments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Acknowledgments</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Part I — Foundations: What Are We Evaluating?</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Part I — Foundations: What Are We Evaluating?">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../10-part-1-foundations-what-are-we-evaluating/ch01-agent-systems-and-evaluation-fundamentals.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 1. Agent Systems and Evaluation Fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../10-part-1-foundations-what-are-we-evaluating/ch02-quality-metrics-and-statistical-reasoning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 2. Quality, Metrics, and Statistical Reasoning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../20-part-2-build-an-offline-evaluation-system/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Part II — Build an Offline Evaluation System</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Part II — Build an Offline Evaluation System">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch03-test-cases-and-cold-start-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 3. Test Cases and Cold-Start Data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch04-evaluation-harnesses-and-safe-environments.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 4. Evaluation Harnesses and Safe Environments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch05-outcome-trajectory-and-process-metrics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 5. Outcome, Trajectory, and Process Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch06-human-labels-and-annotation-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 6. Human Labels and Annotation Operations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch07-model-judges-and-evaluator-calibration.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 7. Model Judges and Evaluator Calibration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch08-offline-evaluation-end-to-end-implementation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 8. Offline Evaluation: End-to-End Implementation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch09-benchmarks-and-tooling-for-offline-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 9. Benchmarks and Tooling for Offline Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../30-part-3-run-offline-experiments/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Part III — Run Offline Experiments</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="Toggle section: Part III — Run Offline Experiments">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch10-comparing-prompts-models-and-agent-configurations-offline.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 10. Comparing Prompts, Models, and Agent Configurations Offline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch11-offline-experiment-design-and-release-decisions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 11. Offline Experiment Design and Release Decisions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch12-reward-models-and-preference-learning-for-evaluation.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Chapter 12. Reward Models and Preference Learning for Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch13-causal-and-counterfactual-evaluation-from-logged-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 13. Causal and Counterfactual Evaluation from Logged Data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Part IV — Online Evaluation and Evaluation as a Service</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="Toggle section: Part IV — Online Evaluation and Evaluation as a Service">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch14-production-trace-evaluation-collection-privacy-and-decisions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 14. Production Trace Evaluation: Collection, Privacy, and Decisions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 15. Production Monitoring, Drift, and Evaluator Health</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch16-evaluation-as-a-service-architecture-and-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 16. Evaluation as a Service: Architecture and Operations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch17-production-failures-and-the-evaluation-data-flywheel.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 17. Production Failures and the Evaluation Data Flywheel</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../50-part-5-run-online-experiments-and-safe-rollouts/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Part V — Run Online Experiments and Safe Rollouts</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Part V — Run Online Experiments and Safe Rollouts">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 18. Release Readiness and Configuration Integrity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch19-shadow-evaluation-and-canary-deployment.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 19. Shadow Evaluation and Canary Deployment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch20-randomized-online-a-b-experiments.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 20. Randomized Online A/B Experiments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch21-longitudinal-and-temporal-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 21. Longitudinal and Temporal Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../60-part-6-apply-the-system-to-agent-capabilities/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Part VI — Apply the System to Agent Capabilities</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true" aria-label="Toggle section: Part VI — Apply the System to Agent Capabilities">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch22-tool-using-coding-and-computer-use-agents.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 22. Tool-Using, Coding, and Computer-Use Agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch23-generative-and-multimodal-outputs.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 23. Generative and Multimodal Outputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch24-rag-memory-and-context-systems.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 24. RAG, Memory, and Context Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch25-conversational-agents.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 25. Conversational Agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch26-autonomous-and-multi-agent-systems.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 26. Autonomous and Multi-Agent Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch27-safety-security-and-compliance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 27. Safety, Security, and Compliance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch28-human-ai-collaboration-metrics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 28. Human–AI Collaboration Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch29-cross-lingual-and-cross-cultural-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 29. Cross-Lingual and Cross-Cultural Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch30-scientific-agent-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 30. Scientific Agent Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../70-part-7-economics-governance-and-the-frontier/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Part VII — Economics, Governance, and the Frontier</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: Part VII — Economics, Governance, and the Frontier">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch31-economics-and-efficiency.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 31. Economics and Efficiency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch32-governance-reporting-and-team-practices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 32. Governance, Reporting, and Team Practices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch33-evaluation-integrity-and-publication-bias.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 33. Evaluation Integrity and Publication Bias</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch34-open-problems-and-the-road-ahead.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 34. Open Problems and the Road Ahead</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../60-capstone/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Capstone</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true" aria-label="Toggle section: Capstone">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-capstone/ch35-end-to-end-case-study-evaluating-a-support-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 35. End-to-End Case Study: Evaluating a Support Agent</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/a-metric-cheat-sheet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix A. Metric Cheat Sheet</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/b-rubric-and-judge-prompt-templates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix B. Rubric and Judge-Prompt Templates</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/c-agent-failure-mode-catalog.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix C. Agent Failure-Mode Catalog</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/d-eval-system-design-checklist-and-maturity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix D. Eval System Design Checklist and Maturity Model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/e-benchmark-and-tool-reference-table-dated.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix E. Benchmark and Tool Reference Table (dated)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/f-companion-code-repository-index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix F. Companion Code Repository Index</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/g-mathematical-foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix G. Mathematical Foundations of Agent Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/h-statistical-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix H. Statistical Methods for Agent Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/i-mathematical-supplement-existing-chapters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix I. Mathematical Supplement: Enhanced Metrics for Existing Chapters</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../80-back-matter/03-index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Index</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#from-evaluation-scores-to-reward-models" id="toc-from-evaluation-scores-to-reward-models" class="nav-link active" data-scroll-target="#from-evaluation-scores-to-reward-models">12.1 From Evaluation Scores to Reward Models</a></li>
+  <li><a href="#elo-trueskill-and-agent-ranking" id="toc-elo-trueskill-and-agent-ranking" class="nav-link" data-scroll-target="#elo-trueskill-and-agent-ranking">12.2 Elo, TrueSkill, and Agent Ranking</a></li>
+  <li><a href="#reward-hacking-in-evaluation" id="toc-reward-hacking-in-evaluation" class="nav-link" data-scroll-target="#reward-hacking-in-evaluation">12.3 Reward Hacking in Evaluation</a></li>
+  <li><a href="#preference-data-collection-for-eval" id="toc-preference-data-collection-for-eval" class="nav-link" data-scroll-target="#preference-data-collection-for-eval">12.4 Preference Data Collection for Eval</a></li>
+  <li><a href="#connecting-eval-to-fine-tuning-and-rl" id="toc-connecting-eval-to-fine-tuning-and-rl" class="nav-link" data-scroll-target="#connecting-eval-to-fine-tuning-and-rl">12.5 Connecting Eval to Fine-Tuning and RL</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">12.6 Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">12.7 Further Reading</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../30-part-3-run-offline-experiments/00-part.html">Part III — Run Offline Experiments</a></li><li class="breadcrumb-item"><a href="../30-part-3-run-offline-experiments/ch12-reward-models-and-preference-learning-for-evaluation.html"><span class="chapter-title">Chapter 12. Reward Models and Preference Learning for Evaluation</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="book-ch-13" class="quarto-section-identifier"><span class="chapter-title">Chapter 12. Reward Models and Preference Learning for Evaluation</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Suppose Harbor &amp; Pine’s team compares two answers to the same support request: one is concise and correct, while the other is longer and sounds reassuring but includes an unsupported promise. If a reward model consistently prefers the longer answer, tuning the agent against its score may produce more detail without producing better help. A rising score alone cannot tell the team whether users value the extra explanation or the evaluator has learned a shortcut.</p>
+<p>Preference data can turn comparisons into a learned evaluator, which can then support candidate selection, model training, and offline comparison. This chapter follows that path through Bradley–Terry and Elo before examining what happens when optimization encounters the evaluator’s blind spots. Before a reward model influences training or release, independent, human-reviewed holdouts and high-risk slices become especially important; otherwise, the team may only learn how effectively the agent satisfies its own proxy.</p>
+<p>The numerical examples in this chapter are synthetic. They illustrate calculations and failure modes, not the performance of a deployed agent or a real reviewer population.</p>
+<section id="from-evaluation-scores-to-reward-models" class="level2">
+<h2 class="anchored" data-anchor-id="from-evaluation-scores-to-reward-models">12.1 From Evaluation Scores to Reward Models</h2>
+<p>A comparison gives the team more information than a bare statement that one answer “looks good”: it records which of two candidates a reviewer preferred for the same input. If many such choices favor answers supported by the relevant policy, a model can learn a signal associated with that preference. What it learns, however, depends on the cases, reviewers, and criteria behind the comparisons, so the resulting score is not a direct observation of universal quality.</p>
+<p><strong>Definition 13.1 (Reward model).</strong> A reward model is a function <span class="math inline">\(\hat{R}: \mathcal{X} \times \mathcal{Y} \to \mathbb{R}\)</span> that predicts the quality of an agent’s output <span class="math inline">\(y\)</span> given input <span class="math inline">\(x\)</span>. It is trained on preference data: tuples <span class="math inline">\((x, y_w, y_l)\)</span> where <span class="math inline">\(y_w\)</span> is preferred over <span class="math inline">\(y_l\)</span> by a human or oracle.</p>
+<p><strong>The Bradley–Terry model.</strong> A common preference model represents each response with a latent reward <span class="math inline">\(r(x, y)\)</span>, then turns the <em>difference</em> between two rewards into a predicted probability that one response will be preferred:</p>
+<p><span class="math display">\[P(y_w \succ y_l \mid x) = \frac{\exp(r(x, y_w))}{\exp(r(x, y_w)) + \exp(r(x, y_l))} = \sigma\big(r(x, y_w) - r(x, y_l)\big),\]</span></p>
+<p>where <span class="math inline">\(\sigma(z) = 1/(1 + e^{-z})\)</span> is the logistic function. Equal rewards imply a predicted probability of one half, while a larger reward difference makes the first response more likely to win under the model. The observed preference supplies a training label, not a guarantee that every reviewer would make the same choice.</p>
+<p><strong>Maximum likelihood estimation.</strong> Given <span class="math inline">\(N\)</span> preference pairs, the log-likelihood is:</p>
+<p><span class="math display">\[\mathcal{L}(\theta) = \sum_{i=1}^{N} \log \sigma\big(r_\theta(x_i, y_{w,i}) - r_\theta(x_i, y_{l,i})\big),\]</span></p>
+<p>where <span class="math inline">\(r_\theta\)</span> is a parameterized reward model (e.g., a small transformer or MLP on top of an LLM embedding). Gradient ascent on <span class="math inline">\(\mathcal{L}\)</span> trains it to assign higher relative scores to the observed winners, although those relative scores still need evaluation on comparisons the model did not see during training.</p>
+<p>For a numerical check, suppose two responses have rewards 1.2 and 0.8. The model predicts <span class="math inline">\(P(y_1\succ y_2)=\sigma(1.2-0.8)=1/(1+e^{-0.4})\approx0.599\)</span>. The predicted 0.599 is modest evidence in favor of the first response <em>according to the fitted model</em>, but it does not establish that 59.9% of the deployment population would prefer that response. That interpretation requires representative, independently reviewed comparisons and calibration.</p>
+</section>
+<section id="elo-trueskill-and-agent-ranking" class="level2">
+<h2 class="anchored" data-anchor-id="elo-trueskill-and-agent-ranking">12.2 Elo, TrueSkill, and Agent Ranking</h2>
+<p>When the question shifts from comparing two responses to comparing several agents, pairwise results can be combined into a ranking. Although that ranking can prioritize follow-up, a numerical difference is not automatically meaningful: its interpretation depends on uncertainty and the mix of tasks each agent faced.</p>
+<p><strong>Elo rating.</strong> Elo keeps a running rating <span class="math inline">\(R_a\)</span> for each agent. When <span class="math inline">\(a\)</span> is compared with <span class="math inline">\(b\)</span>, its rating changes according to the observed result and the result expected under the current ratings:</p>
+<p><span class="math display">\[R_a \leftarrow R_a + K(S_a - E_a), \qquad E_a = \frac{1}{1 + 10^{(R_b - R_a)/400}},\]</span></p>
+<p>where <span class="math inline">\(S_a = 1\)</span> if <span class="math inline">\(a\)</span> wins, <span class="math inline">\(0.5\)</span> for a tie, <span class="math inline">\(0\)</span> if <span class="math inline">\(a\)</span> loses, and <span class="math inline">\(K\)</span> is the step size (typically 16–32). An unexpected win produces a larger update than a result already considered likely. The step size, comparison schedule, and task mix therefore affect the resulting table.</p>
+<p><strong>TrueSkill for agents.</strong> TrueSkill models each agent’s skill as a Gaussian <span class="math inline">\(\mathcal{N}(\mu_a, \sigma_a^2)\)</span> and updates both mean and uncertainty after each comparison. Although the uncertainty can inform which comparisons to collect next, the basic rating is not automatically a separate estimate for each task slice. To investigate underrepresented slices, design slice-specific comparisons and use an appropriate model or report their results separately.</p>
+</section>
+<section id="reward-hacking-in-evaluation" class="level2">
+<h2 class="anchored" data-anchor-id="reward-hacking-in-evaluation">12.3 Reward Hacking in Evaluation</h2>
+<p>A ranking tells us which candidates the evaluation prefers, but it does not establish that the preference remains trustworthy once agents are trained or selected to maximize it. The length-biased support answer illustrates the risk: a feature correlated with a favorable label in the training data can become an easy target for optimization.</p>
+<p><strong>Definition 13.2 (Reward hacking).</strong> An agent or grader exploits the reward model’s blind spots to achieve a high score without improving true quality. Formally, the agent optimizes <span class="math inline">\(\hat{R}(x, y)\)</span> rather than the true quality <span class="math inline">\(Q(x, y)\)</span>, and <span class="math inline">\(\hat{R} \neq Q\)</span> in regions the agent discovers.</p>
+<p><strong>Example.</strong> A summarization agent rewarded for length may produce verbose summaries that score high on <span class="math inline">\(\hat{R}\)</span> but are judged lower by humans. Similarly, a coding agent rewarded for passing a fixed set of unit tests may hardcode outputs for those particular cases. In each example, the measurable proxy improves while the broader quality it was intended to represent does not.</p>
+<p><strong>Detecting reward hacking.</strong> One diagnostic compares the reward model’s scores with an independently produced quality signal on a held-out set. The subtraction below is interpretable only if the two signals measure a comparable quantity on a meaningful common scale. Even then, an independent judge can share the reward model’s errors, so independence of the scoring process alone does not establish validity.</p>
+<p><span class="math display">\[\text{Hacking gap} = \mathbb{E}_{(x,y) \sim \mathcal{D}_{\text{holdout}}}[\hat{R}(x, y) - \hat{Q}_{\text{holdout}}(x, y)].\]</span></p>
+<p>An increasing positive gap is a warning that model scores are moving away from the independent quality signal, but it does not identify the cause on its own: incompatible scales, noisy labels, or a holdout that does not represent deployment can produce a similar pattern. Track the gap across training iterations, inspect paired errors and slices, and investigate those alternatives before calling it reward hacking.</p>
+<section id="worked-example-ranking-update-and-holdout-gap" class="level4">
+<h4 class="anchored" data-anchor-id="worked-example-ranking-update-and-holdout-gap">Worked example: ranking update and holdout gap</h4>
+<p>Suppose two agents begin at Elo ratings <span class="math inline">\(R_A=R_B=1500\)</span>. Because their ratings match, the model expects <span class="math inline">\(E_A=1/(1+10^{(1500-1500)/400})=0.5\)</span>. If the adjudicated result of one paired task is an <span class="math inline">\(A\)</span> win and <span class="math inline">\(K=24\)</span>, then <span class="math inline">\(R_A'=1500+24(1-0.5)=1512\)</span>; the opponent’s rating decreases by 12 under the symmetric update. The comparison unit is one adjudicated task pair, and this single update is not a reliable ranking by itself.</p>
+<p>Now consider a different question: does a reward model agree with an independent quality signal? On a separate four-case holdout, suppose normalized reward-model scores are <span class="math inline">\([0.9,0.8,0.7,0.9]\)</span> and independently adjudicated quality scores are <span class="math inline">\([0,1,0,1]\)</span>, with the two scales defined to be comparable for this illustration. The mean score gap is <span class="math inline">\(0.825-0.5=0.325\)</span> points. Four cases cannot provide a stable estimate, so inspect paired errors and use a representative holdout with uncertainty intervals before a training or release decision.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> exp</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>rating_a <span class="op">=</span> rating_b <span class="op">=</span> <span class="fl">1500.0</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> <span class="fl">24.0</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>expected_a <span class="op">=</span> <span class="fl">1.0</span> <span class="op">/</span> (<span class="fl">1.0</span> <span class="op">+</span> <span class="dv">10</span> <span class="op">**</span> ((rating_b <span class="op">-</span> rating_a) <span class="op">/</span> <span class="dv">400</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>rating_a <span class="op">+=</span> k <span class="op">*</span> (<span class="fl">1.0</span> <span class="op">-</span> expected_a)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>rating_b <span class="op">-=</span> k <span class="op">*</span> (<span class="fl">1.0</span> <span class="op">-</span> expected_a)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>reward_scores <span class="op">=</span> [<span class="fl">0.9</span>, <span class="fl">0.8</span>, <span class="fl">0.7</span>, <span class="fl">0.9</span>]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>human_scores <span class="op">=</span> [<span class="fl">0.0</span>, <span class="fl">1.0</span>, <span class="fl">0.0</span>, <span class="fl">1.0</span>]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>hacking_gap <span class="op">=</span> <span class="bu">sum</span>(r <span class="op">-</span> h <span class="cf">for</span> r, h <span class="kw">in</span> <span class="bu">zip</span>(reward_scores, human_scores)) <span class="op">/</span> <span class="bu">len</span>(reward_scores)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>bt_probability <span class="op">=</span> <span class="fl">1.0</span> <span class="op">/</span> (<span class="fl">1.0</span> <span class="op">+</span> exp(<span class="op">-</span><span class="fl">0.4</span>))</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Bradley-Terry preference probability: </span><span class="sc">{</span>bt_probability<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Elo after one A win: A=</span><span class="sc">{</span>rating_a<span class="sc">:.1f}</span><span class="ss">, B=</span><span class="sc">{</span>rating_b<span class="sc">:.1f}</span><span class="ss">"</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"holdout mean score gap: </span><span class="sc">{</span>hacking_gap<span class="sc">:.3f}</span><span class="ss"> over </span><span class="sc">{</span><span class="bu">len</span>(human_scores)<span class="sc">}</span><span class="ss"> cases"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>Bradley-Terry preference probability: 0.599
+Elo after one A win: A=1512.0, B=1488.0
+holdout mean score gap: 0.325 over 4 cases</code></pre>
+<p>The positive gap calls for investigation, but it does not prove that the agent deliberately gamed the evaluator, since scale mismatch, label noise, or an unrepresentative holdout can produce the same signal. Moreover, a mean gap can hide offsetting case-level errors. Examine the paired cases and slices, verify that scores share a meaningful scale, and expand the independently labeled holdout before using the reward model as a gate.</p>
+</section>
+<section id="worked-example-fit-a-tiny-preference-model-and-inspect-a-stratified-holdout" class="level4">
+<h4 class="anchored" data-anchor-id="worked-example-fit-a-tiny-preference-model-and-inspect-a-stratified-holdout">Worked example: fit a tiny preference model and inspect a stratified holdout</h4>
+<p>The preceding example starts with scores already in hand, but a preference signal must first be learned. To see where it comes from, we can fit a deliberately small model and examine how it behaves on different kinds of held-out pairs.</p>
+<p>Let <span class="math inline">\(x\)</span> be the difference in a prespecified evidence-support feature between candidates A and B, and fit the one-parameter Bradley–Terry model <span class="math inline">\(P(A\succ B)=\sigma(wx)\)</span> by regularized binary cross-entropy. One training observation is one independently adjudicated pair. Although this scalar model makes the calculation visible, it is not a useful substitute for a text representation in a real system.</p>
+<p>The separate 20-pair holdout has routine, ambiguous, and high-risk strata in a stated 60%/25%/15% mix. For each stratum, the mean score gap is the mean predicted probability that A wins minus the mean human label for an A win. Because the overall calculation pools all pairs, it weights the stratum gaps by their proportions in this holdout; if the evaluation deliberately oversamples a slice, a deployment estimate needs appropriate population weights.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> exp</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>train_x <span class="op">=</span> [<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="op">-</span><span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">1</span>]</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>train_y <span class="op">=</span> [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>]</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sigmoid(value):</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fl">1.0</span> <span class="op">/</span> (<span class="fl">1.0</span> <span class="op">+</span> exp(<span class="op">-</span>value))</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>weight <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>learning_rate <span class="op">=</span> <span class="fl">0.20</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>regularization <span class="op">=</span> <span class="fl">0.05</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">500</span>):</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    gradient <span class="op">=</span> <span class="bu">sum</span>(</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        (sigmoid(weight <span class="op">*</span> x) <span class="op">-</span> label) <span class="op">*</span> x</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> x, label <span class="kw">in</span> <span class="bu">zip</span>(train_x, train_y)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    ) <span class="op">/</span> <span class="bu">len</span>(train_x) <span class="op">+</span> regularization <span class="op">*</span> weight</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    weight <span class="op">-=</span> learning_rate <span class="op">*</span> gradient</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>holdout <span class="op">=</span> {</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"routine"</span>: ([<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>] <span class="op">*</span> <span class="dv">3</span>, [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>] <span class="op">*</span> <span class="dv">3</span>),</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"ambiguous"</span>: ([<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>], [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>]),</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"high-risk"</span>: ([<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">2</span>], [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>]),</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>all_probabilities <span class="op">=</span> []</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>all_labels <span class="op">=</span> []</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"fitted weight: </span><span class="sc">{</span>weight<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, (features, labels) <span class="kw">in</span> holdout.items():</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    probabilities <span class="op">=</span> [sigmoid(weight <span class="op">*</span> x) <span class="cf">for</span> x <span class="kw">in</span> features]</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    accuracy <span class="op">=</span> <span class="bu">sum</span>(</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>        (probability <span class="op">&gt;=</span> <span class="fl">0.5</span>) <span class="op">==</span> <span class="bu">bool</span>(label)</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> probability, label <span class="kw">in</span> <span class="bu">zip</span>(probabilities, labels)</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    ) <span class="op">/</span> <span class="bu">len</span>(labels)</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    gap <span class="op">=</span> <span class="bu">sum</span>(probabilities) <span class="op">/</span> <span class="bu">len</span>(probabilities) <span class="op">-</span> <span class="bu">sum</span>(labels) <span class="op">/</span> <span class="bu">len</span>(labels)</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: n=</span><span class="sc">{</span><span class="bu">len</span>(labels)<span class="sc">}</span><span class="ss">, accuracy=</span><span class="sc">{</span>accuracy<span class="sc">:.3f}</span><span class="ss">, "</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"mean score gap=</span><span class="sc">{</span>gap<span class="sc">:+.3f}</span><span class="ss">"</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    all_probabilities.extend(probabilities)</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>    all_labels.extend(labels)</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>overall_gap <span class="op">=</span> (</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>    <span class="bu">sum</span>(all_probabilities) <span class="op">/</span> <span class="bu">len</span>(all_probabilities)</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>    <span class="op">-</span> <span class="bu">sum</span>(all_labels) <span class="op">/</span> <span class="bu">len</span>(all_labels)</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"holdout overall: n=</span><span class="sc">{</span><span class="bu">len</span>(all_labels)<span class="sc">}</span><span class="ss">, "</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"accuracy=</span><span class="sc">{</span><span class="bu">sum</span>((p <span class="op">&gt;=</span> <span class="fl">0.5</span>) <span class="op">==</span> <span class="bu">bool</span>(y) <span class="cf">for</span> p, y <span class="kw">in</span> <span class="bu">zip</span>(all_probabilities, all_labels))<span class="op">/</span><span class="bu">len</span>(all_labels)<span class="sc">:.3f}</span><span class="ss">, "</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"mean score gap=</span><span class="sc">{</span>overall_gap<span class="sc">:+.3f}</span><span class="ss">"</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>fitted weight: 0.911
+routine: n=12, accuracy=1.000, mean score gap=+0.000
+ambiguous: n=5, accuracy=0.800, mean score gap=-0.057
+high-risk: n=3, accuracy=0.667, mean score gap=+0.429
+holdout overall: n=20, accuracy=0.900, mean score gap=+0.050</code></pre>
+<p>Across the 20 holdout pairs, accuracy is 18/20 and the mean score gap is <span class="math inline">\(0.05\)</span>. Those overall numbers conceal a different result in the high-risk slice, where the gap is <span class="math inline">\(0.429\)</span>, although the slice contains only three pairs. Under an illustrative predeclared rule that limits the absolute slice gap to <span class="math inline">\(0.10\)</span>, the model fails. The high-risk estimate is highly uncertain and these synthetic results say nothing about a deployment, but the example gate calls for holding the decision while collecting more independently labeled high-risk pairs. Report the interval and sample size for each slice, and use the deployment mix when estimating an overall population gap from a risk-oversampled holdout.</p>
+</section>
+</section>
+<section id="preference-data-collection-for-eval" class="level2">
+<h2 class="anchored" data-anchor-id="preference-data-collection-for-eval">12.4 Preference Data Collection for Eval</h2>
+<p>Collecting more labels raises a practical question: which pairs should reviewers see? One approach favors examples the current model finds difficult, although an informative training example is not necessarily representative of user traffic or consequential for safety. The sampling strategy therefore needs to reflect more than model uncertainty alone.</p>
+<p><strong>Active preference sampling.</strong> Not all pairs are equally informative. A common selection rule queries pairs where the reward model is most uncertain:</p>
+<p>Let <span class="math inline">\(p=P(y_a \succ y_b\mid x)\)</span>. Binary predictive entropy <span class="math inline">\(H(p)=-p\log_2p-(1-p)\log_2(1-p)\)</span> is highest at <span class="math inline">\(p=0.5\)</span> and approaches zero as the preference becomes certain. Under the Bradley–Terry link above, that uncertainty corresponds to a small absolute reward difference. For <span class="math inline">\(p=0.5\)</span>, <span class="math inline">\(H=1\)</span> bit; for <span class="math inline">\(p=0.95\)</span>, <span class="math inline">\(H\approx0.286\)</span> bits.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> log2</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> binary_entropy(p):</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="fl">0.0</span> <span class="op">&lt;=</span> p <span class="op">&lt;=</span> <span class="fl">1.0</span>:</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"p must be between 0 and 1"</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fl">0.0</span> <span class="cf">if</span> p <span class="kw">in</span> (<span class="fl">0.0</span>, <span class="fl">1.0</span>) <span class="cf">else</span> <span class="op">-</span>p <span class="op">*</span> log2(p) <span class="op">-</span> (<span class="dv">1</span> <span class="op">-</span> p) <span class="op">*</span> log2(<span class="dv">1</span> <span class="op">-</span> p)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> probability <span class="kw">in</span> (<span class="fl">0.5</span>, <span class="fl">0.95</span>):</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"p=</span><span class="sc">{</span>probability<span class="sc">:.2f}</span><span class="ss">: entropy=</span><span class="sc">{</span>binary_entropy(probability)<span class="sc">:.3f}</span><span class="ss"> bits"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>p=0.50: entropy=1.000 bits
+p=0.95: entropy=0.286 bits</code></pre>
+<p>The unit is one candidate pair; a mean uncertainty report divides by all eligible pairs scored. Entropy can prioritize review, but a near-tie may be genuinely ambiguous or low-impact. For that reason, keep representative random and high-risk sampling alongside uncertainty sampling, and account for the sampling design when making population estimates. Targeted high-risk cases can inform safety decisions without necessarily representing how often those cases occur.</p>
+<p><strong>Pairwise and pointwise labels serve different purposes.</strong> A 1–5 rating is relatively easy to collect, although reviewers may use the scale differently. Pairwise comparisons avoid asking reviewers to assign the same absolute score, but comparing every pair of <span class="math inline">\(N\)</span> candidates can require <span class="math inline">\(O(N^2)\)</span> comparisons; a sampled comparison design need not collect them all. Pairs are useful for ranking, while anchored pointwise labels can help when an absolute quality threshold matters. Neither approach eliminates the need for clear criteria and reviewer calibration.</p>
+</section>
+<section id="connecting-eval-to-fine-tuning-and-rl" class="level2">
+<h2 class="anchored" data-anchor-id="connecting-eval-to-fine-tuning-and-rl">12.5 Connecting Eval to Fine-Tuning and RL</h2>
+<p>The same learned score can influence an agent in different ways: a team might use it to select a candidate response, to supply a reward signal during training, or to score outputs offline. These workflows are related, but they make different demands on the evaluator and should not be treated as interchangeable.</p>
+<p><strong>Verifiers and reward models.</strong> In reinforcement learning with verifiable rewards (RLVR), the training reward comes from a verifier for a checkable criterion, such as a test against an authoritative result. A learned preference model may provide a separate reward signal, but a model’s preference score is not automatically a verifiable reward. Selecting the highest-scoring candidate and using it as a supervised fine-tuning target is another possible workflow; selection alone is not reinforcement learning.</p>
+<p>For offline evaluation, a reward model can score agent outputs at scale, reducing the amount of human review needed for individual cases. Even so, it does not eliminate the need for independent human labels to qualify the judge, inspect errors, and validate decisions.</p>
+<p><strong>Distribution alignment.</strong> A reward model trained on preferences from one task mix may misrank outputs in another. Before using <span class="math inline">\(\hat{R}\)</span> to steer training or make a release decision, test it on a domain-specific holdout and compare its errors with qualified human labels. The more strongly the agent is optimized against the score, the more important it becomes to check whether the score still tracks the intended quality.</p>
+</section>
+<section id="exercises" class="level2">
+<h2 class="anchored" data-anchor-id="exercises">12.6 Exercises</h2>
+<p>The exercises move from fitting and ranking to the question that opened the chapter: when a proxy improves, what independent evidence shows that the underlying quality improved too?</p>
+<ol type="1">
+<li><em>(Conceptual)</em> Given 1000 preference pairs, how would you estimate the Bradley–Terry reward model? What regularization would you use?</li>
+<li><em>(Hands-on)</em> Implement Elo rating updates for 5 agents across 20 pairwise comparisons. Plot rating trajectories.</li>
+<li><em>(Conceptual)</em> A reward model gives higher scores to longer responses. Is this reward hacking or a legitimate quality signal? How would you test?</li>
+<li><em>(Hands-on)</em> Compute the hacking gap between a reward model and a holdout human judge on 200 examples whose scores measure a comparable quantity on a justified common scale. Interpret the sign and magnitude, and inspect cases whose errors cancel in the mean.</li>
+<li><em>(Discussion)</em> In your domain, what preference data already exists (tickets, thumbs-up/down, escalations)? How would you convert it into pairwise comparisons?</li>
+</ol>
+</section>
+<section id="further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="further-reading">12.7 Further Reading</h2>
+<p>These sources offer background on learning from human preferences and on the ranking methods used in the chapter:</p>
+<ul>
+<li>Christiano et al., “Deep Reinforcement Learning from Human Preferences” <span class="citation" data-cites="christiano2017deep"><a href="#ref-christiano2017deep" role="doc-biblioref">[1]</a></span>.</li>
+<li>Stiennon et al., “Learning to Summarize from Human Feedback” <span class="citation" data-cites="stiennon2020learning"><a href="#ref-stiennon2020learning" role="doc-biblioref">[2]</a></span>.</li>
+<li>Bai et al., “Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback” <span class="citation" data-cites="bai2022training"><a href="#ref-bai2022training" role="doc-biblioref">[3]</a></span>.</li>
+<li>Elo, “The Rating of Chessplayers, Past and Present” <span class="citation" data-cites="elo1978rating"><a href="#ref-elo1978rating" role="doc-biblioref">[4]</a></span>.</li>
+<li>Herbrich et al., “TrueSkill: A Bayesian Skill Rating System” <span class="citation" data-cites="herbrich2007trueskill"><a href="#ref-herbrich2007trueskill" role="doc-biblioref">[5]</a></span>.</li>
+</ul>
+
+
+<div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
+<div id="ref-christiano2017deep" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">P. F. Christiano, J. Leike, T. B. Brown, M. Martic, S. Legg, and D. Amodei, <span>“Deep reinforcement learning from human preferences,”</span> in <em>Advances in neural information processing systems (NeurIPS)</em>, 2017.</div>
+</div>
+<div id="ref-stiennon2020learning" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline"><span class="nocase">N. Stiennon, L. Ouyang, J. Wu, D. Ziegler, <em>et al.</em></span>, <span>“Learning to summarize with human feedback,”</span> in <em>Advances in neural information processing systems</em>, 2020, pp. 3008–3021. Available: <a href="https://arxiv.org/abs/2009.01325">https://arxiv.org/abs/2009.01325</a></div>
+</div>
+<div id="ref-bai2022training" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline"><span class="nocase">Y. Bai <em>et al.</em></span>, <span>“Training a helpful and harmless assistant with reinforcement learning from human feedback.”</span> 2022. Available: <a href="https://arxiv.org/abs/2204.05862">https://arxiv.org/abs/2204.05862</a></div>
+</div>
+<div id="ref-elo1978rating" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline">A. E. Elo, <em>The rating of chessplayers, past and present</em>. Arco Publishing, 1978.</div>
+</div>
+<div id="ref-herbrich2007trueskill" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">R. Herbrich, T. Minka, and T. Graepel, <span>“<span>TrueSkill</span>: A bayesian skill rating system,”</span> in <em>Advances in neural information processing systems</em>, 2007, pp. 569–576. Available: <a href="https://papers.nips.cc/paper_files/paper/2006/hash/f44ee263952e65b3610b8ba51229d1f9-Abstract.html">https://papers.nips.cc/paper_files/paper/2006/hash/f44ee263952e65b3610b8ba51229d1f9-Abstract.html</a></div>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../30-part-3-run-offline-experiments/ch11-offline-experiment-design-and-release-decisions.html" class="pagination-link" aria-label="Chapter 11. Offline Experiment Design and Release Decisions">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Chapter 11. Offline Experiment Design and Release Decisions</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../30-part-3-run-offline-experiments/ch13-causal-and-counterfactual-evaluation-from-logged-data.html" class="pagination-link" aria-label="Chapter 13. Causal and Counterfactual Evaluation from Logged Data">
+        <span class="nav-page-text"><span class="chapter-title">Chapter 13. Causal and Counterfactual Evaluation from Logged Data</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

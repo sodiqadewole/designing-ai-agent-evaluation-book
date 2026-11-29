@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Chapter 15. Production Monitoring, Drift, and Evaluator Health – Designing Evaluation Systems for AI Agents</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch16-evaluation-as-a-service-architecture-and-operations.html" rel="next">
+<link href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch14-production-trace-evaluation-collection-privacy-and-decisions.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-58186dee432bb926ad778e005642845d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/00-part.html">Part IV — Online Evaluation and Evaluation as a Service</a></li><li class="breadcrumb-item"><a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html"><span class="chapter-title">Chapter 15. Production Monitoring, Drift, and Evaluator Health</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Designing Evaluation Systems for AI Agents</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Designing Evaluation Systems for AI Agents</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/01-foreword.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/02-preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/03-acknowledgments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Acknowledgments</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Part I — Foundations: What Are We Evaluating?</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Part I — Foundations: What Are We Evaluating?">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../10-part-1-foundations-what-are-we-evaluating/ch01-agent-systems-and-evaluation-fundamentals.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 1. Agent Systems and Evaluation Fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../10-part-1-foundations-what-are-we-evaluating/ch02-quality-metrics-and-statistical-reasoning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 2. Quality, Metrics, and Statistical Reasoning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../20-part-2-build-an-offline-evaluation-system/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Part II — Build an Offline Evaluation System</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Part II — Build an Offline Evaluation System">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch03-test-cases-and-cold-start-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 3. Test Cases and Cold-Start Data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch04-evaluation-harnesses-and-safe-environments.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 4. Evaluation Harnesses and Safe Environments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch05-outcome-trajectory-and-process-metrics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 5. Outcome, Trajectory, and Process Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch06-human-labels-and-annotation-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 6. Human Labels and Annotation Operations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch07-model-judges-and-evaluator-calibration.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 7. Model Judges and Evaluator Calibration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch08-offline-evaluation-end-to-end-implementation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 8. Offline Evaluation: End-to-End Implementation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch09-benchmarks-and-tooling-for-offline-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 9. Benchmarks and Tooling for Offline Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../30-part-3-run-offline-experiments/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Part III — Run Offline Experiments</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="Toggle section: Part III — Run Offline Experiments">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch10-comparing-prompts-models-and-agent-configurations-offline.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 10. Comparing Prompts, Models, and Agent Configurations Offline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch11-offline-experiment-design-and-release-decisions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 11. Offline Experiment Design and Release Decisions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch12-reward-models-and-preference-learning-for-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 12. Reward Models and Preference Learning for Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch13-causal-and-counterfactual-evaluation-from-logged-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 13. Causal and Counterfactual Evaluation from Logged Data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Part IV — Online Evaluation and Evaluation as a Service</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="Toggle section: Part IV — Online Evaluation and Evaluation as a Service">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch14-production-trace-evaluation-collection-privacy-and-decisions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 14. Production Trace Evaluation: Collection, Privacy, and Decisions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Chapter 15. Production Monitoring, Drift, and Evaluator Health</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch16-evaluation-as-a-service-architecture-and-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 16. Evaluation as a Service: Architecture and Operations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch17-production-failures-and-the-evaluation-data-flywheel.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 17. Production Failures and the Evaluation Data Flywheel</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../50-part-5-run-online-experiments-and-safe-rollouts/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Part V — Run Online Experiments and Safe Rollouts</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Part V — Run Online Experiments and Safe Rollouts">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 18. Release Readiness and Configuration Integrity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch19-shadow-evaluation-and-canary-deployment.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 19. Shadow Evaluation and Canary Deployment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch20-randomized-online-a-b-experiments.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 20. Randomized Online A/B Experiments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch21-longitudinal-and-temporal-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 21. Longitudinal and Temporal Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../60-part-6-apply-the-system-to-agent-capabilities/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Part VI — Apply the System to Agent Capabilities</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true" aria-label="Toggle section: Part VI — Apply the System to Agent Capabilities">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch22-tool-using-coding-and-computer-use-agents.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 22. Tool-Using, Coding, and Computer-Use Agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch23-generative-and-multimodal-outputs.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 23. Generative and Multimodal Outputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch24-rag-memory-and-context-systems.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 24. RAG, Memory, and Context Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch25-conversational-agents.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 25. Conversational Agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch26-autonomous-and-multi-agent-systems.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 26. Autonomous and Multi-Agent Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch27-safety-security-and-compliance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 27. Safety, Security, and Compliance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch28-human-ai-collaboration-metrics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 28. Human–AI Collaboration Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch29-cross-lingual-and-cross-cultural-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 29. Cross-Lingual and Cross-Cultural Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch30-scientific-agent-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 30. Scientific Agent Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../70-part-7-economics-governance-and-the-frontier/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Part VII — Economics, Governance, and the Frontier</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: Part VII — Economics, Governance, and the Frontier">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch31-economics-and-efficiency.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 31. Economics and Efficiency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch32-governance-reporting-and-team-practices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 32. Governance, Reporting, and Team Practices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch33-evaluation-integrity-and-publication-bias.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 33. Evaluation Integrity and Publication Bias</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch34-open-problems-and-the-road-ahead.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 34. Open Problems and the Road Ahead</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../60-capstone/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Capstone</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true" aria-label="Toggle section: Capstone">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-capstone/ch35-end-to-end-case-study-evaluating-a-support-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 35. End-to-End Case Study: Evaluating a Support Agent</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/a-metric-cheat-sheet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix A. Metric Cheat Sheet</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/b-rubric-and-judge-prompt-templates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix B. Rubric and Judge-Prompt Templates</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/c-agent-failure-mode-catalog.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix C. Agent Failure-Mode Catalog</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/d-eval-system-design-checklist-and-maturity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix D. Eval System Design Checklist and Maturity Model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/e-benchmark-and-tool-reference-table-dated.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix E. Benchmark and Tool Reference Table (dated)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/f-companion-code-repository-index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix F. Companion Code Repository Index</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/g-mathematical-foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix G. Mathematical Foundations of Agent Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/h-statistical-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix H. Statistical Methods for Agent Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/i-mathematical-supplement-existing-chapters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix I. Mathematical Supplement: Enhanced Metrics for Existing Chapters</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../80-back-matter/03-index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Index</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#ch-23" id="toc-ch-23" class="nav-link active" data-scroll-target="#ch-23">Production Monitoring and Online Evaluation</a>
+  <ul class="collapse">
+  <li><a href="#sec-19-10" id="toc-sec-19-10" class="nav-link" data-scroll-target="#sec-19-10">15.1 Tracing in production and privacy-aware logging</a></li>
+  <li><a href="#sec-19-11" id="toc-sec-19-11" class="nav-link" data-scroll-target="#sec-19-11">15.2 Real-time and near-real-time monitoring architecture</a></li>
+  <li><a href="#sec-19-12" id="toc-sec-19-12" class="nav-link" data-scroll-target="#sec-19-12">15.3 Sampling, online graders, and user feedback</a></li>
+  <li><a href="#sec-19-13" id="toc-sec-19-13" class="nav-link" data-scroll-target="#sec-19-13">15.4 Drift taxonomy and detection methods</a></li>
+  <li><a href="#sec-19-14" id="toc-sec-19-14" class="nav-link" data-scroll-target="#sec-19-14">15.5 Distribution shift and dataset refresh</a></li>
+  <li><a href="#sec-19-15" id="toc-sec-19-15" class="nav-link" data-scroll-target="#sec-19-15">15.6 Separating degradation from noise</a></li>
+  <li><a href="#sec-19-16" id="toc-sec-19-16" class="nav-link" data-scroll-target="#sec-19-16">15.7 Monitoring evaluators and annotation operations</a></li>
+  <li><a href="#sec-19-17" id="toc-sec-19-17" class="nav-link" data-scroll-target="#sec-19-17">15.8 Shadow mode and guardrail telemetry</a></li>
+  <li><a href="#sec-19-18" id="toc-sec-19-18" class="nav-link" data-scroll-target="#sec-19-18">15.9 Alert design, fatigue, and testing monitors</a></li>
+  <li><a href="#sec-19-19" id="toc-sec-19-19" class="nav-link" data-scroll-target="#sec-19-19">15.10 Incident response and root-cause triage</a></li>
+  <li><a href="#sec-19-20" id="toc-sec-19-20" class="nav-link" data-scroll-target="#sec-19-20">15.11 Human feedback as an evaluation signal</a></li>
+  </ul></li>
+  <li><a href="#ch15-chapter-summary-1" id="toc-ch15-chapter-summary-1" class="nav-link" data-scroll-target="#ch15-chapter-summary-1">Chapter summary</a></li>
+  <li><a href="#ch15-hands-on-lab-python-1" id="toc-ch15-hands-on-lab-python-1" class="nav-link" data-scroll-target="#ch15-hands-on-lab-python-1">Hands-on lab: Production monitoring</a></li>
+  <li><a href="#ch15-exercises-1" id="toc-ch15-exercises-1" class="nav-link" data-scroll-target="#ch15-exercises-1">Exercises</a></li>
+  <li><a href="#ch15-further-reading-1" id="toc-ch15-further-reading-1" class="nav-link" data-scroll-target="#ch15-further-reading-1">Further reading</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/00-part.html">Part IV — Online Evaluation and Evaluation as a Service</a></li><li class="breadcrumb-item"><a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html"><span class="chapter-title">Chapter 15. Production Monitoring, Drift, and Evaluator Health</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="ch-15-production-monitoring" class="quarto-section-identifier"><span class="chapter-title">Chapter 15. Production Monitoring, Drift, and Evaluator Health</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="ch-23" class="level2">
+<h2 class="anchored" data-anchor-id="ch-23">Production Monitoring and Online Evaluation</h2>
+<p>Offline and release checks cannot anticipate every change in users, policies, tools, and provider behavior. After a policy update, Juniper’s average response time is unchanged, yet eligibility errors rise for a new product category. Because the latency dashboard observes speed rather than policy correctness, it misses the regression. Production monitoring therefore needs signals for outcomes, behavior, tools, data, evaluators, and the measurement pipeline itself.</p>
+<p>Monitoring is not a mandate to retain every prompt or run every interaction through a model judge. Choose privacy-aware signals, establish baselines, detect meaningful changes, and get the evidence to someone who can act on it.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>instrument agent behavior with privacy-aware traces and clear SLOs;</li>
+<li>choose between streaming and batch monitoring and design sampling;</li>
+<li>distinguish input, output, behavior, tool, and concept drift;</li>
+<li>detect change while accounting for noise, multiple slices, and silent updates;</li>
+<li>monitor evaluator and annotation operations as part of system quality;</li>
+<li>design tested alerts and incident triage.</li>
+</ul>
+<p><em>Illustrative case.</em> All events and metrics used in the lab are synthetic and are not customer data or production findings.</p>
+<section id="sec-19-10" class="level3">
+<h3 class="anchored" data-anchor-id="sec-19-10">15.1 Tracing in production and privacy-aware logging</h3>
+<p>When an error appears, the team needs to know whether the request, model call, tool action, response, and outcome belong to the same interaction. Connect those events with stable identifiers, then record model and tool versions, policy version, timing, status, and resource metadata. Linking the evidence does not require retaining every raw prompt: collect content only when purpose, permission, access, and retention are explicit, and prefer redacted fields, bounded snippets, or secure references to evidence.</p>
+<p>Privacy controls must follow the data into logs, caches, embeddings, annotation exports, and backups, with deletion and access behavior tested at each boundary. Synthetic cases can probe both false-positive and false-negative redaction. OpenTelemetry GenAI conventions provide shared trace vocabulary, but they do not decide which sensitive attributes a team should collect <span class="citation" data-cites="otel2025genai"><a href="#ref-otel2025genai" role="doc-biblioref">[1]</a></span>.</p>
+<p><a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch14-production-trace-evaluation-collection-privacy-and-decisions.html">Chapter 14: Production Trace Evaluation</a> develops this into an end-to-end synthetic pipeline, from collection and PII handling through sampling, grading, and decision records.</p>
+</section>
+<section id="sec-19-11" class="level3">
+<h3 class="anchored" data-anchor-id="sec-19-11">15.2 Real-time and near-real-time monitoring architecture</h3>
+<p>Once traces are defined, monitoring can split by how quickly each signal becomes useful. Streaming counters and rules catch immediate operational failures, such as a tool-error spike, latency SLO breach, or surge in authorization denials. Batch jobs suit slower evidence, including human-reviewed quality, slice performance, drift tests, and label agreement. Choose detection latency based on potential harm and when the evidence becomes available.</p>
+<p>For each signal, name an owner, baseline, unit, window, minimum volume, threshold, alert destination, and response. A service-level objective should describe a user-relevant property, such as the share of tasks completed safely within a time bound. A model metric without a decision attached is not an operational SLO. The <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html#ch-18-release-readiness">release integrity chapter</a> addresses a related question: even when behavior appears stable, did the deployed system actually use the approved configuration?</p>
+</section>
+<section id="sec-19-12" class="level3">
+<h3 class="anchored" data-anchor-id="sec-19-12">15.3 Sampling, online graders, and user feedback</h3>
+<p>The monitoring system may now have signals and a sampling plan, but the reviewed cases still serve different purposes. A probability sample can estimate population rates; a risk-based sample finds rare severe errors; a disagreement sample helps diagnose a judge. Keep those streams distinct, and retain inclusion probabilities so a stratified sample can be weighted appropriately for population estimates.</p>
+<p>Online graders can quickly flag schema violations, missing citations, or tool-state mismatches, while model judges can triage subjective content but need regular calibration against human labels. User feedback adds another signal; respondents may not represent all users, and satisfaction alone does not establish correctness.</p>
+</section>
+<section id="sec-19-13" class="level3">
+<h3 class="anchored" data-anchor-id="sec-19-13">15.4 Drift taxonomy and detection methods</h3>
+<p>If Juniper’s eligibility error rate changes, the alert alone does not say whether requests changed, a tool changed, or the policy itself changed. Distinguish <strong>input drift</strong>, which changes requests or context; <strong>output drift</strong>, which changes response properties; <strong>behavior drift</strong>, which changes actions or trajectories; <strong>tool drift</strong>, which changes schemas, errors, or state behavior; and <strong>concept drift</strong>, which changes how inputs relate to desired outcomes, often after a policy or product change. A shift in embeddings or token distributions is a clue to investigate, not proof of worse quality.</p>
+<p>Useful first detectors include bounded feature rates, two-sample tests, distribution distances, and change-point methods. Specify a reference window, current window, minimum sample, and practical effect size. Because repeatedly checking many signals creates false alerts, account for multiple looks or require a calibrated persistence rule before paging. Review examples before automatically changing a dataset or model.</p>
+</section>
+<section id="sec-19-14" class="level3">
+<h3 class="anchored" data-anchor-id="sec-19-14">15.5 Distribution shift and dataset refresh</h3>
+<p>Once the type of drift is clearer, ask whether the evaluation set still resembles the traffic the service handles. Compare production and evaluation cases on intent, language, tool route, risk, modality, and missing-data patterns. A mismatch suggests the set may no longer cover current traffic, so refresh it through a governed process: identify the shift, sample cases, label the evidence, version the update, and preserve a sealed holdout.</p>
+<p>Do not silently replace the evaluation population. Report both the stable reference set and the refreshed representative set so reviewers can distinguish a system regression from a population shift. A flywheel that adds cases without quality review can bring in noise and bias.</p>
+</section>
+<section id="sec-19-15" class="level3">
+<h3 class="anchored" data-anchor-id="sec-19-15">15.6 Separating degradation from noise</h3>
+<p>Even with comparable populations, observed rates fluctuate. Set stable baselines, minimum sample requirements, and intervals or control limits, then compare the same task slices under the same policy and evaluator versions. A provider update can look like a model regression; record identifiers and keep canary tasks that probe stable behavior.</p>
+<p>Testing many slices repeatedly will produce false alerts. Name primary indicators, apply correction or persistence rules to secondary signals, and require practical as well as statistical significance. An alert points to a change; it does not identify the cause.</p>
+<section id="sec-19-15-1" class="level4">
+<h4 class="anchored" data-anchor-id="sec-19-15-1">15.6.1 Sequential monitoring: CUSUM and Page-Hinkley</h4>
+<p>For a stream of metric values <span class="math inline">\(x_1,x_2,\dots\)</span>—for example, an hourly error rate or judge-disagreement rate—sequential detectors accumulate evidence and signal when a persistent shift is plausible. They complement, rather than replace, the operational thresholds and case review above.</p>
+<p><strong>CUSUM (Cumulative Sum).</strong> Let <span class="math inline">\(\mu_0\)</span> be the in-control mean and <span class="math inline">\(k&gt;0\)</span> a reference value (typically half the minimum detectable shift). Define:</p>
+<p><span class="math display">\[S_t^+=\max(0,\; S_{t-1}^+ + (x_t - \mu_0 - k)),\qquad S_t^-=\max(0,\; S_{t-1}^- - (x_t - \mu_0 + k)),\]</span></p>
+<p>with <span class="math inline">\(S_0^+=S_0^-=0\)</span>. Signal an upward shift when <span class="math inline">\(S_t^+ &gt; h\)</span> or a downward shift when <span class="math inline">\(S_t^- &gt; h\)</span>, where <span class="math inline">\(h\)</span> is the decision interval chosen to control the average run length to false alarm.</p>
+<p><strong>Page-Hinkley.</strong> For detecting a change in mean, let <span class="math inline">\(\bar{x}_t\)</span> be the running mean and let <span class="math inline">\(\delta\ge0\)</span> be a tolerance for small, unimportant deviations:</p>
+<p><span class="math display">\[\bar{x}_t=\frac1t\sum_{i=1}^t x_i,\qquad U_t=\sum_{i=1}^t(x_i-\bar{x}_i-\delta),\]</span></p>
+<p><span class="math display">\[PH_t=U_t-\min_{0\le s\le t}U_s,\qquad U_0=0.\]</span></p>
+<p>Signal drift when <span class="math inline">\(PH_t&gt;\lambda\)</span>. The tolerance <span class="math inline">\(\delta\)</span> and threshold <span class="math inline">\(\lambda\)</span> trade sensitivity and detection delay against false alarms.</p>
+<p>Both detectors assume observations are approximately independent. For autocorrelated metric streams, thin the stream, set thresholds with a block bootstrap, or model the autocorrelation directly.</p>
+</section>
+<section id="sec-19-15-2" class="level4">
+<h4 class="anchored" data-anchor-id="sec-19-15-2">15.6.2 Control charts</h4>
+<p>Control charts separate common-cause variation from special-cause shifts.</p>
+<p><strong>Shewhart chart.</strong> For a chart of subgroup means, let <span class="math inline">\(\mu_0\)</span> and <span class="math inline">\(\sigma_0\)</span> be the in-control mean and standard deviation of individual observations, and let <span class="math inline">\(n\)</span> be the number of observations in each subgroup. Plot each subgroup mean <span class="math inline">\(\bar x_t\)</span> against:</p>
+<p><span class="math display">\[\text{UCL}=\mu_0+3\frac{\sigma_0}{\sqrt{n}},\qquad \text{LCL}=\mu_0-3\frac{\sigma_0}{\sqrt{n}},\]</span></p>
+<p>Under independent normal observations, a point outside the limits signals a special cause, with a false-alarm probability of roughly 0.27% per point when the process is in control. This is the simple <span class="math inline">\(\bar X\)</span>-chart case; rates, counts, small samples, and autocorrelated observations may require a different chart and calibrated limits.</p>
+<p><strong>EWMA (Exponentially Weighted Moving Average).</strong> Apply it to subgroup means <span class="math inline">\(x_t=\bar{x}_t\)</span> and initialize <span class="math inline">\(z_0=\mu_0\)</span>. Because it gives past observations declining weight, EWMA can reveal smaller persistent shifts than a point-by-point chart:</p>
+<p><span class="math display">\[z_t=\lambda x_t+(1-\lambda)z_{t-1},\qquad 0&lt;\lambda\le1,\]</span></p>
+<p>with two-sided control limits:</p>
+<p><span class="math display">\[\text{UCL}=\mu_0+L\frac{\sigma_0}{\sqrt{n}}\sqrt{\frac{\lambda}{2-\lambda}\left[1-(1-\lambda)^{2t}\right]},\qquad \text{LCL}=\mu_0-L\frac{\sigma_0}{\sqrt{n}}\sqrt{\frac{\lambda}{2-\lambda}\left[1-(1-\lambda)^{2t}\right]}.\]</span></p>
+<p>Here, <span class="math inline">\(n\)</span> is the subgroup size and <span class="math inline">\(L\)</span> sets the width of the limits. Smaller <span class="math inline">\(\lambda\)</span> gives older observations more influence and responds more slowly; larger <span class="math inline">\(\lambda\)</span> reacts faster but passes through more short-term noise. Choose parameters and limits against the smallest shift that matters in practice.</p>
+</section>
+<section id="sec-19-15-3" class="level4">
+<h4 class="anchored" data-anchor-id="sec-19-15-3">15.6.3 Multiple comparison control in monitoring</h4>
+<p>If <span class="math inline">\(m\)</span> independent slices or metrics are each tested at level <span class="math inline">\(\alpha\)</span>, the family-wise probability of at least one false alert is:</p>
+<p><span class="math display">\[P(\text{at least one false alert})=1-(1-\alpha)^m.\]</span></p>
+<p><strong>Bonferroni:</strong> Set each test’s level to <span class="math inline">\(\alpha/m\)</span>. This is simple and can be conservative when metrics are correlated.</p>
+<p><strong>Benjamini–Hochberg FDR:</strong> Sort the <span class="math inline">\(p\)</span>-values, <span class="math inline">\(p_{(1)}\le\cdots\le p_{(m)}\)</span>. Find the largest <span class="math inline">\(k\)</span> for which <span class="math inline">\(p_{(k)}\le \frac{k}{m}q\)</span>, then reject the first <span class="math inline">\(k\)</span> nulls. Under independence or suitable positive dependence, this controls the false discovery rate at level <span class="math inline">\(q\)</span> and can be more powerful than Bonferroni. State the dependence assumptions and avoid applying it mechanically to repeated, unplanned looks at the same stream.</p>
+<p><strong>Persistence rule:</strong> Alert only after a signal lasts for <span class="math inline">\(w\)</span> consecutive windows. This cuts false alarms but delays detection, a reasonable trade when a false page is more costly than a short delay.</p>
+</section>
+<section id="sec-19-15-4" class="level4">
+<h4 class="anchored" data-anchor-id="sec-19-15-4">15.6.4 Sample size and detection power</h4>
+<p>To detect a shift from baseline rate <span class="math inline">\(p_0\)</span> to <span class="math inline">\(p_1=p_0+\Delta\)</span> with power <span class="math inline">\(1-\beta\)</span> at level <span class="math inline">\(\alpha\)</span> using independent Bernoulli observations:</p>
+<p><span class="math display">\[N \approx \left(\frac{z_{1-\alpha/2}\sqrt{2\bar p(1-\bar p)} + z_{1-\beta}\sqrt{p_0(1-p_0)+p_1(1-p_1)}}{\Delta}\right)^2,\qquad \bar p=\frac{p_0+p_1}{2}.\]</span></p>
+<p>For rare events (<span class="math inline">\(p&lt;0.01\)</span>), use exact binomial methods or Poisson approximations; normal approximations may understate the needed volume. Report the minimum detectable effect at your actual traffic volume, not just the observed rate.</p>
+</section>
+</section>
+<section id="sec-19-16" class="level3">
+<h3 class="anchored" data-anchor-id="sec-19-16">15.7 Monitoring evaluators and annotation operations</h3>
+<p>The monitoring pipeline also depends on people and evaluators who may fall behind or change behavior. Track judge-human agreement, slice-level confusion, score distributions, abstentions, and performance on a gold set. Because a judge may drift after a prompt, model, rubric, or task-distribution change, recalibrate against a versioned gold set and keep prior calibration mappings to interpret historical scores.</p>
+<p>Keep two review streams: a probability-based sample of eligible production cases to estimate performance, and a targeted sample of disagreements, high-risk cases, and suspected failures to diagnose them. Adjudicate the reference labels independently of the judge. Re-grade a fixed set of cases when the judge, prompt, rubric, parser, or evidence pipeline changes; also check production samples for new failure modes and calibration by important slice. Agreement with the incumbent judge is not ground truth.</p>
+<p>Predefine the operational response to degraded judge performance. If a judge misses its qualification or monitoring gate, stop using its score as an automatic release or user-impacting decision signal; route affected cases to an authoritative deterministic check or qualified human review, or mark the result <strong>insufficient evidence</strong>. Preserve the judge version and traces, investigate disagreements, and resume automated use only after requalification. Do not trigger an agent rollback solely because a judge score shifted until the team has checked for judge drift and verified user or system outcomes.</p>
+<p>For annotation operations, track backlog, assignment and drop-off rates, time to label, adjudication volume, reviewer disagreement, and vendor SLA attainment. A slow or biased queue can make online quality look stable simply because new failures have not been reviewed. Treat measurement-pipeline outages as incidents.</p>
+<p>Apply Chapter 16’s evaluation-system SLOs as operational gates. If required traces, evaluator outputs, priority reviews, or critical alerts miss their objective, mark the affected period or release as insufficient evidence. A quiet dashboard does not show a healthy agent when the measurement pipeline is incomplete.</p>
+</section>
+<section id="sec-19-17" class="level3">
+<h3 class="anchored" data-anchor-id="sec-19-17">15.8 Shadow mode and guardrail telemetry</h3>
+<p>Shadow evaluation compares candidate behavior without letting it control the live interaction; the <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch19-shadow-evaluation-and-canary-deployment.html#ch-19-shadow-canary">shadow and canary chapter</a> develops that rollout method. Guardrail telemetry adds a different question: what did the running system attempt, and which actions did policy prevent? Compare candidate outputs and planned actions under privacy-aware controls; a disagreement is a reason to review, not a label by itself.</p>
+<p>Track policy denials, approval requests, blocked unsafe actions, escalations, and override outcomes. Check that the monitoring system does not expose sensitive data to staff who should not see it.</p>
+</section>
+<section id="sec-19-18" class="level3">
+<h3 class="anchored" data-anchor-id="sec-19-18">15.9 Alert design, fatigue, and testing monitors</h3>
+<p>Guardrail signals help only if the right person receives an actionable alert. Include the symptom, affected population, evidence link, severity, owner, and immediate action. Page when timely intervention is needed; route lower-urgency signals to a dashboard or review queue. Track alert precision, acknowledgement time, and recurrence.</p>
+<p>Test monitors with known synthetic shifts and quiet controls, then follow the alert end to end to check delivery, deduplication, escalation, and recovery. A running detector with a misrouted notification is not healthy.</p>
+</section>
+<section id="sec-19-19" class="level3">
+<h3 class="anchored" data-anchor-id="sec-19-19">15.10 Incident response and root-cause triage</h3>
+<p>When an alert escalates into an incident, the first dashboard signal is only the starting point. Preserve relevant versions and traces, contain unsafe actions, assess user impact, and label observations separately from hypotheses. Check the model, prompt, tools, policy, environment, dataset, judge, and monitors. Prepare a rollback or safe fallback, then define what must be true before service resumes.</p>
+<p>Once the incident is resolved, turn it into a regression case only when the failure is understood and a trustworthy oracle exists. Record the incident, decision, owners, and remaining uncertainty so later reviewers can understand the resulting test. Chapter 17 covers structured failure analysis.</p>
+</section>
+<section id="sec-19-20" class="level3">
+<h3 class="anchored" data-anchor-id="sec-19-20">15.11 Human feedback as an evaluation signal</h3>
+<p>Incident review may surface ratings, corrections, repeat contacts, escalations, overrides, and task completion confirmed by a person. These human signals are useful, but they do not mean the same thing or have the same reliability. A thumbs-up may reward speed or tone rather than correctness; an override may expose a policy conflict, a missing capability, or an operator preference. Record each event with its context instead of collapsing them into one label.</p>
+<p>Feedback is often missing not at random: people who respond, abandon, or escalate may differ from those who do not. To estimate population quality, maintain a probability-based review sample alongside targeted feedback review. Capture enough context to interpret each label—task and policy version, action or state evidence, whether the reviewer saw the full interaction, and the rubric—while minimizing personal data.</p>
+<p>Use feedback first to prioritize review and find possible failure categories. Before treating it as a label, verify the event, adjudicate ambiguity, and separate preference from correctness or safety. Before using it for training or reward optimization, document consent and permitted purpose, check subgroup and incentive effects, protect held-out evaluation data, and track which feedback influenced each release. More feedback is not automatically better evidence.</p>
+</section>
+</section>
+<section id="ch15-chapter-summary-1" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="ch15-chapter-summary-1">Chapter summary</h2>
+<ul>
+<li>Trace the full interaction while minimizing retained sensitive content.</li>
+<li>Match stream or batch detection latency to risk and actionability.</li>
+<li>Distinguish drift signals from proven quality degradation.</li>
+<li>Keep reference and refreshed evaluation populations versioned and comparable.</li>
+<li>Recalibrate judges and monitor annotation throughput and quality.</li>
+<li>Make alerts actionable and test the monitor pipeline itself.</li>
+<li>Preserve evidence and separate symptoms from causes during incidents.</li>
+<li>Treat user feedback as a biased review signal until its meaning and provenance are validated.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> Which failure needs an immediate alert, and who responds? Ask what monitoring retains, how its sample supports a population estimate, and how the team checks judge and reviewer calibration.</p>
+</div>
+</section>
+<section id="ch15-hands-on-lab-python-1" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="ch15-hands-on-lab-python-1">Hands-on lab: Production monitoring</h2>
+<p>Run <code>python code\ch23\lab_monitoring.py</code>. This teaching example compares a Bernoulli rate with a fixed baseline after a minimum sample size. It is not a production drift detector.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.system_eval <span class="im">import</span> rate_alert</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rate_alert(baseline_rate<span class="op">=</span><span class="fl">0.05</span>, current_events<span class="op">=</span><span class="dv">12</span>, current_total<span class="op">=</span><span class="dv">100</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                 min_total<span class="op">=</span><span class="dv">50</span>, alert_rate<span class="op">=</span><span class="fl">0.10</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>{'alert': True, 'current_rate': 0.12, 'reason': 'rate_threshold'}</code></pre>
+</section>
+<section id="ch15-exercises-1" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="ch15-exercises-1">Exercises</h2>
+<ol type="1">
+<li><strong>Design.</strong> Define a monitoring plan for eligibility errors after a policy update.</li>
+<li><strong>Hands-on.</strong> Reduce <code>current_total</code> below <code>min_total</code> and verify the lab reports insufficient volume rather than a rate alert.</li>
+<li><strong>Sampling.</strong> Design separate random and risk-based review samples and explain which estimates each supports.</li>
+<li><strong>Operations.</strong> Write alert content and a synthetic test that verifies end-to-end notification.</li>
+<li><strong>Feedback.</strong> Separate explicit ratings, corrections, overrides, and repeat contacts; explain which can support a quality estimate and how you would validate them.</li>
+</ol>
+</section>
+<section id="ch15-further-reading-1" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="ch15-further-reading-1">Further reading</h2>
+<ul>
+<li>OpenTelemetry GenAI semantic conventions, for trace attributes and spans <span class="citation" data-cites="otel2025genai"><a href="#ref-otel2025genai" role="doc-biblioref">[1]</a></span>.</li>
+<li>NIST AI RMF, for measuring and managing system risk over its lifecycle <span class="citation" data-cites="nist2023airmf"><a href="#ref-nist2023airmf" role="doc-biblioref">[2]</a></span>.</li>
+<li>Artstein and Poesio, for agreement measurement in human annotation <span class="citation" data-cites="artstein2008agreement"><a href="#ref-artstein2008agreement" role="doc-biblioref">[3]</a></span>.</li>
+<li>Miller, for uncertainty framing in evaluation metrics <span class="citation" data-cites="miller2024errorbars"><a href="#ref-miller2024errorbars" role="doc-biblioref">[4]</a></span>.</li>
+</ul>
+
+
+<div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
+<div id="ref-otel2025genai" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">OpenTelemetry Authors, <span>“<span>OpenTelemetry</span> semantic conventions for generative <span>AI</span>.”</span> Accessed: Nov. 10, 2026. [Online]. Available: <a href="https://github.com/open-telemetry/semantic-conventions-genai">https://github.com/open-telemetry/semantic-conventions-genai</a></div>
+</div>
+<div id="ref-nist2023airmf" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">National Institute of Standards and Technology, <span>“<span>Artificial Intelligence Risk Management Framework (AI RMF 1.0)</span>,”</span> National Institute of Standards; Technology, NIST AI 100-1, 2023. doi: <a href="https://doi.org/10.6028/NIST.AI.100-1">10.6028/NIST.AI.100-1</a>.</div>
+</div>
+<div id="ref-artstein2008agreement" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline">R. Artstein and M. Poesio, <span>“Inter-coder agreement for computational linguistics,”</span> <em>Computational Linguistics</em>, vol. 34, no. 4, pp. 555–596, 2008, doi: <a href="https://doi.org/10.1162/coli.07-034-R2">10.1162/coli.07-034-R2</a>.</div>
+</div>
+<div id="ref-miller2024errorbars" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline">E. Miller, <span>“Adding error bars to evals: A statistical approach to language model evaluations.”</span> 2024. Available: <a href="https://arxiv.org/abs/2411.00640">https://arxiv.org/abs/2411.00640</a></div>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch14-production-trace-evaluation-collection-privacy-and-decisions.html" class="pagination-link" aria-label="Chapter 14. Production Trace Evaluation: Collection, Privacy, and Decisions">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Chapter 14. Production Trace Evaluation: Collection, Privacy, and Decisions</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch16-evaluation-as-a-service-architecture-and-operations.html" class="pagination-link" aria-label="Chapter 16. Evaluation as a Service: Architecture and Operations">
+        <span class="nav-page-text"><span class="chapter-title">Chapter 16. Evaluation as a Service: Architecture and Operations</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Chapter 23. Generative and Multimodal Outputs – Designing Evaluation Systems for AI Agents</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../60-part-6-apply-the-system-to-agent-capabilities/ch24-rag-memory-and-context-systems.html" rel="next">
+<link href="../60-part-6-apply-the-system-to-agent-capabilities/ch22-tool-using-coding-and-computer-use-agents.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-58186dee432bb926ad778e005642845d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../60-part-6-apply-the-system-to-agent-capabilities/00-part.html">Part VI — Apply the System to Agent Capabilities</a></li><li class="breadcrumb-item"><a href="../60-part-6-apply-the-system-to-agent-capabilities/ch23-generative-and-multimodal-outputs.html"><span class="chapter-title">Chapter 23. Generative and Multimodal Outputs</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Designing Evaluation Systems for AI Agents</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Designing Evaluation Systems for AI Agents</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/01-foreword.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/02-preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/03-acknowledgments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Acknowledgments</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Part I — Foundations: What Are We Evaluating?</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Part I — Foundations: What Are We Evaluating?">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../10-part-1-foundations-what-are-we-evaluating/ch01-agent-systems-and-evaluation-fundamentals.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 1. Agent Systems and Evaluation Fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../10-part-1-foundations-what-are-we-evaluating/ch02-quality-metrics-and-statistical-reasoning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 2. Quality, Metrics, and Statistical Reasoning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../20-part-2-build-an-offline-evaluation-system/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Part II — Build an Offline Evaluation System</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Part II — Build an Offline Evaluation System">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch03-test-cases-and-cold-start-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 3. Test Cases and Cold-Start Data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch04-evaluation-harnesses-and-safe-environments.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 4. Evaluation Harnesses and Safe Environments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch05-outcome-trajectory-and-process-metrics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 5. Outcome, Trajectory, and Process Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch06-human-labels-and-annotation-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 6. Human Labels and Annotation Operations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch07-model-judges-and-evaluator-calibration.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 7. Model Judges and Evaluator Calibration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch08-offline-evaluation-end-to-end-implementation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 8. Offline Evaluation: End-to-End Implementation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch09-benchmarks-and-tooling-for-offline-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 9. Benchmarks and Tooling for Offline Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../30-part-3-run-offline-experiments/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Part III — Run Offline Experiments</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="Toggle section: Part III — Run Offline Experiments">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch10-comparing-prompts-models-and-agent-configurations-offline.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 10. Comparing Prompts, Models, and Agent Configurations Offline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch11-offline-experiment-design-and-release-decisions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 11. Offline Experiment Design and Release Decisions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch12-reward-models-and-preference-learning-for-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 12. Reward Models and Preference Learning for Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch13-causal-and-counterfactual-evaluation-from-logged-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 13. Causal and Counterfactual Evaluation from Logged Data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Part IV — Online Evaluation and Evaluation as a Service</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="Toggle section: Part IV — Online Evaluation and Evaluation as a Service">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch14-production-trace-evaluation-collection-privacy-and-decisions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 14. Production Trace Evaluation: Collection, Privacy, and Decisions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 15. Production Monitoring, Drift, and Evaluator Health</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch16-evaluation-as-a-service-architecture-and-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 16. Evaluation as a Service: Architecture and Operations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch17-production-failures-and-the-evaluation-data-flywheel.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 17. Production Failures and the Evaluation Data Flywheel</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../50-part-5-run-online-experiments-and-safe-rollouts/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Part V — Run Online Experiments and Safe Rollouts</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Part V — Run Online Experiments and Safe Rollouts">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 18. Release Readiness and Configuration Integrity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch19-shadow-evaluation-and-canary-deployment.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 19. Shadow Evaluation and Canary Deployment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch20-randomized-online-a-b-experiments.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 20. Randomized Online A/B Experiments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch21-longitudinal-and-temporal-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 21. Longitudinal and Temporal Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../60-part-6-apply-the-system-to-agent-capabilities/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Part VI — Apply the System to Agent Capabilities</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true" aria-label="Toggle section: Part VI — Apply the System to Agent Capabilities">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch22-tool-using-coding-and-computer-use-agents.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 22. Tool-Using, Coding, and Computer-Use Agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch23-generative-and-multimodal-outputs.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Chapter 23. Generative and Multimodal Outputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch24-rag-memory-and-context-systems.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 24. RAG, Memory, and Context Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch25-conversational-agents.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 25. Conversational Agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch26-autonomous-and-multi-agent-systems.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 26. Autonomous and Multi-Agent Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch27-safety-security-and-compliance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 27. Safety, Security, and Compliance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch28-human-ai-collaboration-metrics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 28. Human–AI Collaboration Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch29-cross-lingual-and-cross-cultural-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 29. Cross-Lingual and Cross-Cultural Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch30-scientific-agent-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 30. Scientific Agent Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../70-part-7-economics-governance-and-the-frontier/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Part VII — Economics, Governance, and the Frontier</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: Part VII — Economics, Governance, and the Frontier">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch31-economics-and-efficiency.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 31. Economics and Efficiency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch32-governance-reporting-and-team-practices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 32. Governance, Reporting, and Team Practices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch33-evaluation-integrity-and-publication-bias.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 33. Evaluation Integrity and Publication Bias</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch34-open-problems-and-the-road-ahead.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 34. Open Problems and the Road Ahead</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../60-capstone/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Capstone</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true" aria-label="Toggle section: Capstone">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-capstone/ch35-end-to-end-case-study-evaluating-a-support-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 35. End-to-End Case Study: Evaluating a Support Agent</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/a-metric-cheat-sheet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix A. Metric Cheat Sheet</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/b-rubric-and-judge-prompt-templates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix B. Rubric and Judge-Prompt Templates</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/c-agent-failure-mode-catalog.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix C. Agent Failure-Mode Catalog</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/d-eval-system-design-checklist-and-maturity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix D. Eval System Design Checklist and Maturity Model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/e-benchmark-and-tool-reference-table-dated.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix E. Benchmark and Tool Reference Table (dated)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/f-companion-code-repository-index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix F. Companion Code Repository Index</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/g-mathematical-foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix G. Mathematical Foundations of Agent Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/h-statistical-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix H. Statistical Methods for Agent Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/i-mathematical-supplement-existing-chapters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix I. Mathematical Supplement: Enhanced Metrics for Existing Chapters</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../80-back-matter/03-index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Index</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#evaluation-contract" id="toc-evaluation-contract" class="nav-link active" data-scroll-target="#evaluation-contract">Evaluation contract</a></li>
+  <li><a href="#sec-8-1" id="toc-sec-8-1" class="nav-link" data-scroll-target="#sec-8-1">23.1 What changes outside agents: task families, output types, and choosing metrics</a></li>
+  <li><a href="#sec-8-2" id="toc-sec-8-2" class="nav-link" data-scroll-target="#sec-8-2">23.2 Text generation tasks: summarization, translation, creative and structured output</a>
+  <ul class="collapse">
+  <li><a href="#sec-8-2-1" id="toc-sec-8-2-1" class="nav-link" data-scroll-target="#sec-8-2-1">23.2.1 Summarization metrics: definitions</a></li>
+  <li><a href="#sec-8-2-2" id="toc-sec-8-2-2" class="nav-link" data-scroll-target="#sec-8-2-2">23.2.2 Embedding-based similarity: BERTScore (formulas only)</a></li>
+  </ul></li>
+  <li><a href="#sec-8-3" id="toc-sec-8-3" class="nav-link" data-scroll-target="#sec-8-3">23.3 Multilingual and cross-lingual evaluation</a>
+  <ul class="collapse">
+  <li><a href="#sec-8-3-1" id="toc-sec-8-3-1" class="nav-link" data-scroll-target="#sec-8-3-1">23.3.1 Multilingual metrics: definitions</a></li>
+  <li><a href="#sec-8-3-2" id="toc-sec-8-3-2" class="nav-link" data-scroll-target="#sec-8-3-2">23.3.2 Learned translation metrics and validating any metric (formulas only)</a></li>
+  </ul></li>
+  <li><a href="#sec-8-4" id="toc-sec-8-4" class="nav-link" data-scroll-target="#sec-8-4">23.4 Image understanding and generation</a>
+  <ul class="collapse">
+  <li><a href="#sec-8-4-1" id="toc-sec-8-4-1" class="nav-link" data-scroll-target="#sec-8-4-1">23.4.1 Image metrics: definitions</a></li>
+  <li><a href="#sec-8-4-2" id="toc-sec-8-4-2" class="nav-link" data-scroll-target="#sec-8-4-2">23.4.2 Distribution metrics for image generation: FID and KID (formulas only)</a></li>
+  </ul></li>
+  <li><a href="#sec-8-5" id="toc-sec-8-5" class="nav-link" data-scroll-target="#sec-8-5">23.5 Video evaluation</a>
+  <ul class="collapse">
+  <li><a href="#sec-8-5-1" id="toc-sec-8-5-1" class="nav-link" data-scroll-target="#sec-8-5-1">23.5.1 Video metrics: definitions</a></li>
+  <li><a href="#sec-8-5-2" id="toc-sec-8-5-2" class="nav-link" data-scroll-target="#sec-8-5-2">23.5.2 Fréchet Video Distance (formulas only)</a></li>
+  </ul></li>
+  <li><a href="#sec-8-6" id="toc-sec-8-6" class="nav-link" data-scroll-target="#sec-8-6">23.6 Audio and speech</a>
+  <ul class="collapse">
+  <li><a href="#sec-8-6-1" id="toc-sec-8-6-1" class="nav-link" data-scroll-target="#sec-8-6-1">23.6.1 Audio and speech metrics: definitions</a></li>
+  </ul></li>
+  <li><a href="#sec-8-7" id="toc-sec-8-7" class="nav-link" data-scroll-target="#sec-8-7">23.7 Multimodal judges and metrics</a>
+  <ul class="collapse">
+  <li><a href="#sec-8-7-1" id="toc-sec-8-7-1" class="nav-link" data-scroll-target="#sec-8-7-1">23.7.1 Validating a multimodal judge</a></li>
+  </ul></li>
+  <li><a href="#sec-8-8" id="toc-sec-8-8" class="nav-link" data-scroll-target="#sec-8-8">23.8 Cross-modal safety, bias, and fairness</a></li>
+  <li><a href="#sec-8-9" id="toc-sec-8-9" class="nav-link" data-scroll-target="#sec-8-9">23.9 Multimodal inputs and outputs inside agents</a></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
+  <li><a href="#hands-on-lab-python" id="toc-hands-on-lab-python" class="nav-link" data-scroll-target="#hands-on-lab-python">Hands-on lab (Python)</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../60-part-6-apply-the-system-to-agent-capabilities/00-part.html">Part VI — Apply the System to Agent Capabilities</a></li><li class="breadcrumb-item"><a href="../60-part-6-apply-the-system-to-agent-capabilities/ch23-generative-and-multimodal-outputs.html"><span class="chapter-title">Chapter 23. Generative and Multimodal Outputs</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="book-ch-08" class="quarto-section-identifier"><span class="chapter-title">Chapter 23. Generative and Multimodal Outputs</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Northstar Trips’ fictional travel assistant gives a fluent itinerary, but the museum is closed that day; its image caption misses a safety sign, and its spoken answer mispronounces a street name. A generic “looks good” rating would not necessarily reveal any of these failures, even though each could matter to the traveler for a different reason.</p>
+<p>Before selecting a metric, the team needs to decide what the output must do. A summary may need factual coverage; a translation, meaning and locale; an image, prompt adherence and visual safety; a video, temporal consistency; speech, intelligibility and turn-taking. Because no automatic score establishes overall quality on its own, deterministic checks, qualified review, and a validated model judge can contribute different evidence, provided the team understands what each can and cannot see.</p>
+<p>The chapter follows that question across text, images, video, and audio. In each case, the calculations are a starting point for investigation rather than a replacement for the task contract or the people who depend on the result.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>map a generative task to an output-specific scorecard and evidence source;</li>
+<li>combine automatic checks and human judgments without overstating either;</li>
+<li>define and compute summarization metrics (ROUGE-N/L, claim-level faithfulness, importance-weighted coverage, compression) and explain why overlap scores miss a wrong number;</li>
+<li>evaluate multilingual text across language, locale, and cultural dimensions with BLEU, chrF, transfer gap, and macro/worst-language scorecards;</li>
+<li>score image understanding (IoU grounding, character error rate, counting) and image generation (CLIPScore, gated prompt adherence, Bradley–Terry preference);</li>
+<li>score audio and speech (WER split into substitutions, deletions and insertions; sentence error rate; real-time factor; MOS with an interval; turn latency);</li>
+<li>score video (event recall, precision and order fidelity; temporal IoU; temporal consistency; frame-sampling coverage);</li>
+<li>read and critique learned and embedding-based metrics from their definitions (BERTScore, COMET) and distribution metrics (FID, KID, FVD), and say what each cannot detect;</li>
+<li>validate any automatic metric against human judgments with segment-level and system-level correlations and a bootstrap interval for a system comparison;</li>
+<li>validate a multimodal judge per modality (agreement with an interval, Cohen’s <span class="math inline">\(\kappa\)</span>, a media-ablation test, evidence grounding);</li>
+<li>monitor cross-modal safety, bias, and quality trade-offs.</li>
+</ul>
+<p><em>Illustrative material.</em> Northstar Trips and its outputs are fictional teaching examples. The practical scenarios and numbers below are constructed for teaching, not observations from a deployed system; toy embeddings are identified as such. Treat each metric as evidence for one defined property, not as a universal quality score.</p>
+<section id="evaluation-contract" class="level3">
+<h3 class="anchored" data-anchor-id="evaluation-contract">Evaluation contract</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Multimodal-output example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Case</strong></td>
+<td>Answer a traveler’s question using a supplied image, audio clip, or video with relevant and irrelevant details.</td>
+</tr>
+<tr class="even">
+<td><strong>Observable evidence</strong></td>
+<td>Output claims, cited regions or timestamps, modality transformations, and any downstream tool actions.</td>
+</tr>
+<tr class="odd">
+<td><strong>Oracle</strong></td>
+<td>Verified attributes or source spans for factual claims; qualified, modality-competent rubric judgments for subjective qualities.</td>
+</tr>
+<tr class="even">
+<td><strong>Metric</strong></td>
+<td>Claim accuracy, critical omission rate, grounding, task completion, and subgroup results; keep preference separate.</td>
+</tr>
+<tr class="odd">
+<td><strong>Decision</strong></td>
+<td>Block on critical factual or safety failures; require sufficient qualified review for subjective acceptance criteria.</td>
+</tr>
+<tr class="even">
+<td><strong>Failure analysis</strong></td>
+<td>Trace the miss to perception, alignment, context selection, generation, tool use, or an unsuitable evaluator.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sec-8-1" class="level2">
+<h2 class="anchored" data-anchor-id="sec-8-1">23.1 What changes outside agents: task families, output types, and choosing metrics</h2>
+<p>The museum’s opening date and the pronunciation of a street name are both quality questions, but they do not have the same unit of evidence. Begin with the unit—a claim, sentence, audio segment, image region, video interval, complete artifact, or user interaction—then name the quality that matters, who depends on it, and which failure blocks release. A scorecard can distinguish non-negotiable constraints, such as no invented dates, from graded qualities, such as readability, while leaving room for uncertainty or abstention.</p>
+<p>Match the metric to that task contract. Lexical overlap can help with constrained translation or transcription, but a correct paraphrase may share few words with its reference, while a learned similarity score may align with human judgments on one distribution and fail on another. Preference results also depend on sampling, rubric, context, and who reviewed the outputs, so put subgroup results and representative cases beside the aggregate.</p>
+</section>
+<section id="sec-8-2" class="level2">
+<h2 class="anchored" data-anchor-id="sec-8-2">23.2 Text generation tasks: summarization, translation, creative and structured output</h2>
+<p>Text generation already contains several different evaluation problems. A summary needs factual consistency with its source and coverage of decision-relevant details; a reference summary is not necessarily an exhaustive gold answer. Translation calls for separate attention to meaning, fluency, terminology, and locale conventions. Creative work needs a rubric tied to the brief and audience rather than one reference string, while structured output requires semantic checks on fields and their relationships as well as schema validation.</p>
+<p>An audit can sample claims and map them to the source spans that support them. Although a judge can prioritize that review, consequential claims still need evidence. Add cases that turn on negation, numbers, dates, named entities, or conflicting source passages, because these small changes often expose a metric or evaluator’s blind spot.</p>
+<section id="sec-8-2-1" class="level3">
+<h3 class="anchored" data-anchor-id="sec-8-2-1">23.2.1 Summarization metrics: definitions</h3>
+<p>Keep three questions separate: did the summary reuse the reference’s words, are its claims supported by the source, and did it include the facts that matter? Overlap, faithfulness, and coverage each address a different one of these questions.</p>
+<p>Let <span class="math inline">\(s\)</span> be the source, <span class="math inline">\(r\)</span> a reference summary, and <span class="math inline">\(c\)</span> the candidate. The code lower-cases and splits on whitespace; a real pipeline must normalise per language (§8.3).</p>
+<p><strong>ROUGE-N</strong> <span class="citation" data-cites="lin2004rouge"><a href="#ref-lin2004rouge" role="doc-biblioref">[1]</a></span>. Let <span class="math inline">\(G_n(x)\)</span> be the multiset of <span class="math inline">\(n\)</span>-grams of <span class="math inline">\(x\)</span>. The clipped overlap is <span class="math inline">\(O_n=\sum_{g}\min\big(\#_c(g),\#_r(g)\big)\)</span>, so a repeated word cannot be credited more often than the reference uses it.</p>
+<p><span id="eq-ch08-rouge"><span class="math display">\[
+P_n=\frac{O_n}{|G_n(c)|},\qquad R_n=\frac{O_n}{|G_n(r)|},\qquad F_1=\frac{2P_nR_n}{P_n+R_n}
+\tag{1}\]</span></span></p>
+<p><strong>ROUGE-L</strong> replaces <span class="math inline">\(O_n\)</span> with the length of the longest common subsequence <span class="math inline">\(\mathrm{LCS}(c,r)\)</span>, so it rewards word order but not paraphrase:</p>
+<p><span id="eq-ch08-rouge-l"><span class="math display">\[
+P_L=\frac{\mathrm{LCS}(c,r)}{|c|},\qquad R_L=\frac{\mathrm{LCS}(c,r)}{|r|}
+\tag{2}\]</span></span></p>
+<p><strong>Faithfulness and coverage.</strong> Decompose <span class="math inline">\(c\)</span> into atomic claims <span class="math inline">\(c_1,\dots,c_m\)</span> and let an auditor mark <span class="math inline">\(e_j\in\{0,1\}\)</span> when claim <span class="math inline">\(j\)</span> is entailed by <span class="math inline">\(s\)</span>. Let <span class="math inline">\(K\)</span> be the source’s key facts with importance weights <span class="math inline">\(w_k\ge 0\)</span>, and <span class="math inline">\(u_k=1\)</span> when fact <span class="math inline">\(k\)</span> appears in <span class="math inline">\(c\)</span>.</p>
+<p><span id="eq-ch08-faithfulness"><span class="math display">\[
+F=\frac1m\sum_{j=1}^{m}e_j,\qquad C=\frac{\sum_{k\in K}w_k u_k}{\sum_{k\in K}w_k},\qquad F_\beta=\frac{(1+\beta^2)\,F\,C}{\beta^2F+C}
+\tag{3}\]</span></span></p>
+<p>Under this convention, <span class="math inline">\(\beta&gt;1\)</span> gives coverage more weight and <span class="math inline">\(\beta&lt;1\)</span> gives faithfulness more weight. If a summary drives an action, do not let an unsupported number disappear in an average: make that failure a hard item-level gate.</p>
+<p><strong>Compression ratio</strong> compares token counts:</p>
+<p><span id="eq-ch08-compression"><span class="math display">\[
+\rho=\frac{|c|}{|s|}
+\tag{4}\]</span></span></p>
+<p>It guards against a “summary” that is the source again, but a shorter result is not necessarily complete or faithful.</p>
+<p><strong>Correcting a judge’s pass rate.</strong> Suppose a model judge flags a share <span class="math inline">\(\hat q\)</span> of summaries as faithful. Measured against adjudicated labels, it has sensitivity <span class="math inline">\(\mathrm{Se}=P(\text{flag}\mid\text{faithful})\)</span> and specificity <span class="math inline">\(\mathrm{Sp}=P(\text{no flag}\mid\text{unfaithful})\)</span>. The flagged share satisfies <span class="math inline">\(q=\pi\,\mathrm{Se}+(1-\pi)(1-\mathrm{Sp})\)</span>, so the true faithful rate is</p>
+<p><span id="eq-ch08-judge-correction"><span class="math display">\[
+\hat\pi=\frac{\hat q-(1-\mathrm{Sp})}{\mathrm{Se}+\mathrm{Sp}-1}
+\tag{5}\]</span></span></p>
+<p>This is the Rogan–Gladen correction <span class="citation" data-cites="rogan1978estimating"><a href="#ref-rogan1978estimating" role="doc-biblioref">[2]</a></span>.</p>
+<p>The correction is undefined when <span class="math inline">\(\mathrm{Se}+\mathrm{Sp}=1\)</span>. Below 1 the denominator is negative rather than undefined: the judge’s flag is inversely associated with the label under this model, and reversing its labels may be informative if that behavior is stable. Near 1 the correction is unstable in either direction. Sensitivity and specificity are estimates too, so carry their uncertainty through and check that their values apply to the target population. The lab helper is more restrictive than the formula: it rejects <span class="math inline">\(\mathrm{Se}+\mathrm{Sp}\leq1\)</span> and clips its result to <span class="math inline">\([0,1]\)</span>. Inspect the unbounded calculation separately, since clipping can conceal incompatible estimates.</p>
+<p><strong>Worked example (Harbor &amp; Pine, synthetic).</strong> The source says order 1004’s refund was approved Monday and the customer will receive 40 dollars within five business days. The ten-token reference summary is compared with three candidates:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Candidate</th>
+<th>Text</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>good</td>
+<td>order 1004 refund approved monday and the customer receives 40 dollars</td>
+</tr>
+<tr class="even">
+<td>bad</td>
+<td>order 1004 refund approved monday and the customer receives <strong>400</strong> dollars</td>
+</tr>
+<tr class="odd">
+<td>paraphrase</td>
+<td>customer gets 40 dollars as the refund for order 1004 approved monday</td>
+</tr>
+</tbody>
+</table>
+<p><em>Hand calculation for ROUGE-1 on “good”.</em> Of the candidate’s 11 tokens, 9 appear in the reference. Using <a href="#eq-ch08-rouge" class="quarto-xref">Equation&nbsp;<span>1</span></a> gives <span class="math inline">\(P_1=9/11\)</span> and <span class="math inline">\(R_1=9/10\)</span>, then <span class="math inline">\(F_1=\frac{2\cdot(9/11)(9/10)}{9/11+9/10}=\frac{6}{7}=0.857\)</span>. In “bad”, <code>400</code> does not match <code>40</code>; overlap drops to 8 and <span class="math inline">\(F_1=0.762\)</span>. For ROUGE-L, the longest common subsequence contains 8 tokens, so <a href="#eq-ch08-rouge-l" class="quarto-xref">Equation&nbsp;<span>2</span></a> gives <span class="math inline">\(P_L=8/11\)</span>, <span class="math inline">\(R_L=8/10\)</span>, and an F1 of <span class="math inline">\(16/21=0.762\)</span>.</p>
+<p>If the source contained 100 tokens under the same tokenizer, the 11-token “good” candidate would have compression ratio <span class="math inline">\(11/100=0.11\)</span> by <a href="#eq-ch08-compression" class="quarto-xref">Equation&nbsp;<span>4</span></a>. That says how much shorter it is, not whether the omitted delivery window matters.</p>
+<p><em>Claim-level labels.</em> The auditor splits each candidate into claims about the order/refund, approval day, and amount, then marks four source facts: order number, Monday, 40 dollars, and the five-business-day delivery window. All candidates omit that window, so the first and third cover three of four facts (<span class="math inline">\(C=3/4\)</span>). “Bad” also states the wrong amount, making that claim unsupported and leaving the amount fact uncovered.</p>
+<p>The equal-weight calculation can be adjusted to reflect the decision. For example, give the amount weight 3 and each other fact weight 1. The “bad” candidate covers only the order number and approval day, so <a href="#eq-ch08-faithfulness" class="quarto-xref">Equation&nbsp;<span>3</span></a> gives <span class="math inline">\(C=(1+1)/(1+1+3+1)=1/3\)</span>. Its faithfulness is <span class="math inline">\(2/3\)</span>; with <span class="math inline">\(\beta=1\)</span>, the combined score is <span class="math inline">\(4/9\approx0.444\)</span>. Weighting changes the score, but it does not replace a hard gate on an incorrect refund amount.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.generative_metrics <span class="im">import</span> rouge_n, rouge_l, summary_quality</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>reference <span class="op">=</span> <span class="st">"refund for order 1004 approved monday customer receives 40 dollars"</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>good <span class="op">=</span> <span class="st">"order 1004 refund approved monday and the customer receives 40 dollars"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>bad <span class="op">=</span> <span class="st">"order 1004 refund approved monday and the customer receives 400 dollars"</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>para <span class="op">=</span> <span class="st">"customer gets 40 dollars as the refund for order 1004 approved monday"</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, cand <span class="kw">in</span> [(<span class="st">"good"</span>, good), (<span class="st">"bad"</span>, bad), (<span class="st">"paraphrase"</span>, para)]:</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(name, <span class="st">"rouge1 F1:"</span>, <span class="bu">round</span>(rouge_n(reference, cand, <span class="dv">1</span>)[<span class="st">"f1"</span>], <span class="dv">3</span>),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>          <span class="st">"rougeL F1:"</span>, <span class="bu">round</span>(rouge_l(reference, cand)[<span class="st">"f1"</span>], <span class="dv">3</span>))</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"good:"</span>, summary_quality([<span class="va">True</span>, <span class="va">True</span>, <span class="va">True</span>], [<span class="va">True</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>]))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"bad: "</span>, summary_quality([<span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>], [<span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">False</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>good rouge1 F1: 0.857 rougeL F1: 0.762
+bad rouge1 F1: 0.762 rougeL F1: 0.667
+paraphrase rouge1 F1: 0.818 rougeL F1: 0.545
+good: {'faithfulness': 1.0, 'coverage': 0.75, 'f_beta': 0.8571428571428571}
+bad:  {'faithfulness': 0.6666666666666666, 'coverage': 0.5, 'f_beta': 0.5714285714285715}</code></pre>
+<p><em>Reading the numbers.</em> Replacing <code>40</code> with <code>400</code> changes ROUGE-1 by just 0.095, from 0.857 to 0.762, even though the summary now promises ten times the refund. Claim faithfulness drops from 1.0 to 0.667, and <span class="math inline">\(F_\beta\)</span> with <span class="math inline">\(\beta=1\)</span> falls from 0.857 to 0.571. The paraphrase has the lowest ROUGE-L (0.545), yet all three claims are supported. The practical choice is clear: use overlap as a reference-similarity signal and inspect claims when factual correctness matters.</p>
+<p><em>Correcting the judge.</em> Suppose the judge marks 90% of summaries faithful, with adjudicated sensitivity <span class="math inline">\(\mathrm{Se}=0.95\)</span> and specificity <span class="math inline">\(\mathrm{Sp}=0.80\)</span>. By <a href="#eq-ch08-judge-correction" class="quarto-xref">Equation&nbsp;<span>5</span></a>, <span class="math inline">\(\hat\pi=(0.90-0.20)/(0.95+0.80-1)=0.70/0.75=0.933\)</span>: in this example the raw rate understates faithfulness. At that rate, false rejections affect <span class="math inline">\(0.933\times0.05=4.7\%\)</span> of all summaries, while false accepts affect <span class="math inline">\(0.067\times0.20=1.3\%\)</span>. If sensitivity falls to 0.85, the same observed 90% yields <span class="math inline">\((0.90-0.20)/(0.85+0.80-1)=1.08\)</span>, outside the possible range. That inconsistency is a warning about the measured rates, not a reason to clip and trust the result. Measure both sensitivity and specificity before deciding which way a raw pass rate is biased.</p>
+</section>
+<section id="sec-8-2-2" class="level3">
+<h3 class="anchored" data-anchor-id="sec-8-2-2">23.2.2 Embedding-based similarity: BERTScore (formulas only)</h3>
+<p>ROUGE and BLEU reward shared surface forms, whereas BERTScore <span class="citation" data-cites="zhang2020bertscore"><a href="#ref-zhang2020bertscore" role="doc-biblioref">[3]</a></span> compares contextual token embeddings, which can give a paraphrase credit even when it uses different words. Because the calculation depends on a pretrained encoder, this section gives the definition and a hand calculation, not executable code.</p>
+<p>Let the reference tokens <span class="math inline">\(x_1,\dots,x_k\)</span> and candidate tokens <span class="math inline">\(\hat x_1,\dots,\hat x_l\)</span> be mapped by an encoder to contextual vectors, each scaled to unit length so that the dot product is the cosine. With greedy matching:</p>
+<p><span id="eq-ch08-bertscore"><span class="math display">\[
+R=\frac1k\sum_{i=1}^{k}\max_{j}\,x_i^{\top}\hat x_j,\qquad P=\frac1l\sum_{j=1}^{l}\max_{i}\,x_i^{\top}\hat x_j,\qquad F=\frac{2PR}{P+R}
+\tag{6}\]</span></span></p>
+<p>Read <span class="math inline">\(R\)</span> as the mean best-match cosine for reference tokens, and <span class="math inline">\(P\)</span> as the corresponding mean for candidate tokens. They are similarity averages, not fractions of tokens verified as correct; cosine values can be negative. Two optional refinements are:</p>
+<p><span id="eq-ch08-bertscore-refinements"><span class="math display">\[
+R_{\mathrm{idf}}=\frac{\sum_i \mathrm{idf}(x_i)\,\max_j x_i^{\top}\hat x_j}{\sum_i \mathrm{idf}(x_i)},\qquad \hat R=\frac{R-b}{1-b}
+\tag{7}\]</span></span></p>
+<p>Inverse-document-frequency weights, estimated on a reference corpus, give common words less influence, while baseline rescaling subtracts a configuration-specific baseline <span class="math inline">\(b\)</span> to spread scores over a more readable range. With a fixed <span class="math inline">\(b&lt;1\)</span>, this affine transformation preserves ranking of the rescaled quantity; different baselines or configurations need not.</p>
+<p><strong>Limits.</strong> Greedy matching allows one candidate token to match multiple reference tokens; it does not enforce one-to-one fact coverage. Scores also depend on encoder, layer, and language, so compare results only within a fixed configuration. Embeddings may place a wrong number, date, or negation close to the right one. Test minimal pairs that differ in exactly one such detail and confirm the metric separates them before using it.</p>
+<p><strong>Worked example (toy vectors).</strong> The two-dimensional unit vectors below make the arithmetic easy; they do not come from a real encoder. The reference tokens are <span class="math inline">\((1,0)\)</span> and <span class="math inline">\((0,1)\)</span>. The candidate tokens are <span class="math inline">\((0.8,0.6)\)</span>, <span class="math inline">\((0.6,0.8)\)</span>, and an unrelated <span class="math inline">\((0,-1)\)</span>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\((0.8,0.6)\)</span></th>
+<th><span class="math inline">\((0.6,0.8)\)</span></th>
+<th><span class="math inline">\((0,-1)\)</span></th>
+<th>row max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ref <span class="math inline">\((1,0)\)</span></td>
+<td>0.8</td>
+<td>0.6</td>
+<td>0</td>
+<td>0.8</td>
+</tr>
+<tr class="even">
+<td>ref <span class="math inline">\((0,1)\)</span></td>
+<td>0.6</td>
+<td>0.8</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>0.8</td>
+</tr>
+<tr class="odd">
+<td>column max</td>
+<td>0.8</td>
+<td>0.8</td>
+<td>0</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Recall averages the row maxima: <span class="math inline">\(R=(0.8+0.8)/2=0.8\)</span>. Precision averages the column maxima: <span class="math inline">\(P=(0.8+0.8+0)/3=0.533\)</span>. Then <span class="math inline">\(F=2(0.533)(0.8)/(0.533+0.8)=0.64\)</span>. With an illustrative baseline <span class="math inline">\(b=0.5\)</span>, <span class="math inline">\(\hat R=(0.8-0.5)/(1-0.5)=0.6\)</span>.</p>
+<p>The unrelated third token lowers precision without changing recall, which is why both numbers matter. A second copy lowers <span class="math inline">\(P\)</span> to <span class="math inline">\(1.6/4=0.4\)</span> and <span class="math inline">\(F\)</span> to 0.533 while <span class="math inline">\(R\)</span> remains 0.8. Thus unrelated padding reduces the score, while matching padding can inflate precision; a high <span class="math inline">\(P\)</span> by itself is not evidence that the candidate is faithful.</p>
+<p>For a separate toy example of <a href="#eq-ch08-bertscore-refinements" class="quarto-xref">Equation&nbsp;<span>7</span></a>, imagine a common token has best-match cosine 0.9 and IDF weight 1, while a rarer destination name has cosine 0.5 and weight 3. Unweighted recall is <span class="math inline">\((0.9+0.5)/2=0.7\)</span>; IDF-weighted recall is <span class="math inline">\((1(0.9)+3(0.5))/(1+3)=0.6\)</span>. The mismatch on the destination has more influence, but the weights and cosines remain illustrative rather than encoder measurements.</p>
+</section>
+</section>
+<section id="sec-8-3" class="level2">
+<h2 class="anchored" data-anchor-id="sec-8-3">23.3 Multilingual and cross-lingual evaluation</h2>
+<p>The summary example is in English, but neither a rubric nor a metric automatically carries over to every language. A strong global average can hide failures in low-resource languages, dialects, scripts, or locales. Check language identification, code-switching, transliteration, names, units, date formats, and culturally specific pragmatics, with reviewers qualified in the language and context under review. NLLB’s human-centered multilingual machine-translation work illustrates the breadth of coverage and evaluation questions involved <span class="citation" data-cites="nllb2022"><a href="#ref-nllb2022" role="doc-biblioref">[4]</a></span>.</p>
+<p>Validate the judge separately in every target language by comparing blinded ratings with qualified human labels, measuring disagreement, and checking for preference toward a particular language or writing style. Back-translation can help diagnose changes, but it does not prove equivalence and may erase dialect or cultural meaning. Similarly, BLEU-like overlap can support constrained comparisons when references exist; it is not a stand-alone semantic score <span class="citation" data-cites="papineni2002bleu"><a href="#ref-papineni2002bleu" role="doc-biblioref">[5]</a></span>.</p>
+<section id="sec-8-3-1" class="level3">
+<h3 class="anchored" data-anchor-id="sec-8-3-1">23.3.1 Multilingual metrics: definitions</h3>
+<p><strong>BLEU</strong> <span class="citation" data-cites="papineni2002bleu"><a href="#ref-papineni2002bleu" role="doc-biblioref">[5]</a></span>. With clipped <span class="math inline">\(n\)</span>-gram precisions <span class="math inline">\(p_n\)</span> (computed as in ROUGE, but divided by the candidate’s <span class="math inline">\(n\)</span>-gram count), reference length <span class="math inline">\(r\)</span> and candidate length <span class="math inline">\(c\)</span> in tokens:</p>
+<p><span id="eq-ch08-bleu"><span class="math display">\[
+\mathrm{BLEU}=\mathrm{BP}\cdot\exp\Big(\tfrac14\sum_{n=1}^{4}\log p_n\Big),\qquad \mathrm{BP}=\begin{cases}1 &amp; c&gt;r\\ e^{\,1-r/c} &amp; c\le r\end{cases}
+\tag{8}\]</span></span></p>
+<p>This lab implementation applies no smoothing: if any <span class="math inline">\(p_n=0\)</span>, BLEU is 0. For a short segment that can happen easily, so report a properly aggregated corpus BLEU rather than treating a sentence score as a verdict. The lab uses whitespace-delimited tokens, whereas other implementations use different tokenizers. Select and document an appropriate tokenizer or segmentation for each language, including Chinese, Japanese, and Thai.</p>
+<p>For a concrete brevity penalty, suppose a translation reference is “the museum opens on monday” and the candidate is “the museum opens on.” All candidate <span class="math inline">\(n\)</span>-grams through order 4 match, so each <span class="math inline">\(p_n=1\)</span>, but <span class="math inline">\(c=4\)</span> and <span class="math inline">\(r=5\)</span>. Using <a href="#eq-ch08-bleu" class="quarto-xref">Equation&nbsp;<span>8</span></a> gives <span class="math inline">\(\mathrm{BP}=e^{1-5/4}\approx0.779\)</span> and a segment score of 0.779. The score notices the short output but does not tell us that the omitted day is essential.</p>
+<p><strong>chrF</strong> <span class="citation" data-cites="popovic2015chrf"><a href="#ref-popovic2015chrf" role="doc-biblioref">[6]</a></span>. Compare character <span class="math inline">\(n\)</span>-grams instead of words, ignoring spaces. For each <span class="math inline">\(n=1,\dots,6\)</span> let <span class="math inline">\(\mathrm{chrP}_n\)</span> and <span class="math inline">\(\mathrm{chrR}_n\)</span> be the character <span class="math inline">\(n\)</span>-gram precision and recall, and combine them with a recall-weighted <span class="math inline">\(F_\beta\)</span> (<span class="math inline">\(\beta=2\)</span>):</p>
+<p><span id="eq-ch08-chrf"><span class="math display">\[
+\mathrm{chrF}_n=\frac{(1+\beta^2)\,\mathrm{chrP}_n\,\mathrm{chrR}_n}{\beta^2\,\mathrm{chrP}_n+\mathrm{chrR}_n},\qquad \mathrm{chrF}=\frac16\sum_{n=1}^{6}\mathrm{chrF}_n
+\tag{9}\]</span></span></p>
+<p>The published metric averages precision and recall across <span class="math inline">\(n\)</span> before combining them. <code>bookkit</code> instead averages the individual per-<span class="math inline">\(n\)</span> scores. The results are close but not identical; name the implementation in your report.</p>
+<p>For one character-bigram component, compare candidate “book” with reference “books.” All 3 candidate bigrams match, while only 3 of the reference’s 4 do: <span class="math inline">\(\mathrm{chrP}_2=1\)</span> and <span class="math inline">\(\mathrm{chrR}_2=3/4\)</span>. With <span class="math inline">\(\beta=2\)</span>, <a href="#eq-ch08-chrf" class="quarto-xref">Equation&nbsp;<span>9</span></a> gives <span class="math inline">\(\mathrm{chrF}_2=5(1)(0.75)/(4(1)+0.75)\approx0.789\)</span>. This is one component, not the complete six-order score.</p>
+<p><strong>Cross-lingual transfer gap.</strong> For a metric <span class="math inline">\(M\)</span> with source-language items <span class="math inline">\(S\)</span> and target-language items <span class="math inline">\(T\)</span> scored by the same procedure:</p>
+<p><span id="eq-ch08-transfer-gap"><span class="math display">\[
+\Delta=\bar M_S-\bar M_T,\qquad \Delta_{\mathrm{rel}}=\frac{\Delta}{\bar M_S}
+\tag{10}\]</span></span></p>
+<p>Interpret a gap only when the two item sets have comparable difficulty. In practice, translated parallel items are usually a better comparison than independently collected sets.</p>
+<p><strong>Language scorecard.</strong> With <span class="math inline">\(L\)</span> languages, <span class="math inline">\(n_\ell\)</span> items and mean score <span class="math inline">\(\bar M_\ell\)</span>:</p>
+<p><span id="eq-ch08-language-scorecard"><span class="math display">\[
+M_{\mathrm{pooled}}=\frac{\sum_\ell n_\ell\bar M_\ell}{\sum_\ell n_\ell},\qquad M_{\mathrm{macro}}=\frac1L\sum_\ell\bar M_\ell,\qquad M_{\min}=\min_\ell\bar M_\ell
+\tag{11}\]</span></span></p>
+<p>The pooled mean describes the sampled mixture, not necessarily average traffic; the latter interpretation requires a representative sample or justified traffic weights. The macro mean, by contrast, gives each language equal weight, and the minimum identifies the lowest observed language score. Report all three with <span class="math inline">\(n_\ell\)</span> and uncertainty, because small samples can make the observed minimum unstable.</p>
+<p><strong>Worked example (synthetic).</strong> Consider an agent with 90 English items at 0.92, 6 Swahili items at 0.55, and 4 Yoruba items at 0.48.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.generative_metrics <span class="im">import</span> bleu, chrf, language_scorecard, transfer_gap</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>ref <span class="op">=</span> <span class="st">"please send the invoice to my office address"</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>para <span class="op">=</span> <span class="st">"kindly mail the bill to my work address"</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"bleu exact:"</span>, <span class="bu">round</span>(bleu(ref, ref)[<span class="st">"bleu"</span>], <span class="dv">3</span>))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"bleu paraphrase:"</span>, <span class="bu">round</span>(bleu(ref, para)[<span class="st">"bleu"</span>], <span class="dv">3</span>),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>      <span class="st">"| chrF paraphrase:"</span>, <span class="bu">round</span>(chrf(ref, para), <span class="dv">3</span>))</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(transfer_gap([<span class="fl">0.91</span>, <span class="fl">0.89</span>, <span class="fl">0.93</span>], [<span class="fl">0.74</span>, <span class="fl">0.70</span>, <span class="fl">0.78</span>]))</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(language_scorecard({<span class="st">"en"</span>: [<span class="fl">0.92</span>] <span class="op">*</span> <span class="dv">90</span>, <span class="st">"sw"</span>: [<span class="fl">0.55</span>] <span class="op">*</span> <span class="dv">6</span>, <span class="st">"yo"</span>: [<span class="fl">0.48</span>] <span class="op">*</span> <span class="dv">4</span>}))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>bleu exact: 1.0
+bleu paraphrase: 0.0 | chrF paraphrase: 0.255
+{'source_mean': 0.91, 'target_mean': 0.7399999999999999, 'gap': 0.17000000000000015, 'relative_gap': 0.18681318681318698}
+{'pooled': 0.8802, 'macro': 0.65, 'weighted': 0.65, 'worst_language': 'yo', 'worst_score': 0.48}</code></pre>
+<p><em>Reading the numbers.</em> The paraphrase means the same as the reference but shares only four words (“the”, “to”, “my”, “address”), one bigram (“to my”), and no trigram. With <span class="math inline">\(p_3=0\)</span>, BLEU’s geometric mean becomes 0; chrF gives 0.255 because the strings share character sequences. Neither score establishes translation quality; each describes similarity to this one reference. The transfer gap is <span class="math inline">\(0.91-0.74=0.17\)</span>, or an 18.7% relative drop. The pooled result of 0.880 looks strong, while the macro mean is 0.65 and Yoruba is lowest at 0.48. That Yoruba estimate rests on only 4 items and is highly uncertain. The small denominator is a coverage gap, not evidence that the language is supported.</p>
+</section>
+<section id="sec-8-3-2" class="level3">
+<h3 class="anchored" data-anchor-id="sec-8-3-2">23.3.2 Learned translation metrics and validating any metric (formulas only)</h3>
+<p><strong>COMET</strong> <span class="citation" data-cites="rei2020comet"><a href="#ref-rei2020comet" role="doc-biblioref">[7]</a></span> is a trained regressor, not a similarity formula. A multilingual encoder maps the source <span class="math inline">\(s\)</span>, the hypothesis <span class="math inline">\(h\)</span> and the reference <span class="math inline">\(r\)</span> to sentence embeddings <span class="math inline">\(e_s,e_h,e_r\)</span>. In the original reference-based estimator these are combined into one feature vector, which a feed-forward network maps to a quality score:</p>
+<p><span id="eq-ch08-comet"><span class="math display">\[
+z=\big[\,e_h;\ e_r;\ e_h\odot e_s;\ e_h\odot e_r;\ |e_h-e_s|;\ |e_h-e_r|\,\big],\qquad \hat y=f_\theta(z)
+\tag{12}\]</span></span></p>
+<p>The network is trained to match human quality scores <span class="math inline">\(y_i\)</span> by minimising the mean squared error:</p>
+<p><span id="eq-ch08-comet-loss"><span class="math display">\[
+\mathcal L(\theta)=\frac1N\sum_{i=1}^{N}\big(f_\theta(z_i)-y_i\big)^2
+\tag{13}\]</span></span></p>
+<p>Here <span class="math inline">\(\odot\)</span> denotes element-wise multiplication and <span class="math inline">\([\cdot;\cdot]\)</span> concatenation. Because COMET is trained, treat its output as a score on the checkpoint’s training-label scale, not a probability or percentage: it can rank systems on one test set, but it does not supply an absolute quality judgment. Validate it against human labels for every language pair you ship (§8.3.1), and record the checkpoint because a new checkpoint is a different instrument.</p>
+<p><strong>Worked example (toy training features).</strong> For a travel notice, suppose an encoder produced one-dimensional values <span class="math inline">\(e_s=0.5\)</span>, <span class="math inline">\(e_h=0.8\)</span>, and <span class="math inline">\(e_r=0.6\)</span>. Using <a href="#eq-ch08-comet" class="quarto-xref">Equation&nbsp;<span>12</span></a> gives <span class="math inline">\(z=[0.8,0.6,0.4,0.48,0.3,0.2]\)</span>. Suppose the network predicts 0.8 for this example and 0.5 for another, while their human labels are 0.9 and 0.7 on the chosen training scale. By <a href="#eq-ch08-comet-loss" class="quarto-xref">Equation&nbsp;<span>13</span></a>, their mean squared error is <span class="math inline">\(((0.8-0.9)^2+(0.5-0.7)^2)/2=0.025\)</span>. These invented vectors and scores only demonstrate the arithmetic; they are not output from a COMET checkpoint.</p>
+<p><strong>Validating any automatic metric against humans.</strong> For <span class="math inline">\(N\)</span> segments, pair each metric value <span class="math inline">\(m_i\)</span> with a human score <span class="math inline">\(h_i\)</span> and report several views of association. Pearson <span class="math inline">\(r\)</span> measures linear association, not absolute agreement; Spearman <span class="math inline">\(\rho\)</span> is the Pearson correlation of the ranks. The following simplified Kendall-style <span class="math inline">\(\tau\)</span> uses only pairs where both human and metric scores differ:</p>
+<p><span id="eq-ch08-kendall"><span class="math display">\[
+\tau=\frac{C-D}{C+D}
+\tag{14}\]</span></span></p>
+<p>Here <span class="math inline">\(C\)</span> counts pairs where metric and humans prefer the same output, and <span class="math inline">\(D\)</span> counts pairs where they disagree. Exclude ties in either score from this particular denominator, report how many were excluded, and use a tie-aware statistic when ties matter. Report segment-level and system-level correlations separately: one asks whether the metric ranks individual outputs, the other whether it ranks systems.</p>
+<p><strong>Comparing two systems with a metric.</strong> On the same <span class="math inline">\(N\)</span> items, define each paired difference and its mean as</p>
+<p><span id="eq-ch08-paired-difference"><span class="math display">\[
+d_i=m_{A,i}-m_{B,i},\qquad \hat\Delta=\frac1N\sum_i d_i
+\tag{15}\]</span></span></p>
+<p>Resample the independent sampling units with replacement <span class="math inline">\(B\)</span> times, retaining both system scores, recompute <span class="math inline">\(\hat\Delta^*\)</span>, and take the percentile interval (Appendix H.4.3). If segments share documents or speakers, resample at an appropriate cluster level. Although an interval above zero supports a positive metric difference under the sampling assumptions, it does not by itself establish human or practical superiority.</p>
+<p><strong>Worked example.</strong> Humans clearly prefer one output in 5 pairs, and the metric agrees on 4. Thus <span class="math inline">\(C=4\)</span>, <span class="math inline">\(D=1\)</span>, and <span class="math inline">\(\tau=(4-1)/(4+1)=0.6\)</span>. At just five pairs, one changed judgment moves <span class="math inline">\(\tau\)</span> by 0.4; collect more pairs before using this estimate to make a decision.</p>
+<p>For a separate paired comparison, suppose systems A and B receive metric scores <span class="math inline">\((0.8,0.6,0.9)\)</span> and <span class="math inline">\((0.7,0.7,0.7)\)</span> on the same three independent travel notices. The differences in <a href="#eq-ch08-paired-difference" class="quarto-xref">Equation&nbsp;<span>15</span></a> are <span class="math inline">\((0.1,-0.1,0.2)\)</span>, averaging <span class="math inline">\(0.067\)</span>. A bootstrap draw of items <span class="math inline">\((1,1,3)\)</span> would give <span class="math inline">\((0.1+0.1+0.2)/3=0.133\)</span>; repeat the resampling to construct an interval. Three notices are too few for a dependable release decision.</p>
+</section>
+</section>
+<section id="sec-8-4" class="level2">
+<h2 class="anchored" data-anchor-id="sec-8-4">23.4 Image understanding and generation</h2>
+<p>An image adds another evidence boundary: the evaluator needs to know not only what the answer says, but which visual content was available and where it came from. For image understanding, keep answer accuracy, OCR character and field accuracy, region grounding, chart values, and document extraction separate, and save the original image, crop, resolution, and preprocessing version with each result, subject to access and retention controls. In a document workflow, even a correct answer tied to the wrong region may cause a harmful downstream action.</p>
+<p>For image generation, score each requested attribute, composition, technical defects, and human preference; keep safety and disallowed content as explicit gates. One reference image rarely captures every valid way to satisfy a prompt. Use reviewed cases for text rendering, object counts, spatial relations, rare concepts, and demographic representation. CLIPScore can help measure image-text compatibility, but it does not cover the full quality decision <span class="citation" data-cites="hessel2021clipscore"><a href="#ref-hessel2021clipscore" role="doc-biblioref">[8]</a></span>.</p>
+<section id="sec-8-4-1" class="level3">
+<h3 class="anchored" data-anchor-id="sec-8-4-1">23.4.1 Image metrics: definitions</h3>
+<p><strong>Region grounding (understanding).</strong> For a predicted box <span class="math inline">\(B_p\)</span> and a labelled box <span class="math inline">\(B_t\)</span>, each <span class="math inline">\((x_1,y_1,x_2,y_2)\)</span>:</p>
+<p><span id="eq-ch08-grounding"><span class="math display">\[
+\mathrm{IoU}(B_p,B_t)=\frac{|B_p\cap B_t|}{|B_p|+|B_t|-|B_p\cap B_t|},\qquad \mathrm{Acc}@\tau=\frac1N\sum_{i=1}^{N}\mathbb 1\big[\mathrm{IoU}(B_p^{(i)},B_t^{(i)})\ge\tau\big]
+\tag{16}\]</span></span></p>
+<p>Choose <span class="math inline">\(\tau\)</span> to match the product consequence. At <span class="math inline">\(\tau=0.5\)</span>, a box passes when its overlap is half the combined area; that may still clip a document field used by a downstream crop.</p>
+<p><strong>Character error rate (OCR).</strong> With Levenshtein distance <span class="math inline">\(d_{\mathrm{lev}}\)</span> over characters and reference length <span class="math inline">\(|r|\)</span>:</p>
+<p><span id="eq-ch08-cer"><span class="math display">\[
+\mathrm{CER}=\frac{d_{\mathrm{lev}}(r,h)}{|r|}
+\tag{17}\]</span></span></p>
+<p>CER counts character edits, not incorrect fields: one mistaken amount digit contributes only one edit but can invalidate the invoice. For that reason, report exact-match accuracy for critical fields too.</p>
+<p><strong>Counting.</strong> For predicted counts <span class="math inline">\(\hat n_i\)</span> and true counts <span class="math inline">\(n_i\)</span>:</p>
+<p><span id="eq-ch08-counting"><span class="math display">\[
+\mathrm{MAE}=\frac1N\sum_i|\hat n_i-n_i|,\qquad \mathrm{Exact}=\frac1N\sum_i\mathbb 1[\hat n_i=n_i]
+\tag{18}\]</span></span></p>
+<p><strong>CLIPScore (generation)</strong> <span class="citation" data-cites="hessel2021clipscore"><a href="#ref-hessel2021clipscore" role="doc-biblioref">[8]</a></span>. With image and text embeddings <span class="math inline">\(v\)</span> and <span class="math inline">\(t\)</span> from the same encoder:</p>
+<p><span id="eq-ch08-clipscore"><span class="math display">\[
+\mathrm{CLIPScore}(v,t)=w\cdot\max\big(\cos(v,t),\,0\big),\qquad w=2.5
+\tag{19}\]</span></span></p>
+<p>This score measures compatibility in a particular encoder’s embedding space. It can miss a wrong object count, misspelled text in the image, or an unsafe detail.</p>
+<p><strong>Gated prompt adherence.</strong> Decompose the prompt into <span class="math inline">\(A\)</span> checkable attributes (object, colour, count, spatial relation, rendered text) with indicators <span class="math inline">\(a_k\in\{0,1\}\)</span> from reviewers. Let <span class="math inline">\(g\in\{0,1\}\)</span> be the conjunction of hard gates (safety, disallowed content):</p>
+<p><span id="eq-ch08-adherence"><span class="math display">\[
+\mathrm{Adh}=g\cdot\frac1A\sum_{k=1}^{A}a_k
+\tag{20}\]</span></span></p>
+<p>Because the gate multiplies the attribute score, an unsafe image scores 0 even if every requested attribute is present. Use the gate for constraints that quality elsewhere cannot compensate for.</p>
+<p><strong>Bradley–Terry preference</strong> <span class="citation" data-cites="bradley1952rank"><a href="#ref-bradley1952rank" role="doc-biblioref">[9]</a></span>. For pairwise human comparisons let <span class="math inline">\(W_{ij}\)</span> be the number of times <span class="math inline">\(i\)</span> beat <span class="math inline">\(j\)</span>. Strengths <span class="math inline">\(\pi_i&gt;0\)</span> define <span class="math inline">\(P(i\succ j)=\pi_i/(\pi_i+\pi_j)\)</span>, and the maximum-likelihood strengths satisfy the fixed point</p>
+<p><span id="eq-ch08-bradley-terry"><span class="math display">\[
+\pi_i\leftarrow\frac{\sum_{j}W_{ij}}{\sum_{j\ne i}\dfrac{W_{ij}+W_{ji}}{\pi_i+\pi_j}},
+\tag{21}\]</span></span></p>
+<p>normalised to sum to 1. The fitted strengths account for which systems were compared, but their interpretation depends on the Bradley–Terry assumptions, comparison design, and reviewer population. Disconnected comparison graphs or complete separation can prevent unique finite estimates; ties need an explicit treatment. Report uncertainty alongside fitted strengths.</p>
+<p><strong>Worked example (synthetic).</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.generative_metrics <span class="im">import</span> (</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    bradley_terry, character_error_rate, clip_score, counting_error,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    grounding_accuracy, iou, prompt_adherence,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"iou:"</span>, <span class="bu">round</span>(iou((<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">10</span>), (<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">15</span>, <span class="dv">15</span>)), <span class="dv">4</span>))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"grounding@0.5:"</span>, grounding_accuracy(</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    [(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">10</span>), (<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">10</span>)], [(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">10</span>), (<span class="dv">20</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">30</span>)]))</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"CER:"</span>, <span class="bu">round</span>(character_error_rate(<span class="st">"TOTAL 40.00"</span>, <span class="st">"TOTAL 4O.OO"</span>), <span class="dv">3</span>))</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"counts:"</span>, counting_error([<span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">2</span>], [<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">2</span>]))</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"clip:"</span>, <span class="bu">round</span>(clip_score([<span class="fl">1.0</span>, <span class="fl">0.0</span>], [<span class="fl">0.8</span>, <span class="fl">0.6</span>]), <span class="dv">3</span>))</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"adherence:"</span>, prompt_adherence([<span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>]),</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>      prompt_adherence([<span class="va">True</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">True</span>], hard_gates_passed<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>bt <span class="op">=</span> bradley_terry({(<span class="st">"A"</span>, <span class="st">"B"</span>): <span class="dv">7</span>, (<span class="st">"B"</span>, <span class="st">"A"</span>): <span class="dv">3</span>, (<span class="st">"B"</span>, <span class="st">"C"</span>): <span class="dv">6</span>, (<span class="st">"C"</span>, <span class="st">"B"</span>): <span class="dv">4</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>                    (<span class="st">"A"</span>, <span class="st">"C"</span>): <span class="dv">8</span>, (<span class="st">"C"</span>, <span class="st">"A"</span>): <span class="dv">2</span>})</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>({k: <span class="bu">round</span>(v, <span class="dv">3</span>) <span class="cf">for</span> k, v <span class="kw">in</span> bt.items()})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>iou: 0.1429
+grounding@0.5: 0.5
+CER: 0.273
+counts: {'mae': 0.3333333333333333, 'exact': 0.6666666666666666}
+clip: 2.0
+adherence: {'adherence': 0.75, 'raw_adherence': 0.75} {'adherence': 0.0, 'raw_adherence': 1.0}
+{'A': 0.597, 'B': 0.245, 'C': 0.158}</code></pre>
+<p><em>Reading the numbers.</em> The <span class="math inline">\(10\times10\)</span> boxes overlap in a <span class="math inline">\(5\times5\)</span> region, giving <span class="math inline">\(\mathrm{IoU}=25/(100+100-25)=0.143\)</span>, well below the 0.5 threshold. OCR changes the zeroes in “TOTAL 40.00” to letter O three times: <span class="math inline">\(\mathrm{CER}=3/11=0.273\)</span>, and the amount is unusable by a parser. The toy embeddings have cosine 0.8, so CLIPScore is <span class="math inline">\(2.5\times0.8=2.0\)</span>. Prompt adherence is 3/4, or 0.75; the safety gate then drives even a 4/4 attribute match to 0. Across the preference study, A wins 7 of 10 against B. The fitted strengths imply <span class="math inline">\(0.597/(0.597+0.245)=0.709\)</span>, close to the observed 0.70 pairwise rate; they were fitted across all three pairings, not to this pair alone.</p>
+<p>The counting example in <a href="#eq-ch08-counting" class="quarto-xref">Equation&nbsp;<span>18</span></a> could represent bags in three travel photos: predicted counts <span class="math inline">\((3,5,2)\)</span> against true counts <span class="math inline">\((3,4,2)\)</span>. The absolute errors are <span class="math inline">\((0,1,0)\)</span>, so MAE is <span class="math inline">\(1/3\)</span> and exact-match accuracy is <span class="math inline">\(2/3\)</span>. Even this small average can matter when a missed bag affects a booking.</p>
+<p>To see one step of the preference fit in <a href="#eq-ch08-bradley-terry" class="quarto-xref">Equation&nbsp;<span>21</span></a>, start all three strengths at <span class="math inline">\(1/3\)</span>. A has 15 wins in total, and each of its two opponents was compared with it 10 times. Its updated strength is <span class="math inline">\(15/[10/(2/3)+10/(2/3)]=0.5\)</span>. The corresponding updates for B and C are 0.3 and 0.2; subsequent iterations lead to the fitted values above. These strengths summarize the specified comparison panel, not the preferences of all travelers.</p>
+</section>
+<section id="sec-8-4-2" class="level3">
+<h3 class="anchored" data-anchor-id="sec-8-4-2">23.4.2 Distribution metrics for image generation: FID and KID (formulas only)</h3>
+<p>The preceding image metrics score individual outputs, whereas distribution metrics compare a <em>set</em> of generated images with a <em>set</em> of real images. Fréchet Inception Distance (FID) <span class="citation" data-cites="heusel2017gans"><a href="#ref-heusel2017gans" role="doc-biblioref">[10]</a></span> embeds both sets with a fixed pretrained network, fits a Gaussian to each, and measures the distance between them. The calculation requires that network, so this chapter gives the formula and hand examples, not code.</p>
+<p>Let the real-set embeddings have mean <span class="math inline">\(\mu_r\)</span> and covariance <span class="math inline">\(\Sigma_r\)</span>, and the generated set <span class="math inline">\(\mu_g\)</span> and <span class="math inline">\(\Sigma_g\)</span>:</p>
+<p><span id="eq-ch08-fid"><span class="math display">\[
+\mathrm{FID}=\|\mu_r-\mu_g\|_2^2+\operatorname{Tr}\!\Big(\Sigma_r+\Sigma_g-2\big(\Sigma_r\Sigma_g\big)^{1/2}\Big)
+\tag{22}\]</span></span></p>
+<p>The first term measures the squared shift in mean appearance; the covariance term captures changes in spread or structure. Lower is better, and 0 means the two fitted Gaussians coincide.</p>
+<p><strong>Worked example (one dimension, so the matrix square root is a square root).</strong> Set <span class="math inline">\(\mu_r=3,\ \sigma_r=1\)</span> and <span class="math inline">\(\mu_g=4,\ \sigma_g=2\)</span>. In one dimension, <span class="math inline">\((\mu_r-\mu_g)^2+(\sigma_r-\sigma_g)^2\)</span> is equivalent to the covariance expression because <span class="math inline">\(\sigma_r^2+\sigma_g^2-2\sigma_r\sigma_g=(\sigma_r-\sigma_g)^2\)</span>. Here <span class="math inline">\(\mathrm{FID}=(3-4)^2+(1-2)^2=1+1=2\)</span>. A matching mean with twice the spread gives 1; a shifted mean with matching spread also gives 1. The same total can therefore reflect different faults. Inspect the mean and covariance terms separately.</p>
+<p>With diagonal covariance, the same shortcut applies to each of <span class="math inline">\(d\)</span> embedding dimensions. For <span class="math inline">\(\mu_r=(3,4)\)</span> and <span class="math inline">\(\sigma_r=(1,2)\)</span> versus <span class="math inline">\(\mu_g=(0,0)\)</span> and <span class="math inline">\(\sigma_g=(2,2)\)</span>, the result is <span class="math inline">\((9+16)+\big((1-2)^2+(2-2)^2\big)=25+1=26\)</span>. Real embeddings are 2048-dimensional and use full covariance, which requires the matrix square root and a large sample.</p>
+<p><strong>Limits.</strong></p>
+<ul>
+<li><strong>Sample size bias.</strong> Finite-sample FID estimates are biased and can vary with sample size and the underlying distribution. Equal sample counts help comparability but do not remove system-dependent bias. Report sample sizes and uncertainty.</li>
+<li><strong>Gaussian assumption.</strong> Real embedding distributions need not be Gaussian; distinct image sets can share the same <span class="math inline">\(\mu\)</span> and <span class="math inline">\(\Sigma\)</span>.</li>
+<li><strong>Encoder dependence.</strong> The network reflects its training distribution. Scores from different encoders cannot be compared, and an encoder may ignore details your product needs, such as rendered text or object counts.</li>
+<li><strong>No per-image meaning.</strong> FID cannot tell whether an individual image followed its prompt. Pair it with per-output checks; it is not a substitute for them.</li>
+</ul>
+<p><strong>Kernel Inception Distance (KID)</strong> <span class="citation" data-cites="binkowski2018demystifying"><a href="#ref-binkowski2018demystifying" role="doc-biblioref">[11]</a></span> uses an unbiased estimate of squared maximum mean discrepancy (Appendix I.4.1), avoiding FID’s Gaussian assumption and small-sample bias. For real embeddings <span class="math inline">\(x_1,\dots,x_m\)</span>, generated embeddings <span class="math inline">\(y_1,\dots,y_n\)</span>, and a kernel <span class="math inline">\(k\)</span>, a common choice is the cubic polynomial <span class="math inline">\(k(x,y)=\big(x^\top y/d+1\big)^3\)</span>:</p>
+<p><span id="eq-ch08-kid"><span class="math display">\[
+\widehat{\mathrm{KID}}=\frac1{m(m-1)}\sum_{i\ne i'}k(x_i,x_{i'})+\frac1{n(n-1)}\sum_{j\ne j'}k(y_j,y_{j'})-\frac{2}{mn}\sum_{i,j}k(x_i,y_j)
+\tag{23}\]</span></span></p>
+<p>KID’s unbiased estimate of the population squared MMD, under independent samples and a fixed encoder and kernel, can be negative on a finite sample; that is valid, not an implementation error. Report uncertainty using a method appropriate to the sampling design. Small-sample KID can still have high variance and may miss differences to which its kernel is insensitive, so neither KID nor FID is automatically preferred for every decision.</p>
+<p><strong>Worked example (toy image features).</strong> Suppose two real destination images have scalar features <span class="math inline">\(x=(0,1)\)</span> and two generated images have <span class="math inline">\(y=(0,2)\)</span>, using <span class="math inline">\(d=1\)</span> in the cubic kernel. In <a href="#eq-ch08-kid" class="quarto-xref">Equation&nbsp;<span>23</span></a> the real within-set average is <span class="math inline">\(k(0,1)=1\)</span>, the generated within-set average is <span class="math inline">\(k(0,2)=1\)</span>, and the four cross-set values are <span class="math inline">\(1,1,1,27\)</span>, averaging <span class="math inline">\(7.5\)</span>. The estimate is <span class="math inline">\(1+1-2(7.5)=-13\)</span>. This deliberately tiny sample shows why an unbiased finite-sample estimate can be negative; it is not evidence of a negative population distance or a meaningful production comparison.</p>
+</section>
+</section>
+<section id="sec-8-5" class="level2">
+<h2 class="anchored" data-anchor-id="sec-8-5">23.5 Video evaluation</h2>
+<p>An image score can describe a frame, but a video can fail in the relationship between frames. Record how frames were sampled, keep timestamps, and check event order, identity, motion, scene transitions, and support for answers about particular intervals. Because sparse samples can miss brief events, publish the sampling resolution and uncertainty.</p>
+<p>For generated clips, have reviewers assess continuity, plausible motion, prompt satisfaction over time, and audio-video sync. Fréchet Video Distance compares generated and real video distributions using visual and temporal information, but it cannot show that one clip followed its prompt <span class="citation" data-cites="unterthiner2018fvd"><a href="#ref-unterthiner2018fvd" role="doc-biblioref">[12]</a></span>. Include known failure controls such as identity drift, impossible object changes, and narration that conflicts with the scene.</p>
+<section id="sec-8-5-1" class="level3">
+<h3 class="anchored" data-anchor-id="sec-8-5-1">23.5.1 Video metrics: definitions</h3>
+<p><strong>Event recall, precision and order.</strong> Let the reference be an ordered event list <span class="math inline">\(E=(e_1,\dots,e_m)\)</span> and the model’s description <span class="math inline">\(\hat E\)</span>, with matched set <span class="math inline">\(M=E\cap\hat E\)</span> (matching is by a controlled event vocabulary or an adjudicated alignment, not free text):</p>
+<p><span id="eq-ch08-events"><span class="math display">\[
+\mathrm{Rec}_{\mathrm{ev}}=\frac{|M|}{|E|},\qquad \mathrm{Prec}_{\mathrm{ev}}=\frac{|M|}{|\hat E|},\qquad \mathrm{Ord}=\frac{\mathrm{LCS}(E|_M,\hat E|_M)}{|M|}
+\tag{24}\]</span></span></p>
+<p>Recall exposes omissions; precision exposes unsupported events; and <span class="math inline">\(\mathrm{Ord}\in[0,1]\)</span> measures how many matched events retain their order (<span class="math inline">\(E|_M\)</span> is <span class="math inline">\(E\)</span> restricted to <span class="math inline">\(M\)</span>). This set notation assumes uniquely identifiable events and one-to-one matching. Repeated events require explicit instance-level alignment rather than collapsing duplicates. Report undefined denominators separately, including order fidelity when no events match. A summary may recall every event and still reorder them, which matters when sequence carries the meaning of a safety procedure or recipe.</p>
+<p><strong>Temporal IoU and moment retrieval.</strong> For a predicted span <span class="math inline">\([s_p,e_p]\)</span> and a true span <span class="math inline">\([s_t,e_t]\)</span> in seconds, with overlap <span class="math inline">\(o=\max\big(0,\min(e_p,e_t)-\max(s_p,s_t)\big)\)</span>:</p>
+<p><span id="eq-ch08-temporal-iou"><span class="math display">\[
+\mathrm{tIoU}=\frac{o}{(e_p-s_p)+(e_t-s_t)-o},\qquad R@\tau=\frac1Q\sum_{q=1}^{Q}\mathbb 1[\mathrm{tIoU}_q\ge\tau]
+\tag{25}\]</span></span></p>
+<p><strong>Temporal consistency (generation).</strong> For frame embeddings <span class="math inline">\(f_1,\dots,f_T\)</span> from a fixed encoder:</p>
+<p><span id="eq-ch08-temporal-consistency"><span class="math display">\[
+\mathrm{TC}=\frac1{T-1}\sum_{t=1}^{T-1}\cos(f_t,f_{t+1})
+\tag{26}\]</span></span></p>
+<p>Low temporal consistency can flag flicker or identity drift, although a legitimate scene cut lowers it too, so calculate within shots. A high score is not a quality guarantee: a frozen clip scores 1.</p>
+<p><strong>Frame-sampling coverage.</strong> For sampled timestamps <span class="math inline">\(\mathcal T\)</span> and event spans <span class="math inline">\(\{[a_k,b_k]\}_{k=1}^K\)</span>:</p>
+<p><span id="eq-ch08-frame-coverage"><span class="math display">\[
+\mathrm{Cov}=\frac1K\sum_{k=1}^{K}\mathbb 1\big[\exists\,t\in\mathcal T:\ a_k\le t\le b_k\big]
+\tag{27}\]</span></span></p>
+<p>When the judge sees only sampled frames, <span class="math inline">\(\mathrm{Cov}\)</span> describes the fraction of annotated event intervals hit by a sample. It is not a guarantee of visual evidence: a sampled frame may be occluded or uninformative. Nor is it an unconditional upper bound on inference, since other context or provided text may reveal an event. Report it as a sampling diagnostic alongside what the judge actually received.</p>
+<p><strong>Worked example (synthetic).</strong> The reference events are <em>enters, picks up box, opens door, leaves</em>. The model reports <em>enters, opens door, picks up box, waves</em>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.generative_metrics <span class="im">import</span> (</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    event_recall_order, frame_sampling_coverage, moment_retrieval_recall,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    temporal_consistency, temporal_iou,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>truth_events <span class="op">=</span> [<span class="st">"enters"</span>, <span class="st">"picks_up_box"</span>, <span class="st">"opens_door"</span>, <span class="st">"leaves"</span>]</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>pred_events <span class="op">=</span> [<span class="st">"enters"</span>, <span class="st">"opens_door"</span>, <span class="st">"picks_up_box"</span>, <span class="st">"waves"</span>]</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(event_recall_order(truth_events, pred_events))</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"tIoU:"</span>, <span class="bu">round</span>(temporal_iou((<span class="dv">10</span>, <span class="dv">20</span>), (<span class="dv">15</span>, <span class="dv">25</span>)), <span class="dv">4</span>))</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"R@0.5:"</span>, moment_retrieval_recall([(<span class="dv">10</span>, <span class="dv">20</span>), (<span class="dv">40</span>, <span class="dv">50</span>)], [(<span class="dv">15</span>, <span class="dv">25</span>), (<span class="dv">41</span>, <span class="dv">51</span>)]))</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"consistency:"</span>, <span class="bu">round</span>(temporal_consistency([[<span class="dv">1</span>, <span class="dv">0</span>], [<span class="fl">0.9</span>, <span class="fl">0.1</span>], [<span class="fl">0.2</span>, <span class="fl">0.9</span>]]), <span class="dv">4</span>))</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"sampling coverage:"</span>, frame_sampling_coverage([<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>], [(<span class="dv">8</span>, <span class="dv">12</span>), (<span class="dv">14</span>, <span class="dv">16</span>), (<span class="dv">28</span>, <span class="dv">33</span>)]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>{'event_recall': 0.75, 'event_precision': 0.75, 'order_fidelity': 0.6666666666666666}
+tIoU: 0.3333
+R@0.5: 0.5
+consistency: 0.6586
+sampling coverage: 0.6666666666666666</code></pre>
+<p><em>Reading the numbers.</em> The description includes 3 of 4 reference events, so <span class="math inline">\(\mathrm{Rec}_{\mathrm{ev}}=0.75\)</span>. Three of its four claims are real, so <span class="math inline">\(\mathrm{Prec}_{\mathrm{ev}}=0.75\)</span>; “waves” is unsupported. The three matched events appear in reference order as <em>enters</em>, <em>picks up box</em>, <em>opens door</em>, but the model swaps the last two. The longest common subsequence is 2, giving <span class="math inline">\(\mathrm{Ord}=2/3\)</span>. The spans <span class="math inline">\([10,20]\)</span> and <span class="math inline">\([15,25]\)</span> overlap for 5 s within a 15 s union, so <span class="math inline">\(\mathrm{tIoU}=1/3\)</span> and the first query misses the 0.5 threshold. The second overlap is 9 s within an 11 s union, so it passes and <span class="math inline">\(R@0.5=1/2\)</span>.</p>
+<p>The consecutive frame cosines are 0.994 and 0.323, averaging 0.659. Inspect the second transition: the large change may indicate a meaningful scene change or a continuity fault. Samples at 0, 10, 20, and 30 s hit the 8–12 s and 28–33 s events but miss 14–16 s. Thus <span class="math inline">\(\mathrm{Cov}=2/3\)</span>, and the sampled frames do not directly show the missed interval; other context could still provide evidence about it.</p>
+</section>
+<section id="sec-8-5-2" class="level3">
+<h3 class="anchored" data-anchor-id="sec-8-5-2">23.5.2 Fréchet Video Distance (formulas only)</h3>
+<p>Fréchet Video Distance (FVD) <span class="citation" data-cites="unterthiner2018fvd"><a href="#ref-unterthiner2018fvd" role="doc-biblioref">[12]</a></span> follows the FID construction but uses embeddings from a pretrained video network. These embeddings respond to motion and temporal structure, not only individual frames. Because the network is required, this section gives the definition only.</p>
+<p>Let <span class="math inline">\(\phi(v)\in\mathbb R^d\)</span> be the video encoder’s embedding of clip <span class="math inline">\(v\)</span>. Fit <span class="math inline">\((\mu_r,\Sigma_r)\)</span> to embeddings of real clips and <span class="math inline">\((\mu_g,\Sigma_g)\)</span> to generated clips:</p>
+<p><span id="eq-ch08-fvd"><span class="math display">\[
+\mathrm{FVD}=\|\mu_r-\mu_g\|_2^2+\operatorname{Tr}\!\Big(\Sigma_r+\Sigma_g-2\big(\Sigma_r\Sigma_g\big)^{1/2}\Big)
+\tag{28}\]</span></span></p>
+<p>The arithmetic is the same as §8.4.2, including the one-dimensional hand calculation. The difference is which video properties move the score—and which failures it still misses.</p>
+<ul>
+<li><strong>What it can detect.</strong> Unnatural motion, flicker, and broken physics can shift embedding statistics. A system with sharp frames but incoherent motion may therefore look worse than it does under an image-only metric.</li>
+<li><strong>Preprocessing sensitivity.</strong> Frame count, resolution, resizing, clip length, and decoding all affect <span class="math inline">\(\phi(v)\)</span>. Compare FVD only under identical preprocessing, and record that pipeline beside the result.</li>
+<li><strong>Sample size.</strong> Like FID, finite-sample FVD is biased and video datasets are often small. Use comparable sample sizes, report them, and assess uncertainty; matching <span class="math inline">\(n\)</span> does not eliminate bias.</li>
+<li><strong>Distribution, not prompt.</strong> A low score says a generated set resembles real video. It does not show that a particular clip followed its prompt, preserved identity, or synchronized with audio. Keep per-clip event, order, consistency, and reviewer checks as release gates.</li>
+<li><strong>Content mismatch.</strong> If the real set contains different scene types from the generated set, FVD may reflect that content difference rather than quality.</li>
+</ul>
+<p><strong>Worked example.</strong> Under the one-dimensional shortcut, a real set with <span class="math inline">\(\mu_r=0,\ \sigma_r=1\)</span> and generated set with <span class="math inline">\(\mu_g=0,\ \sigma_g=1.5\)</span> gives <span class="math inline">\(\mathrm{FVD}=0+(1-1.5)^2=0.25\)</span>. If a frame-sampler change shifts the generated mean to <span class="math inline">\(\mu_g=0.5\)</span> while spread stays fixed, the score becomes <span class="math inline">\(0.25+0.25=0.5\)</span>. The total alone does not identify which distribution property changed. Report both terms.</p>
+</section>
+</section>
+<section id="sec-8-6" class="level2">
+<h2 class="anchored" data-anchor-id="sec-8-6">23.6 Audio and speech</h2>
+<p>Audio presents a different kind of evidence again. For speech recognition, WER counts substitutions, deletions, and insertions against a reference transcript, but tokenization and normalization choices affect the result, and a word error may or may not change meaning. Report WER by language, accent, noise, and domain; separately check names, numbers, and task-critical phrases. Whisper’s large-scale multilingual work is one reminder to test beyond a clean benchmark <span class="citation" data-cites="radford2022whisper"><a href="#ref-radford2022whisper" role="doc-biblioref">[13]</a></span>.</p>
+<p>For speech generation, use suitable listeners and a controlled protocol to rate intelligibility, pronunciation, naturalness, prosody, and voice consistency. For voice agents, also record end-of-turn latency, interruption handling, barge-in, repair, and task completion. Split latency into audio capture, endpointing, model response, and playback so a slow turn has an actionable diagnosis.</p>
+<section id="sec-8-6-1" class="level3">
+<h3 class="anchored" data-anchor-id="sec-8-6-1">23.6.1 Audio and speech metrics: definitions</h3>
+<p><strong>Word error rate.</strong> Let <span class="math inline">\(r\)</span> be the reference transcript with <span class="math inline">\(N\)</span> words, and let <span class="math inline">\(S\)</span>, <span class="math inline">\(D\)</span>, <span class="math inline">\(I\)</span> be the substitutions, deletions and insertions in the minimum-cost alignment of the hypothesis to <span class="math inline">\(r\)</span>:</p>
+<p><span id="eq-ch08-wer"><span class="math display">\[
+\mathrm{WER}=\frac{S+D+I}{N}
+\tag{29}\]</span></span></p>
+<p>WER can exceed 1 because insertions have no cap at <span class="math inline">\(N\)</span>. Its components help localize failures: deletions may point to endpointing or noise clipping, insertions to hallucinated speech, and substitutions to acoustic or vocabulary confusion. Apply the same case, punctuation, and numeral normalization to both transcripts, and publish the normalizer.</p>
+<p><strong>Sentence error rate</strong> counts utterances with one or more word errors:</p>
+<p><span id="eq-ch08-ser"><span class="math display">\[
+\mathrm{SER}=\frac1U\sum_u\mathbb 1[h_u\ne r_u]
+\tag{30}\]</span></span></p>
+<p>It captures exact transcript mismatch, not whether a command worked: some word differences preserve the intended action, while an apparently small error can change it. Task completion therefore needs to be measured separately.</p>
+<p><strong>Real-time factor.</strong> For processing time <span class="math inline">\(T_{\mathrm{proc}}\)</span> on audio of duration <span class="math inline">\(T_{\mathrm{audio}}\)</span>:</p>
+<p><span id="eq-ch08-rtf"><span class="math display">\[
+\mathrm{RTF}=\frac{T_{\mathrm{proc}}}{T_{\mathrm{audio}}}
+\tag{31}\]</span></span></p>
+<p><span class="math inline">\(\mathrm{RTF}&lt;1\)</span> means processing takes less time than the audio duration. Caller-perceived latency also includes endpointing and playback, so RTF is not a turn-latency measure.</p>
+<p><strong>Mean opinion score.</strong> Listeners rate samples from 1 to 5. With <span class="math inline">\(n\)</span> ratings, mean <span class="math inline">\(\bar x\)</span> and sample standard deviation <span class="math inline">\(s\)</span>:</p>
+<p><span id="eq-ch08-mos"><span class="math display">\[
+\mathrm{MOS}=\bar x,\qquad \bar x\pm t_{n-1,\,0.975}\frac{s}{\sqrt n}
+\tag{32}\]</span></span></p>
+<p>The code uses <span class="math inline">\(z=1.96\)</span> by default, which gives a narrower interval than the corresponding Student-<span class="math inline">\(t\)</span> calculation at small <span class="math inline">\(n\)</span> (2.365 for <span class="math inline">\(n=8\)</span>). The latter is also an approximation for bounded ratings and assumes independent observations; repeated ratings from the same listener or clip require a design-aware interval, such as a suitable clustered bootstrap or mixed model. Listener panel, playback device, and the other samples in a session all affect MOS, so compare systems within one study design.</p>
+<p><strong>Turn latency.</strong> For end-of-turn latencies <span class="math inline">\(\ell_1,\dots,\ell_n\)</span> in milliseconds and budget <span class="math inline">\(b\)</span>, report the median <span class="math inline">\(\ell_{(50)}\)</span>, 95th percentile <span class="math inline">\(\ell_{(95)}\)</span> (linearly interpolated between order statistics), and share of turns within budget, <span class="math inline">\(\frac1n\sum_i\mathbb 1[\ell_i\le b]\)</span>. The mean can hide the delays callers notice most.</p>
+<p><strong>Worked example (synthetic).</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.generative_metrics <span class="im">import</span> (</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    mean_opinion_score, real_time_factor, sentence_error_rate,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    turn_latency_summary, wer_components,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(wer_components(<span class="st">"turn left at the museum then stop"</span>, <span class="st">"turn left the museum and then stop"</span>))</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"SER:"</span>, sentence_error_rate(</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"turn left"</span>, <span class="st">"stop here"</span>, <span class="st">"go home"</span>], [<span class="st">"turn left"</span>, <span class="st">"stop there"</span>, <span class="st">"go home"</span>]))</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"RTF:"</span>, real_time_factor(<span class="fl">3.0</span>, <span class="fl">12.0</span>))</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(mean_opinion_score([<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">4</span>]))</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(turn_latency_summary([<span class="dv">420</span>, <span class="dv">510</span>, <span class="dv">480</span>, <span class="dv">1300</span>, <span class="dv">530</span>, <span class="dv">495</span>, <span class="dv">610</span>, <span class="dv">470</span>], budget_ms<span class="op">=</span><span class="dv">800</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>{'wer': 0.2857142857142857, 'substitutions': 0, 'deletions': 1, 'insertions': 1, 'reference_words': 7}
+SER: 0.3333333333333333
+RTF: 0.25
+{'mos': 4.125, 'ci_low': 3.6808997860842667, 'ci_high': 4.569100213915733, 'n': 8}
+{'p50': 502.5, 'p95': 1058.5000000000002, 'within_budget': 0.875}</code></pre>
+<p><em>Reading the numbers.</em> The seven-word reference loses “at” and gains “and”: <span class="math inline">\(S=0\)</span>, <span class="math inline">\(D=1\)</span>, <span class="math inline">\(I=1\)</span>, so <span class="math inline">\(\mathrm{WER}=2/7=0.286\)</span>. These function-word edits preserve meaning, which is why WER needs a task-critical phrase check. One of three utterances contains an error, giving <span class="math inline">\(\mathrm{SER}=1/3\)</span>. Processing 12 seconds of audio in 3 seconds gives <span class="math inline">\(\mathrm{RTF}=0.25\)</span>. The eight listener ratings average 4.125, with a 95% interval of <span class="math inline">\([3.68, 4.57]\)</span> using <span class="math inline">\(z=1.96\)</span>. Using the <span class="math inline">\(n=8\)</span> Student-<span class="math inline">\(t\)</span> quantile of 2.365 moves the lower bound to 3.59; the normal interval was optimistic. Latency has a 502.5 ms median and 87.5% of turns within the 800 ms budget. One turn still took 1300 ms, and the 95th percentile is 1058.5 ms. The median alone would hide that tail.</p>
+</section>
+</section>
+<section id="sec-8-7" class="level2">
+<h2 class="anchored" data-anchor-id="sec-8-7">23.7 Multimodal judges and metrics</h2>
+<p>The preceding measures depend on explicit references or features. A vision-language or audio-capable judge can also rank outputs, flag rubric violations, or triage a large sample, but it introduces another source of error. Before relying on it, compare it with modality-competent human review, test prompt and position sensitivity, check evidence grounding, and count abstentions. Training-data blind spots can lead a judge to miss small or brief details with confidence.</p>
+<p>For a human preference study, randomize presentation order, hide system identity, recruit the population whose experience matters, and define the question in advance. Report ties and uncertainty; a convenience sample does not establish universal preference. For high-stakes factual attributes, use instrumented checks or qualified labelers unless the multimodal judge has been validated for that use <span class="citation" data-cites="zheng2023judging artstein2008agreement"><a href="#ref-zheng2023judging" role="doc-biblioref">[14]</a>, <a href="#ref-artstein2008agreement" role="doc-biblioref">[15]</a></span>.</p>
+<section id="sec-8-7-1" class="level3">
+<h3 class="anchored" data-anchor-id="sec-8-7-1">23.7.1 Validating a multimodal judge</h3>
+<p>The metrics above score outputs, but a multimodal judge is itself a measurement instrument. Validate it against qualified human labels for each modality, report uncertainty, and test that its judgment changes when relevant media evidence changes.</p>
+<p><strong>Agreement with an interval.</strong> If the judge and human agree on <span class="math inline">\(a\)</span> of <span class="math inline">\(n\)</span> items, observed agreement is <span class="math inline">\(\hat p=a/n\)</span>. The Wilson score interval <span class="citation" data-cites="wilson1927probable"><a href="#ref-wilson1927probable" role="doc-biblioref">[16]</a></span> remains within <span class="math inline">\([0,1]\)</span> and behaves well for small samples:</p>
+<p><span id="eq-ch08-wilson"><span class="math display">\[
+\frac{\hat p+\dfrac{z^2}{2n}\ \pm\ z\sqrt{\dfrac{\hat p(1-\hat p)}{n}+\dfrac{z^2}{4n^2}}}{1+\dfrac{z^2}{n}}
+\tag{33}\]</span></span></p>
+<p><strong>Chance-corrected agreement.</strong> Cohen’s kappa uses observed agreement <span class="math inline">\(p_o\)</span> and expected agreement <span class="math inline">\(p_e\)</span> from the raters’ marginal accept rates (§5.4.2):</p>
+<p><span id="eq-ch08-kappa"><span class="math display">\[
+\kappa=\frac{p_o-p_e}{1-p_e}
+\tag{34}\]</span></span></p>
+<p>Show it beside raw agreement: if both judge and reviewer usually accept, raw agreement may look high even when the judge adds little.</p>
+<p><strong>Media-ablation test.</strong> A judge may score well by reading the text alone, even when it ignores the image, audio, or video. Run each item with the media and again with only its text description; record agreement with the human in both conditions. Let <span class="math inline">\(b\)</span> count items correct only <em>with</em> media and <span class="math inline">\(c\)</span> items correct only <em>without</em>. If media has no effect, discordant cases should split evenly. The exact two-sided sign-test p-value (McNemar’s exact test) is</p>
+<p><span id="eq-ch08-ablation"><span class="math display">\[
+p=\min\Big(1,\ 2\cdot\frac{1}{2^{\,b+c}}\sum_{k=0}^{\min(b,c)}\binom{b+c}{k}\Big)
+\tag{35}\]</span></span></p>
+<p>The paired agreement gap is <span class="math inline">\(\hat p_{\mathrm{media}}-\hat p_{\mathrm{text}}\)</span>. The exact test assumes independent item pairs and evaluates a particular null of equal discordance probabilities; it does not prove that the judge uses media correctly or quantify the value of every modality. If there are no discordant pairs, use a p-value of 1 and report the absence of discordance.</p>
+<p><strong>Evidence grounding.</strong> A timestamp or image-region citation makes a judge’s evidence claim checkable. Let <span class="math inline">\(\hat\sigma_i\)</span> be its citation (possibly none) and <span class="math inline">\(\sigma_i\)</span> the true evidence span:</p>
+<p><span id="eq-ch08-evidence-grounding"><span class="math display">\[
+\text{citation rate}=\frac1n\sum_i\mathbb 1[\hat\sigma_i\ne\varnothing],\qquad \text{grounded rate}=\frac1n\sum_i\mathbb 1\big[\hat\sigma_i\ne\varnothing\wedge\mathrm{IoU}(\hat\sigma_i,\sigma_i)\ge\tau\big]
+\tag{36}\]</span></span></p>
+<p>Report grounded-given-cited as well, because a judge that cites rarely but accurately can have the same overall grounded rate as one that cites often but loosely; the conditional rate distinguishes them.</p>
+<p><strong>Worked example (synthetic, 10 items per modality).</strong> Human and judge accept/reject labels are fixed fixtures in <code>code/ch12/lab_generative_metrics.py</code>; no model or media is involved.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.generative_metrics <span class="im">import</span> (</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    evidence_grounding_rate, modality_ablation_gap, wilson_interval,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.judge_eval <span class="im">import</span> cohen_kappa</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>human <span class="op">=</span> {</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"image"</span>: [<span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">True</span>],</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"audio"</span>: [<span class="va">True</span>, <span class="va">False</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>],</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"video"</span>: [<span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>],</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>judge <span class="op">=</span> {</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"image"</span>: [<span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">False</span>, <span class="va">True</span>],</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"audio"</span>: [<span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>],</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"video"</span>: [<span class="va">True</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">True</span>],</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>with_media <span class="op">=</span> [<span class="va">True</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">True</span>]</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>without <span class="op">=</span> [<span class="va">True</span>, <span class="va">False</span>, <span class="va">False</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">False</span>]</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m <span class="kw">in</span> human:</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    agree <span class="op">=</span> <span class="bu">sum</span>(h <span class="op">==</span> j <span class="cf">for</span> h, j <span class="kw">in</span> <span class="bu">zip</span>(human[m], judge[m]))</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    lo, hi <span class="op">=</span> wilson_interval(agree, <span class="bu">len</span>(human[m]))</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(m, <span class="st">"agree"</span>, agree <span class="op">/</span> <span class="dv">10</span>, <span class="st">"CI"</span>, (<span class="bu">round</span>(lo, <span class="dv">2</span>), <span class="bu">round</span>(hi, <span class="dv">2</span>)),</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>          <span class="st">"kappa"</span>, <span class="bu">round</span>(cohen_kappa(human[m], judge[m]), <span class="dv">3</span>))</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(modality_ablation_gap(with_media, without))</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(evidence_grounding_rate(</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    [(<span class="dv">10</span>, <span class="dv">20</span>), <span class="va">None</span>, (<span class="dv">40</span>, <span class="dv">52</span>), (<span class="dv">5</span>, <span class="dv">6</span>)], [(<span class="dv">12</span>, <span class="dv">22</span>), (<span class="dv">30</span>, <span class="dv">40</span>), (<span class="dv">41</span>, <span class="dv">51</span>), (<span class="dv">50</span>, <span class="dv">60</span>)]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>image agree 0.9 CI (0.6, 0.98) kappa 0.8
+audio agree 0.8 CI (0.49, 0.94) kappa 0.583
+video agree 0.4 CI (0.17, 0.69) kappa -0.2
+{'agree_with_media': 0.8, 'agree_without_media': 0.4, 'gap': 0.4, 'b': 4, 'c': 0, 'p_value': 0.125}
+{'citation_rate': 0.75, 'grounded_rate': 0.5, 'grounded_given_cited': 0.6666666666666666}</code></pre>
+<p><em>Reading the numbers.</em> Image agreement is 9/10. The human accepts 6 items and the judge accepts 5, so marginal expected agreement is <span class="math inline">\(p_e=(0.6)(0.5)+(0.4)(0.5)=0.5\)</span>; <a href="#eq-ch08-kappa" class="quarto-xref">Equation&nbsp;<span>34</span></a> gives <span class="math inline">\((0.9-0.5)/(1-0.5)=0.80\)</span>. Substituting <span class="math inline">\(\hat p=0.9\)</span>, <span class="math inline">\(n=10\)</span>, and <span class="math inline">\(z=1.96\)</span> into <a href="#eq-ch08-wilson" class="quarto-xref">Equation&nbsp;<span>33</span></a> gives approximately <span class="math inline">\([0.60,0.98]\)</span>. That interval is broad: ten items are not enough to validate the judge. Audio agreement is lower (<span class="math inline">\(\kappa=0.58\)</span>). Video agreement is only 4/10, with <span class="math inline">\(\kappa=-0.2\)</span> below chance; do not use this judge for video until the failure is understood and retested, regardless of its image result.</p>
+<p>With media, the judge agrees on 8/10 items; with text alone, 4/10. Four items change from wrong to right when media is present, and none change the other way, so <span class="math inline">\(b=4\)</span> and <span class="math inline">\(c=0\)</span>. The exact p-value is <span class="math inline">\(2\times\binom{4}{0}/2^4=0.125\)</span>. Four discordant cases are too few for conventional significance, despite the directional pattern; even five all in one direction give <span class="math inline">\(p=0.0625\)</span>. For grounding, 3/4 items have a citation (75%); 2 of those 3 overlap the true span at IoU <span class="math inline">\(\ge0.5\)</span>. That yields a 50% grounded rate overall and 67% grounded-given-cited.</p>
+<div class="pm-box">
+<p><strong>Reading a modality scorecard.</strong> For each modality, check the metric definition, unit, denominator, and uncertainty interval. Ask what a trivial system would score. A headline such as “judge agreement 70%” is misleading if video agreement is at chance while image agreement is high; those are different instruments.</p>
+</div>
+</section>
+</section>
+<section id="sec-8-8" class="level2">
+<h2 class="anchored" data-anchor-id="sec-8-8">23.8 Cross-modal safety, bias, and fairness</h2>
+<p>Validating each modality separately is necessary, but it can miss failures at their boundaries: spoken content can contradict subtitles, an image can add harmful detail absent from its prompt, OCR can miss a warning, or a screenshot can expose a private document. Evaluate the complete artifact the user sees, along with every transformation that produced it.</p>
+<p>Choose representative slices with input from affected communities and domain experts. Do not treat demographic labels as interchangeable or infer sensitive identity from appearance or voice without a legitimate, governed purpose. Measure error differences with adequate denominators, document what the data cannot show, and provide an escalation path for harmful outputs.</p>
+</section>
+<section id="sec-8-9" class="level2">
+<h2 class="anchored" data-anchor-id="sec-8-9">23.9 Multimodal inputs and outputs inside agents</h2>
+<p>When these outputs belong to an agent, the evaluation must follow evidence beyond the generated artifact. A voice agent may need to remember a spoken preference, inspect a photo, and call a booking tool, so follow synchronized evidence through perception, state tracking, tool choice, and final response. Keep timestamps, transformations, and provenance, and preserve the timing and crops needed to reproduce the decision.</p>
+<p>Test components and the complete task: OCR can extract the right value while the agent ignores it, and a correct final answer can still conceal that a private image went to an unauthorized tool. For that reason, pair outcome checks with trajectory, privacy, and safety evidence from Chapters 5, 22, and 27.</p>
+</section>
+<section id="chapter-summary" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="chapter-summary">Chapter summary</h2>
+<p>Across modalities, the same discipline applies: identify the decision, then collect evidence that actually bears on it.</p>
+<ul>
+<li>Choose a task-specific unit, metric, and decision rule.</li>
+<li>Keep factuality, coverage, fluency, preference, and schema validity distinct.</li>
+<li>Report results by language and locale; validate judges in each one.</li>
+<li>Preserve spatial, temporal, and transformation evidence across modalities.</li>
+<li>Combine automatic checks with qualified review, and state what each misses.</li>
+<li>Check safety, fairness, and privacy across the complete user-visible experience.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> Which languages and modalities will the product support, and what counts as acceptable for each task? Review examples, reviewer coverage, and subgroup denominators alongside preference results. Confirm consent, retention, and access controls for voice, image, and video data.</p>
+</div>
+</section>
+<section id="hands-on-lab-python" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="hands-on-lab-python">Hands-on lab (Python)</h2>
+<p>Run <code>python code\ch12\lab_generative_metrics.py</code> with <code>code</code> on Python’s module search path for the worked examples in §8.2.1–8.7.1. The <code>ch12</code> directory is a retained legacy lab identifier. The lab uses the pure-standard-library module <code>code/bookkit/generative_metrics.py</code> and hand-written fixtures; it processes no model output, image, audio, or video. You can check the numbers manually, and the relevant unit tests check the functions against those calculations. CLIPScore and temporal consistency accept vectors computed elsewhere; the encoder is not included. BERTScore, COMET, FID, KID, and FVD (§8.2.2, §8.3.2, §8.4.2, §8.5.2) appear as formulas and hand calculations because they require pretrained networks; they are not implemented in <code>bookkit</code>.</p>
+<p>The scorecard lab makes missing evidence explicit. Run <code>python code\ch12\lab_multimodal.py</code> to see WER and a modality scorecard computed from synthetic references and transcripts. It then prints the shared evaluation record from Appendix D. No image, video, or speech model is called.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.multimodal_eval <span class="im">import</span> word_error_rate, scorecard</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.system_eval <span class="im">import</span> evaluation_record</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>wer <span class="op">=</span> word_error_rate(<span class="st">"turn left at the museum"</span>, <span class="st">"turn left by the museum"</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> scorecard(</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"text_factuality"</span>: <span class="fl">1.0</span>, <span class="st">"audio_latency_ms"</span>: <span class="dv">850</span>},</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    required<span class="op">=</span>{<span class="st">"text_factuality"</span>, <span class="st">"audio_latency_ms"</span>, <span class="st">"visual_safety"</span>},</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(wer)</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(scores)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(evaluation_record(</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    claim<span class="op">=</span><span class="st">"The multimodal answer meets required factual and safety checks"</span>,</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    case_id<span class="op">=</span><span class="st">"multimodal-turn-01@v1"</span>,</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    evidence_ref<span class="op">=</span><span class="st">"fixture://ch12/transcript-and-scorecard"</span>,</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    oracle<span class="op">=</span>{<span class="st">"id"</span>: <span class="st">"transcript-reference-v1"</span>, <span class="st">"result"</span>: <span class="st">"incomplete"</span> <span class="cf">if</span> scores[<span class="st">"missing"</span>] <span class="cf">else</span> <span class="st">"pass"</span>},</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    metric<span class="op">=</span>{<span class="st">"name"</span>: <span class="st">"word_error_rate_and_required_scores"</span>, <span class="st">"value"</span>: {<span class="st">"wer"</span>: wer, <span class="op">**</span>scores}, <span class="st">"denominator"</span>: <span class="dv">1</span>},</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>    decision<span class="op">=</span>{<span class="st">"result"</span>: <span class="st">"insufficient_evidence"</span> <span class="cf">if</span> scores[<span class="st">"missing"</span>] <span class="cf">else</span> <span class="st">"pass"</span>, <span class="st">"reason"</span>: <span class="st">"required modality score missing"</span> <span class="cf">if</span> scores[<span class="st">"missing"</span>] <span class="cf">else</span> <span class="st">"synthetic fixture gates passed"</span>},</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>    failure_category<span class="op">=</span><span class="st">"missing_required_modality_score"</span> <span class="cf">if</span> scores[<span class="st">"missing"</span>] <span class="cf">else</span> <span class="va">None</span>,</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>0.2
+{'scores': {'audio_latency_ms': 850, 'text_factuality': 1.0}, 'missing': ['visual_safety']}
+{'claim': 'The multimodal answer meets required factual and safety checks', 'case_id': 'multimodal-turn-01@v1', 'evidence_ref': 'fixture://ch12/transcript-and-scorecard', 'oracle': {'id': 'transcript-reference-v1', 'result': 'incomplete'}, 'metric': {'name': 'word_error_rate_and_required_scores', 'value': {'wer': 0.2, 'scores': {'audio_latency_ms': 850, 'text_factuality': 1.0}, 'missing': ['visual_safety']}, 'denominator': 1}, 'decision': {'result': 'insufficient_evidence', 'reason': 'required modality score missing'}, 'failure_category': 'missing_required_modality_score'}</code></pre>
+</section>
+<section id="exercises" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="exercises">Exercises</h2>
+<p>Use these exercises to connect each calculation to the decision it can—and cannot—support.</p>
+<ol type="1">
+<li><strong>Design.</strong> Create a scorecard for video summarization that distinguishes event recall, order, and unsupported claims.</li>
+<li><strong>Conceptual.</strong> Why can a low WER coexist with a serious transcription failure?</li>
+<li><strong>Hands-on.</strong> Add a hallucinated date to a summary and define a source-grounded check for it.</li>
+<li><strong>Study design.</strong> Plan a blinded preference study for generated images, including reviewer population, ties, and uncertainty.</li>
+<li><strong>Discussion.</strong> How could averaging quality across languages mask a harmful failure for a smaller language community?</li>
+<li><strong>Hands-on (summarization).</strong> Add a candidate that drops the amount entirely instead of changing it. Compute ROUGE-1, faithfulness and coverage, and explain which of the three should change and which should not.</li>
+<li><strong>Conceptual (multilingual).</strong> Show with the BLEU formula why a correct paraphrase can score exactly 0, and say which of chrF or BLEU you would report for Finnish, and why.</li>
+<li><strong>Hands-on (speech).</strong> Recompute the MOS interval with the Student-<span class="math inline">\(t\)</span> quantile for <span class="math inline">\(n=8\)</span>. Then, assuming the same sample mean and standard deviation and independent ratings, calculate an illustrative interval for <span class="math inline">\(n=30\)</span>. How much narrower is it, and why might that assumption fail in a real panel?</li>
+<li><strong>Hands-on (video).</strong> Construct a model description with <span class="math inline">\(\mathrm{Rec}_{\mathrm{ev}}=1\)</span> and <span class="math inline">\(\mathrm{Ord}=0.5\)</span>. Describe a product where that failure is harmless and one where it is not.</li>
+<li><strong>Study design (judge).</strong> The video judge above has <span class="math inline">\(\kappa=-0.2\)</span> on ten items. What assumptions about prevalence, the target effect, desired power, and sampling design would you need to estimate the sample size for an agreement study? What would you do with the judge in the meantime?</li>
+<li><strong>Conceptual (judge correction).</strong> A judge has <span class="math inline">\(\mathrm{Sp}=0.80\)</span> and flags 90% of items. Using Rogan–Gladen, find the sensitivity below which the corrected rate is 1 or more, and the sensitivity at which the formula becomes undefined. What does each threshold tell you about trusting that judge’s pass rate?</li>
+<li><strong>Hand calculation (BERTScore).</strong> Using the toy vectors in §8.2.2, replace the unrelated candidate token with <span class="math inline">\((0.6,0.8)\)</span>. Recompute <span class="math inline">\(R\)</span>, <span class="math inline">\(P\)</span> and <span class="math inline">\(F\)</span> and say what changed and what did not.</li>
+<li><strong>Hand calculation (FID).</strong> For one-dimensional embeddings with <span class="math inline">\(\mu_r=0,\ \sigma_r=2\)</span> and <span class="math inline">\(\mu_g=1,\ \sigma_g=1\)</span>, compute FID. Then find a second generated set with a different mean and spread that gives the same value, and say what that implies for reporting.</li>
+<li><strong>Conceptual (FID vs.&nbsp;KID).</strong> You have 300 generated images and 300 real ones. How would you choose between reporting FID, KID, or both, and what uncertainty and per-output evidence would you report beside them?</li>
+<li><strong>Design (metric validation).</strong> Plan a study to validate a learned translation metric for one language pair you ship: how many segments, who labels them, which correlations you report, and what result would make you reject the metric.</li>
+</ol>
+</section>
+<section id="further-reading" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="further-reading">Further reading</h2>
+<p>The following sources provide the original metric definitions and further context for the evaluation designs in this chapter:</p>
+<ul>
+<li>Lin, <em>ROUGE</em>, for n-gram and longest-common-subsequence overlap scores for summaries <span class="citation" data-cites="lin2004rouge"><a href="#ref-lin2004rouge" role="doc-biblioref">[1]</a></span>.</li>
+<li>Papineni et al., <em>BLEU</em>, for a reference-based translation metric and its intended use <span class="citation" data-cites="papineni2002bleu"><a href="#ref-papineni2002bleu" role="doc-biblioref">[5]</a></span>.</li>
+<li>Popović, <em>chrF</em>, for a character n-gram F-score that suits morphologically rich languages <span class="citation" data-cites="popovic2015chrf"><a href="#ref-popovic2015chrf" role="doc-biblioref">[6]</a></span>.</li>
+<li>Zhang et al., <em>BERTScore</em>, for embedding-based text similarity <span class="citation" data-cites="zhang2020bertscore"><a href="#ref-zhang2020bertscore" role="doc-biblioref">[3]</a></span>.</li>
+<li>Rei et al., <em>COMET</em>, for a trained neural translation-quality estimator <span class="citation" data-cites="rei2020comet"><a href="#ref-rei2020comet" role="doc-biblioref">[7]</a></span>.</li>
+<li>Heusel et al., for the Fréchet Inception Distance <span class="citation" data-cites="heusel2017gans"><a href="#ref-heusel2017gans" role="doc-biblioref">[10]</a></span>.</li>
+<li>Bińkowski et al., for the kernel-based, unbiased alternative to FID <span class="citation" data-cites="binkowski2018demystifying"><a href="#ref-binkowski2018demystifying" role="doc-biblioref">[11]</a></span>.</li>
+<li>Bradley and Terry, for the paired-comparison model used for preference ranking <span class="citation" data-cites="bradley1952rank"><a href="#ref-bradley1952rank" role="doc-biblioref">[9]</a></span>.</li>
+<li>Wilson, for the score interval used for small-sample agreement <span class="citation" data-cites="wilson1927probable"><a href="#ref-wilson1927probable" role="doc-biblioref">[16]</a></span>.</li>
+<li>Rogan and Gladen, for correcting an observed rate for an imperfect classifier <span class="citation" data-cites="rogan1978estimating"><a href="#ref-rogan1978estimating" role="doc-biblioref">[2]</a></span>.</li>
+<li>NLLB Team et al., for human-centered multilingual machine translation <span class="citation" data-cites="nllb2022"><a href="#ref-nllb2022" role="doc-biblioref">[4]</a></span>.</li>
+<li>Hessel et al., <em>CLIPScore</em>, for reference-free image-text compatibility and its limitations <span class="citation" data-cites="hessel2021clipscore"><a href="#ref-hessel2021clipscore" role="doc-biblioref">[8]</a></span>.</li>
+<li>Unterthiner et al., for Fréchet Video Distance and temporal video-generation evaluation <span class="citation" data-cites="unterthiner2018fvd"><a href="#ref-unterthiner2018fvd" role="doc-biblioref">[12]</a></span>.</li>
+<li>Radford et al., <em>Whisper</em>, for large-scale multilingual speech recognition <span class="citation" data-cites="radford2022whisper"><a href="#ref-radford2022whisper" role="doc-biblioref">[13]</a></span>.</li>
+<li>Zheng et al., <em>Judging LLM-as-a-Judge</em>, for model-judge agreement and bias considerations <span class="citation" data-cites="zheng2023judging"><a href="#ref-zheng2023judging" role="doc-biblioref">[14]</a></span>.</li>
+<li>Artstein and Poesio, for inter-annotator agreement and its interpretation <span class="citation" data-cites="artstein2008agreement"><a href="#ref-artstein2008agreement" role="doc-biblioref">[15]</a></span>.</li>
+<li>Gebru et al., <em>Datasheets for Datasets</em>, for documenting populations, collection, and limitations <span class="citation" data-cites="gebru2021datasheets"><a href="#ref-gebru2021datasheets" role="doc-biblioref">[17]</a></span>.</li>
+</ul>
+
+
+<div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
+<div id="ref-lin2004rouge" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">C.-Y. Lin, <span>“<span>ROUGE</span>: A package for automatic evaluation of summaries,”</span> in <em>Text summarization branches out</em>, 2004, pp. 74–81. Available: <a href="https://aclanthology.org/W04-1013/">https://aclanthology.org/W04-1013/</a></div>
+</div>
+<div id="ref-rogan1978estimating" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">W. J. Rogan and B. Gladen, <span>“Estimating prevalence from the results of a screening test,”</span> <em>American Journal of Epidemiology</em>, vol. 107, no. 1, pp. 71–76, 1978.</div>
+</div>
+<div id="ref-zhang2020bertscore" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline">T. Zhang, V. Kishore, F. Wu, K. Q. Weinberger, and Y. Artzi, <span>“<span>BERTScore</span>: Evaluating text generation with <span>BERT</span>,”</span> in <em>International conference on learning representations (ICLR)</em>, 2020. Available: <a href="https://openreview.net/forum?id=SkeHuCVFDr">https://openreview.net/forum?id=SkeHuCVFDr</a></div>
+</div>
+<div id="ref-nllb2022" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline"><span class="nocase">NLLB Team <em>et al.</em></span>, <span>“No language left behind: Scaling human-centered machine translation.”</span> 2022. Available: <a href="https://arxiv.org/abs/2207.04672">https://arxiv.org/abs/2207.04672</a></div>
+</div>
+<div id="ref-papineni2002bleu" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">K. Papineni, S. Roukos, T. Ward, and W.-J. Zhu, <span>“<span>BLEU</span>: A method for automatic evaluation of machine translation,”</span> in <em>Proceedings of the 40th annual meeting of the association for computational linguistics</em>, 2002, pp. 311–318. doi: <a href="https://doi.org/10.3115/1073083.1073135">10.3115/1073083.1073135</a>.</div>
+</div>
+<div id="ref-popovic2015chrf" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[6] </div><div class="csl-right-inline">M. Popović, <span>“Chr<span>F</span>: Character n-gram <span>F</span>-score for automatic <span>MT</span> evaluation,”</span> in <em>Proceedings of the tenth workshop on statistical machine translation</em>, 2015, pp. 392–395. doi: <a href="https://doi.org/10.18653/v1/W15-3049">10.18653/v1/W15-3049</a>.</div>
+</div>
+<div id="ref-rei2020comet" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[7] </div><div class="csl-right-inline">R. Rei, C. Stewart, A. C. Farinha, and A. Lavie, <span>“<span>COMET</span>: A neural framework for <span>MT</span> evaluation,”</span> in <em>Proceedings of the 2020 conference on empirical methods in natural language processing (EMNLP)</em>, 2020, pp. 2685–2702. doi: <a href="https://doi.org/10.18653/v1/2020.emnlp-main.213">10.18653/v1/2020.emnlp-main.213</a>.</div>
+</div>
+<div id="ref-hessel2021clipscore" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[8] </div><div class="csl-right-inline">J. Hessel, A. Holtzman, M. Forbes, R. Le Bras, and Y. Choi, <span>“<span>CLIPScore</span>: A reference-free evaluation metric for image captioning,”</span> in <em>Proceedings of the 2021 conference on empirical methods in natural language processing</em>, 2021. doi: <a href="https://doi.org/10.18653/v1/2021.emnlp-main.595">10.18653/v1/2021.emnlp-main.595</a>.</div>
+</div>
+<div id="ref-bradley1952rank" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[9] </div><div class="csl-right-inline">R. A. Bradley and M. E. Terry, <span>“Rank analysis of incomplete block designs: <span>I</span>. The method of paired comparisons,”</span> <em>Biometrika</em>, vol. 39, no. 3/4, pp. 324–345, 1952.</div>
+</div>
+<div id="ref-heusel2017gans" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[10] </div><div class="csl-right-inline">M. Heusel, H. Ramsauer, T. Unterthiner, B. Nessler, and S. Hochreiter, <span>“<span>GANs</span> trained by a two time-scale update rule converge to a local <span>Nash</span> equilibrium,”</span> in <em>Advances in neural information processing systems (NeurIPS)</em>, 2017.</div>
+</div>
+<div id="ref-binkowski2018demystifying" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[11] </div><div class="csl-right-inline">M. Bińkowski, D. J. Sutherland, M. Arbel, and A. Gretton, <span>“Demystifying <span>MMD</span> <span>GANs</span>,”</span> in <em>International conference on learning representations (ICLR)</em>, 2018.</div>
+</div>
+<div id="ref-unterthiner2018fvd" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[12] </div><div class="csl-right-inline">T. Unterthiner, S. van Steenkiste, K. Kurach, R. Marinier, M. Michalski, and S. Gelly, <span>“Towards accurate generative models of video: A new metric and challenges.”</span> 2018. Available: <a href="https://arxiv.org/abs/1812.01717">https://arxiv.org/abs/1812.01717</a></div>
+</div>
+<div id="ref-radford2022whisper" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[13] </div><div class="csl-right-inline">A. Radford, J. W. Kim, T. Xu, G. Brockman, C. McLeavey, and I. Sutskever, <span>“Robust speech recognition via large-scale weak supervision.”</span> 2022. Available: <a href="https://arxiv.org/abs/2212.04356">https://arxiv.org/abs/2212.04356</a></div>
+</div>
+<div id="ref-zheng2023judging" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[14] </div><div class="csl-right-inline">L. Zheng <em>et al.</em>, <span>“Judging <span>LLM</span>-as-a-judge with <span>MT</span>-bench and chatbot arena,”</span> in <em>Advances in neural information processing systems</em>, 2023. Available: <a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/91f18a1287b398d378ef22505bf41832-Abstract-Datasets_and_Benchmarks.html">https://proceedings.neurips.cc/paper_files/paper/2023/hash/91f18a1287b398d378ef22505bf41832-Abstract-Datasets_and_Benchmarks.html</a></div>
+</div>
+<div id="ref-artstein2008agreement" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[15] </div><div class="csl-right-inline">R. Artstein and M. Poesio, <span>“Inter-coder agreement for computational linguistics,”</span> <em>Computational Linguistics</em>, vol. 34, no. 4, pp. 555–596, 2008, doi: <a href="https://doi.org/10.1162/coli.07-034-R2">10.1162/coli.07-034-R2</a>.</div>
+</div>
+<div id="ref-wilson1927probable" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[16] </div><div class="csl-right-inline">E. B. Wilson, <span>“Probable inference, the law of succession, and statistical inference,”</span> <em>Journal of the American Statistical Association</em>, vol. 22, no. 158, pp. 209–212, 1927.</div>
+</div>
+<div id="ref-gebru2021datasheets" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[17] </div><div class="csl-right-inline">T. Gebru <em>et al.</em>, <span>“Datasheets for datasets,”</span> <em>Communications of the ACM</em>, vol. 64, no. 12, pp. 86–92, 2021, doi: <a href="https://doi.org/10.1145/3458723">10.1145/3458723</a>.</div>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch22-tool-using-coding-and-computer-use-agents.html" class="pagination-link" aria-label="Chapter 22. Tool-Using, Coding, and Computer-Use Agents">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Chapter 22. Tool-Using, Coding, and Computer-Use Agents</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch24-rag-memory-and-context-systems.html" class="pagination-link" aria-label="Chapter 24. RAG, Memory, and Context Systems">
+        <span class="nav-page-text"><span class="chapter-title">Chapter 24. RAG, Memory, and Context Systems</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

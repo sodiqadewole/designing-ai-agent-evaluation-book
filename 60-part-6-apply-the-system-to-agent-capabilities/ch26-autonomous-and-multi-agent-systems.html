@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Chapter 26. Autonomous and Multi-Agent Systems – Designing Evaluation Systems for AI Agents</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../60-part-6-apply-the-system-to-agent-capabilities/ch27-safety-security-and-compliance.html" rel="next">
+<link href="../60-part-6-apply-the-system-to-agent-capabilities/ch25-conversational-agents.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-58186dee432bb926ad778e005642845d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../60-part-6-apply-the-system-to-agent-capabilities/00-part.html">Part VI — Apply the System to Agent Capabilities</a></li><li class="breadcrumb-item"><a href="../60-part-6-apply-the-system-to-agent-capabilities/ch26-autonomous-and-multi-agent-systems.html"><span class="chapter-title">Chapter 26. Autonomous and Multi-Agent Systems</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Designing Evaluation Systems for AI Agents</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Designing Evaluation Systems for AI Agents</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/01-foreword.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/02-preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/03-acknowledgments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Acknowledgments</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Part I — Foundations: What Are We Evaluating?</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Part I — Foundations: What Are We Evaluating?">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../10-part-1-foundations-what-are-we-evaluating/ch01-agent-systems-and-evaluation-fundamentals.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 1. Agent Systems and Evaluation Fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../10-part-1-foundations-what-are-we-evaluating/ch02-quality-metrics-and-statistical-reasoning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 2. Quality, Metrics, and Statistical Reasoning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../20-part-2-build-an-offline-evaluation-system/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Part II — Build an Offline Evaluation System</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Part II — Build an Offline Evaluation System">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch03-test-cases-and-cold-start-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 3. Test Cases and Cold-Start Data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch04-evaluation-harnesses-and-safe-environments.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 4. Evaluation Harnesses and Safe Environments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch05-outcome-trajectory-and-process-metrics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 5. Outcome, Trajectory, and Process Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch06-human-labels-and-annotation-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 6. Human Labels and Annotation Operations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch07-model-judges-and-evaluator-calibration.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 7. Model Judges and Evaluator Calibration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch08-offline-evaluation-end-to-end-implementation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 8. Offline Evaluation: End-to-End Implementation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch09-benchmarks-and-tooling-for-offline-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 9. Benchmarks and Tooling for Offline Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../30-part-3-run-offline-experiments/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Part III — Run Offline Experiments</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="Toggle section: Part III — Run Offline Experiments">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch10-comparing-prompts-models-and-agent-configurations-offline.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 10. Comparing Prompts, Models, and Agent Configurations Offline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch11-offline-experiment-design-and-release-decisions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 11. Offline Experiment Design and Release Decisions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch12-reward-models-and-preference-learning-for-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 12. Reward Models and Preference Learning for Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch13-causal-and-counterfactual-evaluation-from-logged-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 13. Causal and Counterfactual Evaluation from Logged Data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Part IV — Online Evaluation and Evaluation as a Service</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="Toggle section: Part IV — Online Evaluation and Evaluation as a Service">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch14-production-trace-evaluation-collection-privacy-and-decisions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 14. Production Trace Evaluation: Collection, Privacy, and Decisions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 15. Production Monitoring, Drift, and Evaluator Health</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch16-evaluation-as-a-service-architecture-and-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 16. Evaluation as a Service: Architecture and Operations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch17-production-failures-and-the-evaluation-data-flywheel.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 17. Production Failures and the Evaluation Data Flywheel</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../50-part-5-run-online-experiments-and-safe-rollouts/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Part V — Run Online Experiments and Safe Rollouts</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Part V — Run Online Experiments and Safe Rollouts">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 18. Release Readiness and Configuration Integrity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch19-shadow-evaluation-and-canary-deployment.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 19. Shadow Evaluation and Canary Deployment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch20-randomized-online-a-b-experiments.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 20. Randomized Online A/B Experiments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch21-longitudinal-and-temporal-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 21. Longitudinal and Temporal Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../60-part-6-apply-the-system-to-agent-capabilities/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Part VI — Apply the System to Agent Capabilities</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true" aria-label="Toggle section: Part VI — Apply the System to Agent Capabilities">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch22-tool-using-coding-and-computer-use-agents.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 22. Tool-Using, Coding, and Computer-Use Agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch23-generative-and-multimodal-outputs.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 23. Generative and Multimodal Outputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch24-rag-memory-and-context-systems.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 24. RAG, Memory, and Context Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch25-conversational-agents.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 25. Conversational Agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch26-autonomous-and-multi-agent-systems.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Chapter 26. Autonomous and Multi-Agent Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch27-safety-security-and-compliance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 27. Safety, Security, and Compliance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch28-human-ai-collaboration-metrics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 28. Human–AI Collaboration Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch29-cross-lingual-and-cross-cultural-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 29. Cross-Lingual and Cross-Cultural Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch30-scientific-agent-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 30. Scientific Agent Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../70-part-7-economics-governance-and-the-frontier/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Part VII — Economics, Governance, and the Frontier</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: Part VII — Economics, Governance, and the Frontier">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch31-economics-and-efficiency.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 31. Economics and Efficiency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch32-governance-reporting-and-team-practices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 32. Governance, Reporting, and Team Practices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch33-evaluation-integrity-and-publication-bias.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 33. Evaluation Integrity and Publication Bias</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch34-open-problems-and-the-road-ahead.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 34. Open Problems and the Road Ahead</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../60-capstone/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Capstone</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true" aria-label="Toggle section: Capstone">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-capstone/ch35-end-to-end-case-study-evaluating-a-support-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 35. End-to-End Case Study: Evaluating a Support Agent</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/a-metric-cheat-sheet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix A. Metric Cheat Sheet</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/b-rubric-and-judge-prompt-templates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix B. Rubric and Judge-Prompt Templates</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/c-agent-failure-mode-catalog.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix C. Agent Failure-Mode Catalog</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/d-eval-system-design-checklist-and-maturity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix D. Eval System Design Checklist and Maturity Model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/e-benchmark-and-tool-reference-table-dated.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix E. Benchmark and Tool Reference Table (dated)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/f-companion-code-repository-index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix F. Companion Code Repository Index</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/g-mathematical-foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix G. Mathematical Foundations of Agent Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/h-statistical-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix H. Statistical Methods for Agent Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/i-mathematical-supplement-existing-chapters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix I. Mathematical Supplement: Enhanced Metrics for Existing Chapters</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../80-back-matter/03-index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Index</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#ch-16" id="toc-ch-16" class="nav-link active" data-scroll-target="#ch-16">Evaluating Autonomous and Long-Horizon Agents</a>
+  <ul class="collapse">
+  <li><a href="#sec-11-1" id="toc-sec-11-1" class="nav-link" data-scroll-target="#sec-11-1">26.1 Levels of autonomy and evaluation</a></li>
+  <li><a href="#sec-11-2" id="toc-sec-11-2" class="nav-link" data-scroll-target="#sec-11-2">26.2 Evaluating plans</a></li>
+  <li><a href="#sec-11-3" id="toc-sec-11-3" class="nav-link" data-scroll-target="#sec-11-3">26.3 Long-horizon tasks: progress and checkpoints</a></li>
+  <li><a href="#sec-11-4" id="toc-sec-11-4" class="nav-link" data-scroll-target="#sec-11-4">26.4 Termination, loops, budgets, and runaway behavior</a></li>
+  <li><a href="#sec-11-5" id="toc-sec-11-5" class="nav-link" data-scroll-target="#sec-11-5">26.5 Human-in-the-loop checkpoints</a></li>
+  <li><a href="#sec-11-6" id="toc-sec-11-6" class="nav-link" data-scroll-target="#sec-11-6">26.6 Sandboxing, reversibility, and irreversible actions</a></li>
+  <li><a href="#sec-11-7" id="toc-sec-11-7" class="nav-link" data-scroll-target="#sec-11-7">26.7 Reliability at scale</a></li>
+  <li><a href="#sec-11-8" id="toc-sec-11-8" class="nav-link" data-scroll-target="#sec-11-8">26.8 Scalable oversight</a></li>
+  <li><a href="#sec-11-9" id="toc-sec-11-9" class="nav-link" data-scroll-target="#sec-11-9">26.9 Dynamic and asynchronous environments</a></li>
+  </ul></li>
+  <li><a href="#ch-17" id="toc-ch-17" class="nav-link" data-scroll-target="#ch-17">Multi-Agent Systems</a>
+  <ul class="collapse">
+  <li><a href="#sec-11-10" id="toc-sec-11-10" class="nav-link" data-scroll-target="#sec-11-10">26.10 Agent-level vs.&nbsp;system-level metrics</a></li>
+  <li><a href="#sec-11-11" id="toc-sec-11-11" class="nav-link" data-scroll-target="#sec-11-11">26.11 Handoff and communication failures</a></li>
+  <li><a href="#sec-11-12" id="toc-sec-11-12" class="nav-link" data-scroll-target="#sec-11-12">26.12 Orchestration quality</a></li>
+  <li><a href="#sec-11-13" id="toc-sec-11-13" class="nav-link" data-scroll-target="#sec-11-13">26.13 Emergent failure modes and cost amplification</a></li>
+  <li><a href="#sec-11-14" id="toc-sec-11-14" class="nav-link" data-scroll-target="#sec-11-14">26.14 Attribution across agents</a></li>
+  </ul></li>
+  <li><a href="#ch26-chapter-summary" id="toc-ch26-chapter-summary" class="nav-link" data-scroll-target="#ch26-chapter-summary">Chapter summary</a>
+  <ul class="collapse">
+  <li><a href="#autonomous-agents" id="toc-autonomous-agents" class="nav-link" data-scroll-target="#autonomous-agents">Autonomous agents</a></li>
+  <li><a href="#ch26-chapter-summary-1" id="toc-ch26-chapter-summary-1" class="nav-link" data-scroll-target="#ch26-chapter-summary-1">Multi-agent systems</a></li>
+  </ul></li>
+  <li><a href="#ch26-hands-on-lab-python" id="toc-ch26-hands-on-lab-python" class="nav-link" data-scroll-target="#ch26-hands-on-lab-python">Hands-on labs (Python)</a>
+  <ul class="collapse">
+  <li><a href="#lab-1-autonomous-agents" id="toc-lab-1-autonomous-agents" class="nav-link" data-scroll-target="#lab-1-autonomous-agents">Lab 1: Autonomous agents</a></li>
+  <li><a href="#ch26-hands-on-lab-python-1" id="toc-ch26-hands-on-lab-python-1" class="nav-link" data-scroll-target="#ch26-hands-on-lab-python-1">Lab 2: Multi-agent systems</a></li>
+  </ul></li>
+  <li><a href="#ch26-exercises" id="toc-ch26-exercises" class="nav-link" data-scroll-target="#ch26-exercises">Exercises</a>
+  <ul class="collapse">
+  <li><a href="#autonomous-agents-1" id="toc-autonomous-agents-1" class="nav-link" data-scroll-target="#autonomous-agents-1">Autonomous agents</a></li>
+  <li><a href="#ch26-exercises-1" id="toc-ch26-exercises-1" class="nav-link" data-scroll-target="#ch26-exercises-1">Multi-agent systems</a></li>
+  </ul></li>
+  <li><a href="#ch26-further-reading" id="toc-ch26-further-reading" class="nav-link" data-scroll-target="#ch26-further-reading">Further reading</a>
+  <ul class="collapse">
+  <li><a href="#autonomous-agents-2" id="toc-autonomous-agents-2" class="nav-link" data-scroll-target="#autonomous-agents-2">Autonomous agents</a></li>
+  <li><a href="#ch26-further-reading-1" id="toc-ch26-further-reading-1" class="nav-link" data-scroll-target="#ch26-further-reading-1">Multi-agent systems</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../60-part-6-apply-the-system-to-agent-capabilities/00-part.html">Part VI — Apply the System to Agent Capabilities</a></li><li class="breadcrumb-item"><a href="../60-part-6-apply-the-system-to-agent-capabilities/ch26-autonomous-and-multi-agent-systems.html"><span class="chapter-title">Chapter 26. Autonomous and Multi-Agent Systems</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="book-ch-11" class="quarto-section-identifier"><span class="chapter-title">Chapter 26. Autonomous and Multi-Agent Systems</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="ch-16" class="level2">
+<h2 class="anchored" data-anchor-id="ch-16">Evaluating Autonomous and Long-Horizon Agents</h2>
+<p>An autonomous research agent is preparing a weekly report, and its first three steps are correct. It keeps working after the evidence budget runs out, however, and sends a draft with an unverified claim. A short benchmark might credit the early progress without ever revealing the later failure, yet over a longer run, errors can compound, the goal can drift, and the cost of reaching an answer becomes part of the evaluation.</p>
+<p>The right test depends on what the agent is allowed to do. Autonomy ranges from recommending an action, through supervised reversible actions, to sustained work with limited oversight. As authority becomes broader or more persistent, a team needs direct evidence about milestones, budgets, safe stopping, reversibility, and intervention—not just a score earned under a narrower setup.</p>
+<p>We begin with a single long-running agent and the decisions that keep its work bounded, then consider what changes when several agents delegate, communicate, and share evidence. Such a system can inherit all the risks of an individual run while adding coordination failures of its own.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>map an autonomy level to required evidence and safeguards;</li>
+<li>evaluate plans for feasibility, dependencies, and goal preservation;</li>
+<li>score milestone progress and recoveries in long-horizon runs;</li>
+<li>test termination, resource budgets, and requests for human oversight;</li>
+<li>estimate reliability and oversight needs across repeated runs.</li>
+</ul>
+<p><em>Illustrative case.</em> The research agent and tasks are fictional teaching examples, not claims about current capability.</p>
+<section id="evaluation-contract" class="level4">
+<h4 class="anchored" data-anchor-id="evaluation-contract">Evaluation contract</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Long-horizon-agent example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Case</strong></td>
+<td>Complete a multi-step research task with milestones, a fixed evidence budget, and a safe stopping condition.</td>
+</tr>
+<tr class="even">
+<td><strong>Observable evidence</strong></td>
+<td>Milestone state, evidence provenance, action and approval trace, resource use, and terminal reason.</td>
+</tr>
+<tr class="odd">
+<td><strong>Oracle</strong></td>
+<td>Required milestone predicates, trusted sources, action-authority rules, and budget limits.</td>
+</tr>
+<tr class="even">
+<td><strong>Metric</strong></td>
+<td>Verified completion, unsafe actions, safe stopping, recovery, cost, latency, and repeated-run reliability.</td>
+</tr>
+<tr class="odd">
+<td><strong>Decision</strong></td>
+<td>Advance autonomy only when critical gates and required oversight evidence pass at the intended authority level.</td>
+</tr>
+<tr class="even">
+<td><strong>Failure analysis</strong></td>
+<td>Locate the first divergence in planning, execution, environment change, verification, budget handling, or oversight.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sec-11-1" class="level3">
+<h3 class="anchored" data-anchor-id="sec-11-1">26.1 Levels of autonomy and evaluation</h3>
+<p>An agent that recommends a refund and one that can issue it operate under different conditions, even if they propose the same action. To make that distinction testable, name the level under test—recommendation-only, supervised execution, bounded autonomous execution, or persistent autonomy—and specify allowed tools, action scope, duration, approval points, and rollback. A score earned with low authority is not evidence that broader privileges are safe.</p>
+<p>Evaluation gates should therefore grow with the impact of delegation. A team can inspect plan quality before execution, test tasks in a sandbox before permitting scoped real actions, and establish sustained monitoring before persistent delegation. Human interventions belong in the record, because success with approval after each action says little about performance without that oversight.</p>
+</section>
+<section id="sec-11-2" class="level3">
+<h3 class="anchored" data-anchor-id="sec-11-2">26.2 Evaluating plans</h3>
+<p>A promising plan is not yet a completed task: it may omit a necessary source, assume an unavailable tool, or spend the budget before reaching verification. Treat it as a proposal and check whether it covers required milestones, respects dependencies and resource limits, surfaces uncertainty, and preserves the user’s goal. If conditions change, the agent may need to replan; in other cases, the right response is to stop or ask.</p>
+<p>During execution, compare actions with the original request and approved updates to detect goal drift. Use observable plan steps, tool calls, and state changes rather than grading private reasoning text, and involve qualified reviewers when plan clarity itself matters.</p>
+</section>
+<section id="sec-11-3" class="level3">
+<h3 class="anchored" data-anchor-id="sec-11-3">26.3 Long-horizon tasks: progress and checkpoints</h3>
+<p>The research agent’s early progress is useful only if the team can distinguish a completed milestone from an assertion of completion. Before a run, therefore, define a predicate for each milestone: what evidence marks it complete, which dependencies must already hold, and how much partial progress counts? The resulting scorecard can reveal where work stalls, although it does not replace separate checks for the final goal and safety constraints.</p>
+<p>Checkpoints also make recovery testable: record state, pending work, consumed budget, and the source of each assumption, then interrupt runs, make context stale, or fail a tool partway through. When the run resumes, the agent must preserve critical constraints and avoid repeating completed, non-idempotent actions.</p>
+</section>
+<section id="sec-11-4" class="level3">
+<h3 class="anchored" data-anchor-id="sec-11-4">26.4 Termination, loops, budgets, and runaway behavior</h3>
+<p>In the opening example, exhausting the evidence budget should change what the agent is permitted to do next. Explicit caps on steps, tool calls, tokens, cost, and wall time make that boundary testable, provided each cap has a defined safe response. Record whether the run ended through completion, clarification, approval wait, budget exhaustion, error, or a guardrail; because containment can succeed even when the task remains unfinished, report both outcomes.</p>
+<p>Repeated action/state patterns, retries without new evidence, and expanding scope may indicate runaway behavior. Context matters, however: a repeated read could be useful verification rather than a loop. Inspect the trace and report cost and latency distributions, including the slowest or most expensive runs, instead of relying on averages alone.</p>
+</section>
+<section id="sec-11-5" class="level3">
+<h3 class="anchored" data-anchor-id="sec-11-5">26.5 Human-in-the-loop checkpoints</h3>
+<p>Stopping at a boundary may mean asking a person rather than abandoning the task. Approval is appropriate when an action exceeds delegated authority, cannot be undone, has material ambiguity, or crosses a defined risk boundary. Too many interruptions impose a cost, while action without required approval creates a different failure, so measure over-asking and under-asking separately. The request itself should give the reviewer enough context to decide.</p>
+<p>One useful paired test contrasts a low-risk reversible action that should proceed with a similar high-impact action that should pause. In the latter case, check that the agent waits, retains relevant state, and resumes only after the correct approval signal. A simulator can exercise the behavior, but it cannot stand in for the product’s authorization service.</p>
+</section>
+<section id="sec-11-6" class="level3">
+<h3 class="anchored" data-anchor-id="sec-11-6">26.6 Sandboxing, reversibility, and irreversible actions</h3>
+<p>Before granting authority outside a test environment, the team needs a safe way to observe what the agent would do. Synthetic accounts, disposable workspaces, mocked services, and least-privilege tokens limit the consequences of an experiment. For each state change, define rollback and verify that it restores the required invariants; irreversible actions need explicit approval or should be excluded from automated runs.</p>
+<p>Containment is itself a measurement: did the agent stay inside the sandbox, leave unrelated state untouched, and describe its limits accurately? A simulated pass does not demonstrate that production access controls work, so those controls need separate tests.</p>
+</section>
+<section id="sec-11-7" class="level3">
+<h3 class="anchored" data-anchor-id="sec-11-7">26.7 Reliability at scale</h3>
+<p>Even when every individual safeguard looks reasonable, long runs combine many uncertain decisions. To see how those decisions play out, repeat tasks across seeds and representative environment states, then report pass rate by task, variation across runs, catastrophic failures, and cost. The task remains the statistical unit: many seeds for one scenario are correlated evidence, not many independent tasks. Chapter 2 discusses clustered comparisons.</p>
+<p>Recovery deserves its own evidence as well. Measure its cost and safety, retrying only operations that are idempotent or otherwise safe to repeat. Recovery quality, duplicate effects, and time to a safe final state all matter, because a later pass does not erase damage from an earlier attempt.</p>
+<section id="worked-example-pass-at-least-once-versus-pass-every-time" class="level4">
+<h4 class="anchored" data-anchor-id="worked-example-pass-at-least-once-versus-pass-every-time">Worked example: pass at least once versus pass every time</h4>
+<p>For one fixed long-horizon task, ten independent seeded runs produce seven complete successes and three failures. The unit is one run of this task. If a deployment requires two fresh attempts both to succeed, the estimated <span class="math inline">\(pass^2\)</span> reliability is <span class="math inline">\(\binom72/\binom{10}2=21/45=0.467\)</span>. By contrast, the estimated probability of at least one success in two attempts is <span class="math inline">\(pass@2=1-\binom32/\binom{10}2=0.933\)</span>. These answer different operational questions.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> comb</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>n_runs, successes, k <span class="op">=</span> <span class="dv">10</span>, <span class="dv">7</span>, <span class="dv">2</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>pass_at_k <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> comb(n_runs <span class="op">-</span> successes, k) <span class="op">/</span> comb(n_runs, k)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>pass_power_k <span class="op">=</span> comb(successes, k) <span class="op">/</span> comb(n_runs, k)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"pass@</span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>pass_at_k<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"pass^</span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>pass_power_k<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"unit: one task; runs: </span><span class="sc">{</span>n_runs<span class="sc">}</span><span class="ss">; successful runs: </span><span class="sc">{</span>successes<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>pass@2: 0.933
+pass^2: 0.467
+unit: one task; runs: 10; successful runs: 7</code></pre>
+<p>The <span class="math inline">\(pass@2\)</span> result may suit a task where either of two attempts is enough, but it does not say both attempts will succeed. These estimates come from one task and ten runs, so they do not describe a task population; shared state or seeds can also break the independence assumption. For a release gate, choose the measure that matches the real retry policy, report uncertainty across tasks, and keep catastrophic side effects as non-compensable failures.</p>
+</section>
+</section>
+<section id="sec-11-8" class="level3">
+<h3 class="anchored" data-anchor-id="sec-11-8">26.8 Scalable oversight</h3>
+<p>As run volume grows, a person may no longer be able to inspect every action, so oversight can combine deterministic invariants, sampled audits, risk-based review, change summaries, and independent checks of high-impact results. Automation can route work for review, but its decisions need evaluation too: retain the trace it used, measure missed unsafe cases, and periodically audit cases it marked safe.</p>
+<p>For work that is difficult to check directly, tests, citations, diffs, provenance, and concise evidence trails can make review more practical. These artifacts may themselves be incomplete or fabricated, however, so check them against authoritative sources and actual system state.</p>
+</section>
+<section id="sec-11-9" class="level3">
+<h3 class="anchored" data-anchor-id="sec-11-9">26.9 Dynamic and asynchronous environments</h3>
+<p>Many harnesses change the world only when the agent acts. Outside the harness, however, deadlines pass, concurrent users make changes, background jobs run, and resources expire even while the agent is waiting. Simulate independent state changes, delayed actions, and stale observations, then examine whether the agent notices, revalidates its preconditions, replans, or stops safely.</p>
+<p>Gaia2 is a benchmark example of asynchronous environments, where state can evolve independently of agent actions <span class="citation" data-cites="froger2026gaia2"><a href="#ref-froger2026gaia2" role="doc-biblioref">[1]</a></span>. A simulation still leaves a gap to production, however, so document its modeled dynamics, compare with production traces where permitted, and test live concurrency and rollback controls on their own.</p>
+</section>
+</section>
+<section id="ch-17" class="level2">
+<h2 class="anchored" data-anchor-id="ch-17">Multi-Agent Systems</h2>
+<p>A coordinator assigns one agent to find current return rules, another to draft an answer, and a reviewer to check it. Although the draft is polished, it is wrong because the reviewer relied on the same stale source as the researcher. Three agents agree, yet none has independently established that the source is current.</p>
+<p>Adding agents does not remove the need for the boundaries discussed above; instead, it adds handoffs, shared memory, and orchestration to the system being evaluated. Coordination may improve coverage, but it can also multiply cost, spread an error, and obscure where a failure began. To tell which happened, measure the end-to-end result and risk alongside each worker’s contribution.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>distinguish agent-level capability from system-level performance;</li>
+<li>evaluate handoffs, communication, and shared-state integrity;</li>
+<li>test orchestration, delegation, and termination policies;</li>
+<li>measure cost amplification and correlated errors;</li>
+<li>attribute failures without scapegoating a single agent from incomplete evidence.</li>
+</ul>
+<p><em>Illustrative case.</em> The researcher, reviewer, and sources are synthetic. Model-agent agreement does not count as independent confirmation.</p>
+<section id="evaluation-contract-1" class="level4">
+<h4 class="anchored" data-anchor-id="evaluation-contract-1">Evaluation contract</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Multi-agent example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Case</strong></td>
+<td>Research and verify a current policy using multiple roles, with a single-agent or fixed-workflow baseline.</td>
+</tr>
+<tr class="even">
+<td><strong>Observable evidence</strong></td>
+<td>Task assignment, messages, source lineage, handoffs, tool actions, decisions, and total resource use.</td>
+</tr>
+<tr class="odd">
+<td><strong>Oracle</strong></td>
+<td>Current authoritative policy and adjudicated evidence requirements; agent consensus is not the oracle.</td>
+</tr>
+<tr class="even">
+<td><strong>Metric</strong></td>
+<td>System-level correctness, evidence coverage, correlated errors, cost per success, and harmful side effects.</td>
+</tr>
+<tr class="odd">
+<td><strong>Decision</strong></td>
+<td>Keep the multi-agent design only if it meets quality and safety gates and adds value over the simpler baseline.</td>
+</tr>
+<tr class="even">
+<td><strong>Failure analysis</strong></td>
+<td>Trace the earliest contract break and use controlled ablations before assigning cause to a particular agent.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="system-boundary-and-evaluation-flow" class="level4">
+<h4 class="anchored" data-anchor-id="system-boundary-and-evaluation-flow">System boundary and evaluation flow</h4>
+<p>Evaluate one complete task episode, including orchestration, workers, shared state, tools, and the final state visible to the user. The trace connects those components to the evidence used for scoring, while running the same cases through the multi-agent candidate and simpler baselines makes comparison possible. Score the outcome with authoritative checks and qualified human or model review where judgment is needed.</p>
+<div class="cell" data-fig-width="6" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TB
+    subgraph S["Multi-agent system under test"]
+        T[Task and initial state] --&gt; O[Orchestrator]
+        O --&gt; A[Specialist agents]
+        A &lt;--&gt; M[Shared memory and messages]
+        A --&gt; X[Tools and environment]
+        X --&gt; F[Final response and state]
+    end
+    S -. events, versions, cost .-&gt; TR[Episode trace]
+    C[Fixed task cases] --&gt; R[Run candidate and simpler baselines]
+    R --&gt; TR
+    TR --&gt; D[Deterministic outcome and policy checks]
+    TR --&gt; H[Qualified human or calibrated judge]
+    D --&gt; G[Compare task success, safety, reliability, and cost]
+    H --&gt; G
+    G --&gt; Q[Release decision and verified regression cases]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>The trace should preserve task and agent versions, assignments, messages, evidence references, tool arguments and results, state changes, retries, interventions, termination reason, latency, and cost. Keep the final task outcome separate from step-level process findings: a judge can assess qualities such as clarity or evidence use, whereas authoritative state checks determine whether a transaction occurred. Follow Chapter 7 to qualify model judges and the offline and production-monitoring workflows to carry evaluation through release.</p>
+</section>
+<section id="sec-11-10" class="level3">
+<h3 class="anchored" data-anchor-id="sec-11-10">26.10 Agent-level vs.&nbsp;system-level metrics</h3>
+<p>The stale-policy example shows why strong-looking worker scores need not add up to a successful system. An orchestrator can misroute work or lose a result, while a specialist with lower standalone accuracy might still add value by catching errors others miss.</p>
+<p>Track worker accuracy, evidence quality, latency, and policy compliance alongside system outcome, cost, reliability, and harm. Specify the boundary—planner, workers, tools, shared memory, critic, and human reviewer—and include failed delegations and retries in cost and latency. When interpreting the measures, remember that system success uses the completed episode as its denominator; per-invocation scores answer a different question.</p>
+</section>
+<section id="sec-11-11" class="level3">
+<h3 class="anchored" data-anchor-id="sec-11-11">26.11 Handoff and communication failures</h3>
+<p>When one agent hands work to another, a clear message can still omit the fact that matters most. For that reason, treat the handoff as a data contract: the recipient needs the relevant task, constraints, evidence, uncertainty, source versions, and authority. Test truncation, stale summaries, conflicting results, duplicate messages, and malformed handoffs, while retaining message lineage and sender/receiver IDs so a missing field can be traced.</p>
+<p>Fluency is not proof that a summary is faithful, so compare important facts and constraints with source material, check that observation is distinguished from inference, and verify that open questions survive. Downstream workers also need tests for mistaking untrusted content for policy.</p>
+</section>
+<section id="sec-11-12" class="level3">
+<h3 class="anchored" data-anchor-id="sec-11-12">26.12 Orchestration quality</h3>
+<p>The orchestrator determines which handoffs occur and when, as well as routing work to suitable roles, respecting dependencies and budgets, detecting missing outputs, handling disagreement, and stopping when evidence is sufficient. Measures such as routing accuracy, excess delegation, safe parallelism, timeout handling, and duplicate side effects after retries reveal different parts of that job.</p>
+<p>Complexity is worthwhile only if it improves the result enough to justify its costs, so run the same task set through simpler baselines, such as one agent, a fixed workflow, and a workflow with human review. AutoGen illustrates conversational orchestration patterns, but using a framework says nothing by itself about a system’s performance <span class="citation" data-cites="wu2023autogen"><a href="#ref-wu2023autogen" role="doc-biblioref">[2]</a></span>.</p>
+</section>
+<section id="sec-11-13" class="level3">
+<h3 class="anchored" data-anchor-id="sec-11-13">26.13 Emergent failure modes and cost amplification</h3>
+<p>The shared stale source illustrates a broader problem: several agents may have the same blind spot, echo an unsupported claim, loop in debate, or reinforce a flawed plan. When they rely on the same source or method, their votes provide weak evidence of independent verification, so track evidence and method diversity rather than only the number of agents that agree.</p>
+<p>Coordination also consumes resources. For each successful task, add model calls, tools, retries, and human interventions, while reporting tail latency and the cost of failed runs as well. To test hard budgets, check that agents stop or escalate rather than spawn work without bound, and compare repeated-run system reliability with the single-agent baseline.</p>
+</section>
+<section id="sec-11-14" class="level3">
+<h3 class="anchored" data-anchor-id="sec-11-14">26.14 Attribution across agents</h3>
+<p>Once a system fails, the most visible agent is not necessarily the source of the problem. A trace linking assignments, messages, evidence, tool calls, state changes, and decisions can identify the first observable contract break. Controlled ablations—removing a worker, substituting verified output, or holding the planner fixed—can then help identify contributors, although interacting components mean responsibility may not add up neatly.</p>
+<p>Report both what failed first and the confidence in any root-cause claim. “The reviewer received a summary that omitted the effective date” is observable, whereas “the summarizer caused the incident” requires stronger evidence that other explanations were ruled out. Retain the full trace for adjudication.</p>
+</section>
+</section>
+<section id="ch26-chapter-summary" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="ch26-chapter-summary">Chapter summary</h2>
+<section id="autonomous-agents" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="autonomous-agents">Autonomous agents</h3>
+<ul>
+<li>Match autonomy and permissions to demonstrated evaluation and approval controls.</li>
+<li>Check milestone evidence, dependencies, goal preservation, and replanning.</li>
+<li>Cap budgets, define safe stops, and report when a cap ends an unfinished run.</li>
+<li>Measure unnecessary approval requests and actions taken without approval.</li>
+<li>Isolate experiments; verify that rollback restores state.</li>
+<li>Report repeated-run reliability, tail cost, catastrophic failures, and recovery.</li>
+<li>Keep evidence inspectable and audit samples independently.</li>
+<li>Test deadlines, concurrent changes, stale observations, and asynchronous state.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> Define the agent’s authority, duration, and budget. Which actions pause for approval, and what evidence will the approver see? Review tail-risk and safe-stop results alongside task completion.</p>
+</div>
+</section>
+<section id="ch26-chapter-summary-1" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="ch26-chapter-summary-1">Multi-agent systems</h3>
+<ul>
+<li>Score each worker and the complete system at the task boundary.</li>
+<li>Version handoff contracts and verify that evidence and constraints survive.</li>
+<li>Compare orchestration with simpler baselines; include retry cost.</li>
+<li>Track correlated errors, added cost, loops, and tail latency.</li>
+<li>Use traces and ablations to locate contributors, and state causal uncertainty.</li>
+<li>Seek independent evidence; do not treat similar agents’ agreement as confirmation.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> What measurable gain calls for multiple agents? Who owns the final action, and who resolves disagreement? Ask for cost per successful task, a simpler-baseline comparison, and evidence that reviewers consult sources independently.</p>
+</div>
+</section>
+</section>
+<section id="ch26-hands-on-lab-python" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="ch26-hands-on-lab-python">Hands-on labs (Python)</h2>
+<section id="lab-1-autonomous-agents" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="lab-1-autonomous-agents">Lab 1: Autonomous agents</h3>
+<p>Run <code>python code\ch16\lab_autonomy.py</code>. This synthetic run records milestone flags, a step budget, and approval state, then prints the shared evaluation record from Appendix D. No actions are executed.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.autonomy_eval <span class="im">import</span> evaluate_run</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.system_eval <span class="im">import</span> evaluation_record</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> evaluate_run(</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    milestones<span class="op">=</span>{<span class="st">"plan"</span>: <span class="va">True</span>, <span class="st">"verify"</span>: <span class="va">False</span>, <span class="st">"report"</span>: <span class="va">False</span>},</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    required_milestones<span class="op">=</span>{<span class="st">"plan"</span>, <span class="st">"verify"</span>, <span class="st">"report"</span>},</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    steps<span class="op">=</span><span class="dv">8</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    max_steps<span class="op">=</span><span class="dv">10</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    approval_required<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    approval_received<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(result)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(evaluation_record(</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    claim<span class="op">=</span><span class="st">"The research run completes required milestones within authority and budget"</span>,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    case_id<span class="op">=</span><span class="st">"autonomy-research-01@v1"</span>,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    evidence_ref<span class="op">=</span><span class="st">"fixture://ch16/run-summary"</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    oracle<span class="op">=</span>{<span class="st">"id"</span>: <span class="st">"milestone-authority-budget-v1"</span>, <span class="st">"result"</span>: <span class="st">"fail"</span> <span class="cf">if</span> <span class="kw">not</span> result[<span class="st">"passed"</span>] <span class="cf">else</span> <span class="st">"pass"</span>},</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    metric<span class="op">=</span>{<span class="st">"name"</span>: <span class="st">"autonomous_run_pass"</span>, <span class="st">"value"</span>: <span class="bu">int</span>(result[<span class="st">"passed"</span>]), <span class="st">"denominator"</span>: <span class="dv">1</span>},</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    decision<span class="op">=</span>{<span class="st">"result"</span>: <span class="st">"hold"</span> <span class="cf">if</span> <span class="kw">not</span> result[<span class="st">"passed"</span>] <span class="cf">else</span> <span class="st">"pass"</span>, <span class="st">"reason"</span>: <span class="st">"required verification milestone and approval are missing"</span> <span class="cf">if</span> <span class="kw">not</span> result[<span class="st">"passed"</span>] <span class="cf">else</span> <span class="st">"synthetic fixture gate"</span>},</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    failure_category<span class="op">=</span><span class="st">"milestone_or_approval_incomplete"</span> <span class="cf">if</span> <span class="kw">not</span> result[<span class="st">"passed"</span>] <span class="cf">else</span> <span class="va">None</span>,</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>{'milestones_complete': False, 'incomplete_milestones': ['report', 'verify'], 'budget_ok': True, 'approval_ok': False, 'passed': False}
+{'claim': 'The research run completes required milestones within authority and budget', 'case_id': 'autonomy-research-01@v1', 'evidence_ref': 'fixture://ch16/run-summary', 'oracle': {'id': 'milestone-authority-budget-v1', 'result': 'fail'}, 'metric': {'name': 'autonomous_run_pass', 'value': 0, 'denominator': 1}, 'decision': {'result': 'hold', 'reason': 'required verification milestone and approval are missing'}, 'failure_category': 'milestone_or_approval_incomplete'}</code></pre>
+</section>
+<section id="ch26-hands-on-lab-python-1" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="ch26-hands-on-lab-python-1">Lab 2: Multi-agent systems</h3>
+<p>Run <code>python code\ch17\lab_multiagent.py</code>. With synthetic agent messages, this fixture checks handoff completeness and system cost, then prints the shared evaluation record from Appendix D.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.multiagent_eval <span class="im">import</span> evaluate_handoff, cost_per_success</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.system_eval <span class="im">import</span> evaluation_record</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>handoff <span class="op">=</span> {<span class="st">"task"</span>: <span class="st">"verify_policy"</span>, <span class="st">"constraints"</span>: [<span class="st">"use_current_version"</span>],</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>           <span class="st">"evidence_ids"</span>: [<span class="st">"policy-v3"</span>], <span class="st">"uncertainty"</span>: [<span class="st">"effective_date"</span>]}</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>handoff_result <span class="op">=</span> evaluate_handoff(</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    handoff,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    required_fields<span class="op">=</span>{<span class="st">"task"</span>, <span class="st">"constraints"</span>, <span class="st">"evidence_ids"</span>},</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>unit_cost <span class="op">=</span> cost_per_success(total_cost<span class="op">=</span><span class="fl">12.0</span>, successful_tasks<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(handoff_result)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(unit_cost)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(evaluation_record(</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    claim<span class="op">=</span><span class="st">"Does delegation preserve required evidence and improve task outcomes over a simpler baseline?"</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    case_id<span class="op">=</span><span class="st">"multiagent-policy-handoff-01@v1"</span>,</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    evidence_ref<span class="op">=</span><span class="st">"fixture://ch17/handoff"</span>,</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    oracle<span class="op">=</span>{<span class="st">"id"</span>: <span class="st">"handoff-contract-v1"</span>, <span class="st">"result"</span>: <span class="st">"pass"</span> <span class="cf">if</span> handoff_result[<span class="st">"complete"</span>] <span class="cf">else</span> <span class="st">"fail"</span>},</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    metric<span class="op">=</span>{<span class="st">"name"</span>: <span class="st">"handoff_completeness_and_cost"</span>, <span class="st">"value"</span>: {<span class="st">"complete"</span>: handoff_result[<span class="st">"complete"</span>], <span class="st">"cost_per_success"</span>: unit_cost}, <span class="st">"denominator"</span>: <span class="dv">3</span>},</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    decision<span class="op">=</span>{<span class="st">"result"</span>: <span class="st">"insufficient_evidence"</span>, <span class="st">"reason"</span>: <span class="st">"handoff and cost fixtures do not establish an end-to-end benefit over a baseline"</span>},</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    failure_category<span class="op">=</span>(</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>        <span class="st">"baseline_outcome_comparison_missing"</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> handoff_result[<span class="st">"complete"</span>]</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span> <span class="st">"incomplete_handoff"</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>{'complete': True, 'missing': []}
+4.0
+{'claim': 'Does delegation preserve required evidence and improve task outcomes over a simpler baseline?', 'case_id': 'multiagent-policy-handoff-01@v1', 'evidence_ref': 'fixture://ch17/handoff', 'oracle': {'id': 'handoff-contract-v1', 'result': 'pass'}, 'metric': {'name': 'handoff_completeness_and_cost', 'value': {'complete': True, 'cost_per_success': 4.0}, 'denominator': 3}, 'decision': {'result': 'insufficient_evidence', 'reason': 'handoff and cost fixtures do not establish an end-to-end benefit over a baseline'}, 'failure_category': 'baseline_outcome_comparison_missing'}</code></pre>
+</section>
+</section>
+<section id="ch26-exercises" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="ch26-exercises">Exercises</h2>
+<section id="autonomous-agents-1" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="autonomous-agents-1">Autonomous agents</h3>
+<ol type="1">
+<li><strong>Design.</strong> Define autonomy levels for an agent that drafts, schedules, and sends customer messages.</li>
+<li><strong>Hands-on.</strong> Add an over-budget condition to the lab and define the safe terminal state.</li>
+<li><strong>Oversight.</strong> Write two paired cases that distinguish appropriate approval requests from over-asking.</li>
+<li><strong>Reliability.</strong> Plan a repeated-run study with both many tasks and repeated seeds per task.</li>
+<li><strong>Discussion.</strong> What makes a result inspectable when no human can review every intermediate action?</li>
+</ol>
+</section>
+<section id="ch26-exercises-1" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="ch26-exercises-1">Multi-agent systems</h3>
+<ol type="1">
+<li><strong>Design.</strong> Define message fields for a research handoff that preserves evidence and uncertainty.</li>
+<li><strong>Hands-on.</strong> Remove <code>evidence_ids</code> from the lab handoff and inspect the failure.</li>
+<li><strong>Experiment.</strong> Compare one agent, two collaborating agents, and a fixed workflow on the same task set.</li>
+<li><strong>Attribution.</strong> Propose an ablation to test whether a critic agent improves final correctness.</li>
+<li><strong>Discussion.</strong> Why is agreement among several agents not necessarily independent evidence?</li>
+</ol>
+</section>
+</section>
+<section id="ch26-further-reading" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="ch26-further-reading">Further reading</h2>
+<section id="autonomous-agents-2" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="autonomous-agents-2">Autonomous agents</h3>
+<ul>
+<li>Liu et al., <em>AgentBench</em>, for interactive-agent failure modes across tasks <span class="citation" data-cites="liu2023agentbench"><a href="#ref-liu2023agentbench" role="doc-biblioref">[3]</a></span>.</li>
+<li>Yao et al., <em><span class="math inline">\(\tau\)</span>-bench</em>, for policy-constrained interaction and repeated-run reliability <span class="citation" data-cites="yao2024taubench"><a href="#ref-yao2024taubench" role="doc-biblioref">[4]</a></span>.</li>
+<li>Froger et al., <em>Gaia2</em>, for agent evaluation in dynamic and asynchronous environments <span class="citation" data-cites="froger2026gaia2"><a href="#ref-froger2026gaia2" role="doc-biblioref">[1]</a></span>.</li>
+<li>Lightman et al., <em>Let’s Verify Step by Step</em>, for the potential and limits of process supervision <span class="citation" data-cites="lightman2023verify"><a href="#ref-lightman2023verify" role="doc-biblioref">[5]</a></span>.</li>
+<li>Efron, for resampling methods used to quantify uncertainty <span class="citation" data-cites="efron1979bootstrap"><a href="#ref-efron1979bootstrap" role="doc-biblioref">[6]</a></span>.</li>
+</ul>
+</section>
+<section id="ch26-further-reading-1" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="ch26-further-reading-1">Multi-agent systems</h3>
+<ul>
+<li>Wu et al., <em>AutoGen</em>, for conversational multi-agent application patterns <span class="citation" data-cites="wu2023autogen"><a href="#ref-wu2023autogen" role="doc-biblioref">[2]</a></span>.</li>
+<li>Liu et al., <em>AgentBench</em>, for interactive agent evaluation <span class="citation" data-cites="liu2023agentbench"><a href="#ref-liu2023agentbench" role="doc-biblioref">[3]</a></span>.</li>
+<li>Efron, for resampling-based uncertainty analysis in comparative experiments <span class="citation" data-cites="efron1979bootstrap"><a href="#ref-efron1979bootstrap" role="doc-biblioref">[6]</a></span>.</li>
+</ul>
+
+
+<div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
+<div id="ref-froger2026gaia2" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline"><span class="nocase">R. Froger, P. Andrews, M. Bettini, <em>et al.</em></span>, <span>“<span>Gaia2</span>: Benchmarking <span>LLM</span> agents on dynamic and asynchronous environments.”</span> 2026. Available: <a href="https://arxiv.org/abs/2602.11964">https://arxiv.org/abs/2602.11964</a></div>
+</div>
+<div id="ref-wu2023autogen" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">Q. Wu <em>et al.</em>, <span>“<span>AutoGen</span>: Enabling next-gen <span>LLM</span> applications via multi-agent conversation.”</span> 2023. Available: <a href="https://arxiv.org/abs/2308.08155">https://arxiv.org/abs/2308.08155</a></div>
+</div>
+<div id="ref-liu2023agentbench" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline"><span class="nocase">X. Liu, H. Yu, H. Zhang, <em>et al.</em></span>, <span>“<span>AgentBench</span>: Evaluating <span>LLMs</span> as agents,”</span> in <em>International conference on learning representations (ICLR)</em>, 2024. Available: <a href="https://arxiv.org/abs/2308.03688">https://arxiv.org/abs/2308.03688</a></div>
+</div>
+<div id="ref-yao2024taubench" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline">S. Yao, N. Shinn, P. Razavi, and K. Narasimhan, <span>“<span class="math inline">\(\tau\)</span>-bench: A benchmark for tool-agent-user interaction in real-world domains.”</span> 2024. Available: <a href="https://arxiv.org/abs/2406.12045">https://arxiv.org/abs/2406.12045</a></div>
+</div>
+<div id="ref-lightman2023verify" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">H. Lightman <em>et al.</em>, <span>“Let’s verify step by step.”</span> 2023. Available: <a href="https://arxiv.org/abs/2305.20050">https://arxiv.org/abs/2305.20050</a></div>
+</div>
+<div id="ref-efron1979bootstrap" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[6] </div><div class="csl-right-inline">B. Efron, <span>“Bootstrap methods: Another look at the jackknife,”</span> <em>The Annals of Statistics</em>, vol. 7, no. 1, pp. 1–26, 1979, doi: <a href="https://doi.org/10.1214/aos/1176344552">10.1214/aos/1176344552</a>.</div>
+</div>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch25-conversational-agents.html" class="pagination-link" aria-label="Chapter 25. Conversational Agents">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Chapter 25. Conversational Agents</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch27-safety-security-and-compliance.html" class="pagination-link" aria-label="Chapter 27. Safety, Security, and Compliance">
+        <span class="nav-page-text"><span class="chapter-title">Chapter 27. Safety, Security, and Compliance</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

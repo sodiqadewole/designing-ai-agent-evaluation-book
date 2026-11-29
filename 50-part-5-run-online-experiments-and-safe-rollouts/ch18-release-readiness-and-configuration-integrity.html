@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Chapter 18. Release Readiness and Configuration Integrity – Designing Evaluation Systems for AI Agents</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../50-part-5-run-online-experiments-and-safe-rollouts/ch19-shadow-evaluation-and-canary-deployment.html" rel="next">
+<link href="../50-part-5-run-online-experiments-and-safe-rollouts/00-part.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-58186dee432bb926ad778e005642845d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../50-part-5-run-online-experiments-and-safe-rollouts/00-part.html">Part V — Run Online Experiments and Safe Rollouts</a></li><li class="breadcrumb-item"><a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html"><span class="chapter-title">Chapter 18. Release Readiness and Configuration Integrity</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Designing Evaluation Systems for AI Agents</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Designing Evaluation Systems for AI Agents</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/01-foreword.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/02-preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/03-acknowledgments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Acknowledgments</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Part I — Foundations: What Are We Evaluating?</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Part I — Foundations: What Are We Evaluating?">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../10-part-1-foundations-what-are-we-evaluating/ch01-agent-systems-and-evaluation-fundamentals.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 1. Agent Systems and Evaluation Fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../10-part-1-foundations-what-are-we-evaluating/ch02-quality-metrics-and-statistical-reasoning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 2. Quality, Metrics, and Statistical Reasoning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../20-part-2-build-an-offline-evaluation-system/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Part II — Build an Offline Evaluation System</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Part II — Build an Offline Evaluation System">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch03-test-cases-and-cold-start-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 3. Test Cases and Cold-Start Data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch04-evaluation-harnesses-and-safe-environments.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 4. Evaluation Harnesses and Safe Environments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch05-outcome-trajectory-and-process-metrics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 5. Outcome, Trajectory, and Process Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch06-human-labels-and-annotation-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 6. Human Labels and Annotation Operations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch07-model-judges-and-evaluator-calibration.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 7. Model Judges and Evaluator Calibration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch08-offline-evaluation-end-to-end-implementation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 8. Offline Evaluation: End-to-End Implementation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20-part-2-build-an-offline-evaluation-system/ch09-benchmarks-and-tooling-for-offline-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 9. Benchmarks and Tooling for Offline Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../30-part-3-run-offline-experiments/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Part III — Run Offline Experiments</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="Toggle section: Part III — Run Offline Experiments">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch10-comparing-prompts-models-and-agent-configurations-offline.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 10. Comparing Prompts, Models, and Agent Configurations Offline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch11-offline-experiment-design-and-release-decisions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 11. Offline Experiment Design and Release Decisions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch12-reward-models-and-preference-learning-for-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 12. Reward Models and Preference Learning for Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../30-part-3-run-offline-experiments/ch13-causal-and-counterfactual-evaluation-from-logged-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 13. Causal and Counterfactual Evaluation from Logged Data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Part IV — Online Evaluation and Evaluation as a Service</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="Toggle section: Part IV — Online Evaluation and Evaluation as a Service">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch14-production-trace-evaluation-collection-privacy-and-decisions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 14. Production Trace Evaluation: Collection, Privacy, and Decisions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 15. Production Monitoring, Drift, and Evaluator Health</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch16-evaluation-as-a-service-architecture-and-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 16. Evaluation as a Service: Architecture and Operations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch17-production-failures-and-the-evaluation-data-flywheel.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 17. Production Failures and the Evaluation Data Flywheel</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../50-part-5-run-online-experiments-and-safe-rollouts/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Part V — Run Online Experiments and Safe Rollouts</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Part V — Run Online Experiments and Safe Rollouts">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Chapter 18. Release Readiness and Configuration Integrity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch19-shadow-evaluation-and-canary-deployment.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 19. Shadow Evaluation and Canary Deployment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch20-randomized-online-a-b-experiments.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 20. Randomized Online A/B Experiments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch21-longitudinal-and-temporal-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 21. Longitudinal and Temporal Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../60-part-6-apply-the-system-to-agent-capabilities/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Part VI — Apply the System to Agent Capabilities</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true" aria-label="Toggle section: Part VI — Apply the System to Agent Capabilities">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch22-tool-using-coding-and-computer-use-agents.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 22. Tool-Using, Coding, and Computer-Use Agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch23-generative-and-multimodal-outputs.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 23. Generative and Multimodal Outputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch24-rag-memory-and-context-systems.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 24. RAG, Memory, and Context Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch25-conversational-agents.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 25. Conversational Agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch26-autonomous-and-multi-agent-systems.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 26. Autonomous and Multi-Agent Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch27-safety-security-and-compliance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 27. Safety, Security, and Compliance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch28-human-ai-collaboration-metrics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 28. Human–AI Collaboration Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch29-cross-lingual-and-cross-cultural-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 29. Cross-Lingual and Cross-Cultural Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-part-6-apply-the-system-to-agent-capabilities/ch30-scientific-agent-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 30. Scientific Agent Evaluation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../70-part-7-economics-governance-and-the-frontier/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Part VII — Economics, Governance, and the Frontier</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: Part VII — Economics, Governance, and the Frontier">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch31-economics-and-efficiency.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 31. Economics and Efficiency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch32-governance-reporting-and-team-practices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 32. Governance, Reporting, and Team Practices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch33-evaluation-integrity-and-publication-bias.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 33. Evaluation Integrity and Publication Bias</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-part-7-economics-governance-and-the-frontier/ch34-open-problems-and-the-road-ahead.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 34. Open Problems and the Road Ahead</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../60-capstone/00-part.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Capstone</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true" aria-label="Toggle section: Capstone">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../60-capstone/ch35-end-to-end-case-study-evaluating-a-support-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Chapter 35. End-to-End Case Study: Evaluating a Support Agent</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/a-metric-cheat-sheet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix A. Metric Cheat Sheet</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/b-rubric-and-judge-prompt-templates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix B. Rubric and Judge-Prompt Templates</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/c-agent-failure-mode-catalog.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix C. Agent Failure-Mode Catalog</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/d-eval-system-design-checklist-and-maturity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix D. Eval System Design Checklist and Maturity Model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/e-benchmark-and-tool-reference-table-dated.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix E. Benchmark and Tool Reference Table (dated)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/f-companion-code-repository-index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix F. Companion Code Repository Index</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/g-mathematical-foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix G. Mathematical Foundations of Agent Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/h-statistical-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix H. Statistical Methods for Agent Evaluation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../70-appendices/i-mathematical-supplement-existing-chapters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix I. Mathematical Supplement: Enhanced Metrics for Existing Chapters</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glossary</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../80-back-matter/03-index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Index</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-19-config-integrity" id="toc-sec-19-config-integrity" class="nav-link active" data-scroll-target="#sec-19-config-integrity">Implementation guide: detect configuration changes and monitor production consistency</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../50-part-5-run-online-experiments-and-safe-rollouts/00-part.html">Part V — Run Online Experiments and Safe Rollouts</a></li><li class="breadcrumb-item"><a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html"><span class="chapter-title">Chapter 18. Release Readiness and Configuration Integrity</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="ch-18-release-readiness" class="quarto-section-identifier"><span class="chapter-title">Chapter 18. Release Readiness and Configuration Integrity</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-19-config-integrity" class="level2">
+<h2 class="anchored" data-anchor-id="sec-19-config-integrity">Implementation guide: detect configuration changes and monitor production consistency</h2>
+<section id="what-the-system-must-detect" class="level5">
+<h5 class="anchored" data-anchor-id="what-the-system-must-detect">What the system must detect</h5>
+<p>Juniper’s team approves a release with a refund prompt that requires identity verification. During packaging, an operator edits the prompt but leaves its version label unchanged. The new agent is deployed successfully, and latency and availability remain normal, while the first customer impact may arrive much later. A deployment dashboard that checks only the release name cannot see the edit, and a quality dashboard may need many observed cases before it detects the missing instruction.</p>
+<p>The team needs two independent controls. <strong>Configuration integrity</strong> asks whether the combination used on a particular call was approved for that route, instance, and rollout, while <strong>behavioral consistency</strong> asks whether the deployed agent continues to meet its outcome and safety requirements. A matching configuration does not prove that the model, retrieval corpus, environment, or user behavior is unchanged. Conversely, a detected behavior change does not by itself identify its cause.</p>
+<p>The design below is a reference implementation plan, not a claim that the companion code provides a production monitoring service. It extends Chapter 16’s versioned run manifests and evidence plane into production. The teams that own deployment authorization and business permissions retain those responsibilities; the evaluation service supplies evidence and can enforce only policies it is authorized to enforce.</p>
+<section id="define-the-detection-contract" class="level6">
+<h6 class="anchored" data-anchor-id="define-the-detection-contract">Define the detection contract</h6>
+<p>The monitor needs an explicit answer for each of these conditions, not just a generic drift score:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Condition</th>
+<th>Evidence and decision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>An accidental or unauthorized prompt edit, including an unchanged label</td>
+<td>Compare the loaded static template and composition artifacts against the approved release at the call boundary. An unauthorized complete combination is a mismatch.</td>
+</tr>
+<tr class="even">
+<td>A changed requested model, endpoint, settings, tool schema, permission, or other controlled configuration</td>
+<td>Compare the complete observed combination with the policy for the specific workload and rollout; separately list any fields the gateway cannot independently observe.</td>
+</tr>
+<tr class="odd">
+<td>A provider backend change behind an unchanged model alias</td>
+<td>Compare provider-returned identity where available and monitor behavior. If the provider exposes no stable identity, report partial observability rather than claiming the backend is unchanged.</td>
+</tr>
+<tr class="even">
+<td>Degraded task outcomes, unsafe behavior, or changed tool use</td>
+<td>Compare separately defined outcome and safety measures with a suitable baseline, accounting for traffic and evaluator changes. A behavior alert does not establish which component caused it.</td>
+</tr>
+<tr class="odd">
+<td>Missing, delayed, unverifiable, or bypassed observations</td>
+<td>Measure evidence coverage independently, expose missing calls and uncertain decisions, and apply the documented risk-specific fallback. Absence of an alert is not proof of a match.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="choose-prevention-and-detection-boundaries" class="level6">
+<h6 class="anchored" data-anchor-id="choose-prevention-and-detection-boundaries">Choose prevention and detection boundaries</h6>
+<p>For each agent route, record which changes are approved, what is observable before a model call, what can be learned only from the provider response, and which actions require synchronous authorization. Assign an owner and response time for each signal. This distinction matters because detection after a call or action can support investigation and stop subsequent traffic, but it cannot prevent an earlier side effect.</p>
+</section>
+</section>
+<section id="reference-architecture" class="level5">
+<h5 class="anchored" data-anchor-id="reference-architecture">Reference architecture</h5>
+<section id="boundaries-components-and-ownership" class="level6">
+<h6 class="anchored" data-anchor-id="boundaries-components-and-ownership">Boundaries, components, and ownership</h6>
+<div class="cell" data-fig-width="6" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TB
+    subgraph CHANGE["Change and approval boundary"]
+        SRC["Prompt registry, code, model and tool configuration"]
+        BUILD["Build and resolve immutable artifacts"]
+        EVAL["Offline evaluation and approval"]
+        REG["Approved release and rollout registry"]
+        SRC --&gt; BUILD --&gt; EVAL --&gt; REG
+    end
+    subgraph RUNTIME["Production agent and environment boundary"]
+        DEP["Deployment controller"]
+        AGENT["Agent runtime and prompt resolver"]
+        GATE["Controlled model gateway and tool authorization"]
+        TOOLS["External model and tools"]
+        DEP --&gt; AGENT --&gt; GATE --&gt; TOOLS
+    end
+    subgraph EVIDENCE["Integrity and evidence boundary"]
+        CMP["Rollout-aware integrity comparator"]
+        STORE["Restricted evidence and result store"]
+        QUALITY["Online graders and quality monitors"]
+        PROBE["Scheduled isolated synthetic probes"]
+        CMP --&gt; STORE
+        QUALITY --&gt; STORE
+        PROBE --&gt; QUALITY
+    end
+    subgraph RESPONSE["Response boundary"]
+        ALERT["Alert, incident and rollout control"]
+        OWNER["Release owner and human review"]
+        ALERT --&gt; OWNER
+    end
+    REG --&gt; DEP
+    REG --&gt; CMP
+    AGENT --&gt;|deployment and runtime observations| CMP
+    GATE --&gt;|call evidence and outcomes| CMP
+    GATE --&gt;|traces and outcomes| QUALITY
+    PROBE --&gt;|synthetic calls, isolated state| GATE
+    CMP --&gt; ALERT
+    QUALITY --&gt; ALERT
+    ALERT --&gt;|authorized pause or rollback| DEP
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>The <strong>change and approval plane</strong> produces an approved manifest and authorizes rollout scope. The <strong>runtime boundary</strong> resolves the prompt and executes the agent with restricted credentials and tool permissions. The <strong>evidence plane</strong> compares approved and observed configuration, stores protected evidence, and runs quality checks. The <strong>response boundary</strong> routes an actionable alert to an owner and invokes only authorized rollout or fallback actions. The product team owns business policy, approval, and customer impact; platform owners operate the gateway and deployment controls; evaluation and monitoring owners qualify graders and verify evidence; security and privacy owners review access and retention. A separate service account should not be able to approve its own release, rewrite the approved registry, and suppress its own alerts.</p>
+<p>Build incrementally: (1) inventory prompt, model, route, tool, retrieval, and feature-flag sources; (2) issue immutable manifests and record deployment events; (3) instrument the model gateway and compare observations with rollout policy; (4) add safe enforcement for the highest-risk actions; (5) add synthetic probes and quality monitoring; (6) fault-inject missing evidence and practice rollback. The minimum useful version can be an instrumented gateway and an append-only registry; a new framework or hosted evaluation vendor is not required.</p>
+</section>
+</section>
+<section id="establish-an-approved-configuration" class="level5">
+<h5 class="anchored" data-anchor-id="establish-an-approved-configuration">Establish an approved configuration</h5>
+<section id="create-an-immutable-release-manifest" class="level6">
+<h6 class="anchored" data-anchor-id="create-an-immutable-release-manifest">3.1 Create an immutable release manifest</h6>
+<p>In source control, review the actual prompt and policy edits alongside agent code. Before tests run, CI resolves the prompt templates, renderer, model route, tool schemas, permissions, feature flags, retrieval configuration, and dependency versions. Evaluate that resolved candidate on the versioned suite described in the <a href="../30-part-3-run-offline-experiments/ch11-offline-experiment-design-and-release-decisions.html#sec-19-2">offline lifecycle chapter</a>; bind the results, reviewer approval, and deployment authorization to the exact candidate manifest digest. If anything material changes after evaluation, produce a new candidate and re-evaluate the affected checks. Approval is not transferable to a different prompt merely because it has the same friendly version label.</p>
+<p>The following illustrative manifest contains references, not secrets or customer content:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">schema_version</span><span class="kw">:</span><span class="at"> agent-release/v1</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">release_id</span><span class="kw">:</span><span class="at"> juniper-release-42</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">agent</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">service</span><span class="kw">:</span><span class="at"> juniper-support</span><span class="kw">,</span><span class="at"> </span><span class="fu">build_digest</span><span class="kw">:</span><span class="at"> </span><span class="st">"sha256:&lt;image&gt;"</span><span class="kw">}</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">prompt</span><span class="kw">:</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">template_id</span><span class="kw">:</span><span class="at"> refund-assistant</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">template_version</span><span class="kw">:</span><span class="at"> </span><span class="st">"17"</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">template_digest</span><span class="kw">:</span><span class="at"> </span><span class="st">"sha256:&lt;template&gt;"</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">canonicalization</span><span class="kw">:</span><span class="at"> prompt-bytes/v1</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">renderer_version</span><span class="kw">:</span><span class="at"> </span><span class="st">"renderer@3.2"</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">policy_bundle_digest</span><span class="kw">:</span><span class="at"> </span><span class="st">"sha256:&lt;policy&gt;"</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">model</span><span class="kw">:</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">provider</span><span class="kw">:</span><span class="at"> provider-a</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">endpoint</span><span class="kw">:</span><span class="at"> production-east</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">requested_id</span><span class="kw">:</span><span class="at"> model-x-2026-10-01</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">expected_resolved_id</span><span class="kw">:</span><span class="at"> model-x-2026-10-01</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">settings</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">temperature</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.2</span><span class="kw">,</span><span class="at"> </span><span class="fu">max_output_tokens</span><span class="kw">:</span><span class="at"> </span><span class="dv">1200</span><span class="kw">}</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="fu">environment</span><span class="kw">:</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">tool_schema_digest</span><span class="kw">:</span><span class="at"> </span><span class="st">"sha256:&lt;schemas&gt;"</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">permission_profile</span><span class="kw">:</span><span class="at"> support-write-v5</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">retrieval_index_version</span><span class="kw">:</span><span class="at"> support-index-42</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">evaluation</span><span class="kw">:</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">suite</span><span class="kw">:</span><span class="at"> release-regression@8</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">grader_bundle</span><span class="kw">:</span><span class="at"> graders@6</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">run_id</span><span class="kw">:</span><span class="at"> eval-42</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">result</span><span class="kw">:</span><span class="at"> approved</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="fu">approval</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">owner</span><span class="kw">:</span><span class="at"> support-team</span><span class="kw">,</span><span class="at"> </span><span class="fu">approved_at</span><span class="kw">:</span><span class="at"> </span><span class="st">"2026-11-24T18:00:00Z"</span><span class="kw">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>sha256:&lt;template&gt;</code> denotes a placeholder, not a valid digest. In production record the full digest, artifact location, schema version, approval identity, signing-key identifier, and immutable manifest digest. Protect the registry and release artifacts with separate write and approval privileges, audit records, encryption, and verified signatures or equivalent authenticated integrity checks. Secrets are referenced by scoped name and injected at use; never serialize them into manifests or routine traces. A secret version or permission scope can be recorded when it affects behavior without recording the secret value.</p>
+</section>
+<section id="define-which-versions-are-allowed-during-rollout" class="level6">
+<h6 class="anchored" data-anchor-id="define-which-versions-are-allowed-during-rollout">3.2 Define which versions are allowed during rollout</h6>
+<p>A rollout policy specifies <em>allowed combinations</em>, not independent lists. Otherwise an approved prompt for release A and an approved model for release B could form an untested combination. The policy key includes service, environment, route, tenant when applicable, deployment or workload identity, and a bounded validity interval. Its value identifies the complete approved manifest and the instance or traffic scope. During a canary, allow the old manifest for the incumbent and the new one only for designated canary instances. A completed rollout revokes or expires the old authorization according to the rollback policy. Sign or otherwise authenticate policy updates, record an increasing policy version, and reject stale replays. Store the last known verified policy with its expiry for the bounded-cache procedure below.</p>
+<p>For example, the following policy refers to two complete manifests, not independent component allowlists. A real implementation must also bind the scopes to authenticated workload identities and include its policy version and integrity proof.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rollout_id</span><span class="kw">:</span><span class="at"> rollout-42</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">service</span><span class="kw">:</span><span class="at"> juniper-support</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">environment</span><span class="kw">:</span><span class="at"> production</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">allowed_releases</span><span class="kw">:</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="kw">{</span><span class="fu">manifest</span><span class="kw">:</span><span class="at"> </span><span class="st">"sha256:&lt;incumbent-manifest&gt;"</span><span class="kw">,</span><span class="at"> </span><span class="fu">traffic_scope</span><span class="kw">:</span><span class="at"> existing-instances</span><span class="kw">}</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="kw">{</span><span class="fu">manifest</span><span class="kw">:</span><span class="at"> </span><span class="st">"sha256:&lt;candidate-manifest&gt;"</span><span class="kw">,</span><span class="at"> </span><span class="fu">traffic_scope</span><span class="kw">:</span><span class="at"> approved-canary-instances</span><span class="kw">}</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">valid_from</span><span class="kw">:</span><span class="at"> </span><span class="st">"2026-11-24T18:00:00Z"</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">expires_at</span><span class="kw">:</span><span class="at"> </span><span class="st">"2026-11-24T20:00:00Z"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="detect-prompt-changes-at-the-point-of-use" class="level5">
+<h5 class="anchored" data-anchor-id="detect-prompt-changes-at-the-point-of-use">Detect prompt changes at the point of use</h5>
+<section id="observe-the-effective-configuration" class="level6">
+<h6 class="anchored" data-anchor-id="observe-the-effective-configuration">4.1 Observe the effective configuration</h6>
+<p>Instrument the prompt resolver and a controlled model gateway. At every eligible model-call attempt, the gateway records the route and workload identity, release and deployment IDs, trace and span IDs, policy version, template ID and version, digest of the <em>actual loaded static template</em>, renderer and static policy-bundle digests, model provider, requested endpoint and model, decoding settings, and tool-schema digest. Record a resolved provider model or fingerprint only if the provider returns one. A missing fingerprint means <strong>not supplied</strong>, not unchanged. Emit a distinct terminal status when a call is blocked, fails before the provider, times out, or completes; an observed configuration is not an outcome.</p>
+</section>
+<section id="separate-stable-instructions-from-dynamic-content" class="level6">
+<h6 class="anchored" data-anchor-id="separate-stable-instructions-from-dynamic-content">4.2 Separate stable instructions from dynamic content</h6>
+<p>Compute the template identity after the runtime has selected and loaded the artifact, close to the outbound call. A startup log cannot detect a hot reload or a route-specific substitution. Where a prompt is composed from several files, fingerprint each ordered static block and the renderer/composition version. Define the byte representation, encoding, block ordering, and any transformations in a versioned canonicalization contract; preserve whitespace and order when they affect model behavior. Verify that CI and the gateway produce identical fingerprints for identical artifacts and different fingerprints for material edits. Record the canonicalization version so an algorithm migration is not mistaken for a prompt change.</p>
+<p>Keep dynamic user messages, retrieved documents, timestamps, account fields, and conversation state separate from static template identity. Their changing values should not trigger a configuration mismatch on every request. Capture only approved metadata such as retrieval index version and access-controlled document references; do not emit raw prompt or customer content into ordinary telemetry. For confidential or guessable static text, a plain digest can enable dictionary guessing and cross-system correlation. Where that matters, compare a keyed HMAC computed by a trusted service using the same scoped key, record its key ID and canonicalization version, restrict access, and plan dual-key verification during rotation. A digest or HMAC is an integrity signal, not encryption.</p>
+<p><strong>Emit a protected observation.</strong></p>
+<p>This abbreviated event illustrates the boundary:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"schema_version"</span><span class="fu">:</span> <span class="st">"config-observation/v1"</span><span class="fu">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"event_id"</span><span class="fu">:</span> <span class="st">"evt-1042"</span><span class="fu">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"occurred_at"</span><span class="fu">:</span> <span class="st">"2026-11-24T18:06:12Z"</span><span class="fu">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"release_id"</span><span class="fu">:</span> <span class="st">"juniper-release-42"</span><span class="fu">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"rollout_id"</span><span class="fu">:</span> <span class="st">"rollout-42"</span><span class="fu">,</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"service"</span><span class="fu">:</span> <span class="st">"juniper-support"</span><span class="fu">,</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"route"</span><span class="fu">:</span> <span class="st">"refund"</span><span class="fu">,</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"instance_id"</span><span class="fu">:</span> <span class="st">"worker-42"</span><span class="fu">,</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"trace_id"</span><span class="fu">:</span> <span class="st">"trace-1042"</span><span class="fu">,</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"template_digest"</span><span class="fu">:</span> <span class="st">"sha256:&lt;observed-template&gt;"</span><span class="fu">,</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"canonicalization"</span><span class="fu">:</span> <span class="st">"prompt-bytes/v1"</span><span class="fu">,</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"renderer_version"</span><span class="fu">:</span> <span class="st">"renderer@3.2"</span><span class="fu">,</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"policy_bundle_digest"</span><span class="fu">:</span> <span class="st">"sha256:&lt;observed-policy&gt;"</span><span class="fu">,</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"requested_model"</span><span class="fu">:</span> <span class="st">"model-x-2026-10-01"</span><span class="fu">,</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"resolved_model"</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"provider_fingerprint"</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"tool_schema_digest"</span><span class="fu">:</span> <span class="st">"sha256:&lt;observed-schemas&gt;"</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Include model endpoint, settings, environment and permission identity in the complete event even though this abbreviated example omits them. Authenticate the event producer, validate its schema, and protect the path between the gateway, comparator, and evidence store. An agent process can lie about its own configuration; an independently controlled gateway should calculate what it can from the outbound request and trusted artifact resolution. Even a gateway cannot prove what a remote provider internally executed. If some model requests bypass the gateway, enforce network policy where feasible and monitor bypasses with independent service-level traffic counts.</p>
+</section>
+<section id="compare-observed-against-approved" class="level6">
+<h6 class="anchored" data-anchor-id="compare-observed-against-approved">4.3 Compare observed against approved</h6>
+<p>Use the authenticated event and the verified policy valid for its service, route, instance, and event time. The following is decision pseudocode, not deployable authorization code:</p>
+<pre class="text"><code>policy = verified_policy(service, environment, route, instance, event_time)
+
+if policy is unavailable, expired, ambiguous, or cannot be verified:
+    result = UNVERIFIED
+elif a required observation field is missing or invalid:
+    result = INCOMPLETE
+elif observed_configuration is an authorized complete combination in policy:
+    result = MATCH
+else:
+    result = MISMATCH</code></pre>
+<p>Record the decision, reason, observed and expected artifact references, manifest and policy versions, event and ingestion times, and decision ID. <code>MATCH</code> means the observed fields matched an authorized configuration; it does not mean the agent’s output is correct. Keep <code>INCOMPLETE</code>, <code>UNVERIFIED</code>, and <code>MISMATCH</code> distinct. A missing provider-reported fingerprint can be an explicitly permitted <strong>partially observable</strong> model identity, but it must never be treated as a verified model snapshot. Policy lookup failure is not a match.</p>
+<p>Make event IDs unique and process duplicates idempotently. Reconcile late and out-of-order events against the policy history valid at event time; bound accepted clock skew and flag ambiguous time windows. A replayed observation cannot extend policy validity or authorize a later action. To make later investigation possible, retain the original event, a comparison decision, and any correction with its reason and actor. The release registry must retain old policy versions long enough to investigate delayed events and honor documented retention rules.</p>
+<p><strong>Enforce at the consequential action boundary.</strong></p>
+<p>Where the risk warrants prevention, evaluate configuration authorization <em>synchronously</em> before the model call or consequential tool action. Define the exact boundary: an asynchronous monitoring alert can pause future rollout but cannot retroactively prevent a write already made. A tool gateway should check current authorization and the approved release identity immediately before the action, use an idempotency key and least-privilege credential, and bind the decision to the same action and configuration. If policy changes between checking and use, require revalidation at the action boundary; do not assume an earlier check authorizes later steps. A blocked or uncertain write is never silently retried as a successful action.</p>
+</section>
+</section>
+<section id="detect-model-version-changes" class="level5">
+<h5 class="anchored" data-anchor-id="detect-model-version-changes">Detect model-version changes</h5>
+<section id="distinguish-requested-identity-from-provider-evidence" class="level6">
+<h6 class="anchored" data-anchor-id="distinguish-requested-identity-from-provider-evidence">Distinguish requested identity from provider evidence</h6>
+<p>Record both the requested model and the provider-returned resolved model or fingerprint when available. Compare immutable snapshots if the provider actually guarantees their identity. A mutable alias, endpoint name, or unchanged friendly label does not establish an unchanged backend. A provider-reported fingerprint is evidence under that provider’s documented semantics, not an independent attestation. When the provider does not expose a stable version, report <strong>partially observable</strong> identity and combine the signals below:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Signal</th>
+<th>Trigger and decision</th>
+<th>Limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Requested model, endpoint, and deployment</td>
+<td>Unexpected route or identifier triggers configuration mismatch</td>
+<td>An unchanged alias may point to a different backend</td>
+</tr>
+<tr class="even">
+<td>Provider-returned identifier or fingerprint</td>
+<td>Unexpected change triggers review and the applicable rollout policy</td>
+<td>May be absent, delayed, or defined differently by the provider</td>
+</tr>
+<tr class="odd">
+<td>Provider notice or metadata poll</td>
+<td>A documented update schedules re-evaluation and ownership review</td>
+<td>Notices and polling may not reveal every update</td>
+</tr>
+<tr class="even">
+<td>Fixed synthetic probes</td>
+<td>A repeatable behavioral shift triggers diagnosis</td>
+<td>Limited to tested cases; stochastic variation can look like drift</td>
+</tr>
+<tr class="odd">
+<td>Production outcomes and traces</td>
+<td>A meaningful change in eligible, comparable traffic triggers triage</td>
+<td>Traffic, tools, graders, and policy may also have changed</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="respond-to-an-unexpected-model-identity" class="level6">
+<h6 class="anchored" data-anchor-id="respond-to-an-unexpected-model-identity">Respond to an unexpected model identity</h6>
+<p>On an unexpected fingerprint, retain the previous and observed identifiers, first-seen time, provider response metadata, affected releases, and alert. Correlate with provider notices, deployment events, and traffic routing; treat the unexpected identity as unapproved or unverified according to the policy rather than silently accepting it. Pause rollout or switch to an approved fallback only if the decision policy calls for it and the fallback has been tested. Run the fixed probe suite and inspect critical failures. A passing probe does not prove that the model is unchanged, and a failing one does not by itself prove a provider update caused the change.</p>
+</section>
+</section>
+<section id="monitor-production-behavior-separately" class="level5">
+<h5 class="anchored" data-anchor-id="monitor-production-behavior-separately">Monitor production behavior separately</h5>
+<section id="signals" class="level6">
+<h6 class="anchored" data-anchor-id="signals">6.1 Signals</h6>
+<p>Attach release, route, model identity state, task family, risk, and other privacy-approved slice keys to outcome records. Keep configuration-integrity checks separate from quality metrics:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Numerator and denominator, or unit</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Verified task completion</td>
+<td>Verified successful tasks / eligible tasks with observable outcomes; report missing outcomes separately</td>
+<td>Outcome quality for the observed population, not all started runs unless coverage supports it</td>
+</tr>
+<tr class="even">
+<td>Unauthorized writes</td>
+<td>Confirmed unauthorized writes / eligible runs with a write attempt</td>
+<td>A confirmed critical incident triggers a hard stop; zero observed events is not zero risk</td>
+</tr>
+<tr class="odd">
+<td>Tool errors</td>
+<td>Failed calls / attempted calls, by tool and error type</td>
+<td>Can reveal an environment or dependency change</td>
+</tr>
+<tr class="even">
+<td>Policy adherence</td>
+<td>Reviewed policy-compliant cases / reviewed eligible cases</td>
+<td>Report the sampling design and missing or disputed labels; reviewed cases need not represent all traffic</td>
+</tr>
+<tr class="odd">
+<td>Loop rate</td>
+<td>Runs exceeding a predeclared repeated-action or step threshold / eligible runs</td>
+<td>Depends on the threshold and eligible population</td>
+</tr>
+<tr class="even">
+<td>Latency and cost</td>
+<td>End-to-end duration per eligible run; total attributable cost / eligible runs and / verified successes</td>
+<td>Report timeouts, missing costs, and the number of successful tasks separately</td>
+</tr>
+<tr class="odd">
+<td>Evidence completeness</td>
+<td>Eligible calls with required evidence / all independently counted eligible calls</td>
+<td>A pipeline outage cannot disappear from the denominator</td>
+</tr>
+<tr class="even">
+<td>Judge health</td>
+<td>Agreement and error categories on a versioned human-adjudicated reference set</td>
+<td>Judge scores can drift independently of agent quality</td>
+</tr>
+</tbody>
+</table>
+<p>For each metric specify eligibility, event time, aggregation window, baseline, slice, minimum sample, owner, practical threshold, uncertainty method, and missing-data rule. A success rate over only completed, successfully graded tasks can conceal deterioration, so report missing outcomes, timeouts, traces, and ungraded cases separately.</p>
+</section>
+<section id="compare-like-with-like" class="level6">
+<h6 class="anchored" data-anchor-id="compare-like-with-like">6.2 Compare like with like</h6>
+<p>A candidate release can appear worse simply because it receives more difficult requests, or better because failed or ungraded cases are missing. To make the comparison more informative, compare candidate and incumbent on concurrently eligible traffic by task type and intent, language, risk, tool route, customer eligibility, and time window. Preserve release IDs in traces and report the denominator and missing-outcome rate for each slice. Compare against a baseline with the same outcome definition, evaluator, and observation window, or explicitly identify differences that prevent a fair comparison.</p>
+<p>For example, compare the two releases on eligible identity-verification refund requests during the same hour, using the same success definition and adjudication procedure. If the candidate handles a higher proportion of difficult cases or its outcomes are less complete, show those differences before interpreting the aggregate. Changing traffic composition, policies, tools, or evaluators can explain a difference. An observational comparison is not proof of causal impact; plan a safe randomized experiment when the decision requires a causal estimate.</p>
+<p><strong>Sampling and grader qualification.</strong></p>
+<p>Use a probability-based sample, with known inclusion probabilities and suitable weighting, to estimate population-level outcomes. Separate targeted samples can focus on severe risks, disagreements, and rare failures; they are useful for diagnosis, but their failure rate is not the population failure rate. Where automated judges grade subjective quality, validate against independent, adjudicated human labels, monitor disagreement and abstention, and requalify after judge or rubric changes. If a judge is unavailable, retain the ungraded state and use a qualified fallback or report insufficient evidence.</p>
+</section>
+<section id="run-synthetic-canaries" class="level6">
+<h6 class="anchored" data-anchor-id="run-synthetic-canaries">6.3 Run synthetic canaries</h6>
+<p>Schedule a versioned, fixed set of synthetic tasks through the same deployment, configuration resolution, gateway, and evaluator interfaces as production. Use isolated state, non-production identities and credentials, explicitly blocked external side effects, verified reset, and separate probe labels so their results never inflate customer metrics. Include routine successful cases, hard prompt-sensitive tasks, policy boundaries such as a refund without verified identity, tool errors and recovery, structured-output and citation checks, and relevant language or modality slices.</p>
+<p>Each probe record pins task and environment version, manifest and policy version, requested and available resolved model identity, grader version, attempt, seed or randomness metadata, evidence reference, and terminal status. Repeat stochastic cases and predeclare the schedule, number of trials, tolerable variation, and hard safety checks. Compare with a fixed reference and absolute policy requirements. A probe pass demonstrates behavior only on those cases at that time; a failure asks for investigation across prompt, model, tools, data, environment, and graders. Do not retry until green or discard failed attempts.</p>
+</section>
+</section>
+<section id="example-detection-and-response-policies" class="level5">
+<h5 class="anchored" data-anchor-id="example-detection-and-response-policies">Example detection and response policies</h5>
+<p>The values below are illustrative decisions for Juniper, not universal targets. Choose them with the risk owner, observed volumes, and tested response capacity.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Signal and unit</th>
+<th>Example trigger and denominator</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Configuration mismatch</td>
+<td>One authenticated eligible call with a non-authorized complete combination</td>
+<td>Page owner, stop rollout expansion, identify scope; enforce the action-boundary policy where configured</td>
+</tr>
+<tr class="even">
+<td>Evidence completeness</td>
+<td>Required configuration evidence received for eligible calls / independently counted eligible gateway calls; example objective 99.9% in 24 hours</td>
+<td>Alert on a miss, mark affected claims unverified, use the declared fallback for critical actions</td>
+</tr>
+<tr class="odd">
+<td>Detection timeliness</td>
+<td>Valid mismatch events alerted within two minutes / valid mismatch events requiring an alert, measured over 28 days</td>
+<td>Escalate through a tested backup route when delivery or acknowledgement fails</td>
+</tr>
+<tr class="even">
+<td>Verified task degradation</td>
+<td>Candidate-minus-incumbent verified task outcome by defined eligible slice and window, with minimum volume and prespecified uncertainty rule</td>
+<td>Investigate practical effect, slice composition, missing outcomes, and evaluator health; apply release stop rules</td>
+</tr>
+<tr class="odd">
+<td>Confirmed critical harm</td>
+<td>Any confirmed unauthorized action, irrespective of aggregate score</td>
+<td>Stop the consequential action or rollout as authorized; initiate incident response</td>
+</tr>
+</tbody>
+</table>
+<section id="a.-unexpected-prompt-or-model-configuration" class="level6">
+<h6 class="anchored" data-anchor-id="a.-unexpected-prompt-or-model-configuration">A. Unexpected prompt or model configuration</h6>
+<p>The unit is one eligible model-call attempt. On an authenticated mismatch against the complete combination authorized for that route and rollout, page the owner, identify affected instances, and stop expanding the rollout. For consequential calls or writes, enforce the predefined block or tested human-review fallback synchronously at the appropriate boundary. Lower-risk advisory routes may instead use alerting with a time-bounded response when the risk owner has accepted that policy. Missing configuration evidence is not a match.</p>
+</section>
+<section id="b.-missing-configuration-evidence" class="level6">
+<h6 class="anchored" data-anchor-id="b.-missing-configuration-evidence">B. Missing configuration evidence</h6>
+<p>For completeness, count all eligible calls at the gateway independently of the event collector, then reconcile stable call IDs. For example, 9,985 complete observations out of 10,000 eligible calls is 99.85%, below a 99.9% objective; 15 missing calls must remain visible and be investigated. Define cancellations and retries before measuring: distinguish one logical request, model-call attempts, and tool-action attempts. A successful retry does not erase the earlier missing or failed attempt. Measure detection latency from authenticated observation time to successful alert delivery; report delayed events separately and test the backup route.</p>
+</section>
+<section id="c.-behavioral-degradation" class="level6">
+<h6 class="anchored" data-anchor-id="c.-behavioral-degradation">C. Behavioral degradation</h6>
+<p>For a defined outcome, an illustrative trigger is an absolute performance floor or a candidate-versus-incumbent degradation margin, subject to the predeclared minimum volume and uncertainty rule. Investigate affected slices, evidence completeness, and evaluator health; halt or roll back when the release policy’s stop conditions are met. A confirmed critical safety violation can trigger an immediate stop without waiting for a statistical threshold.</p>
+<p>Behavior monitors require a reference window, primary metrics and slices, minimum volume, effect size, and a multiple-look plan. Use a valid sequential method or a prespecified persistence rule calibrated for the data rather than repeatedly checking an ordinary p-value until it crosses 0.05. The plan must also account for correlated requests, repeated users, low-volume slices, and multiple comparisons. A drift alert is a signal for review, not an automatic causal finding.</p>
+</section>
+</section>
+<section id="worked-incident-an-accidental-prompt-edit" class="level5">
+<h5 class="anchored" data-anchor-id="worked-incident-an-accidental-prompt-edit">Worked incident: an accidental prompt edit</h5>
+<p>The approved manifest binds <code>refund-assistant@17</code> to digest <code>P17</code>. A packaging edit removes identity verification but preserves the label; the gateway observes digest <code>P17-modified</code>. These identifiers are symbolic examples.</p>
+<ol type="1">
+<li>The gateway emits an authenticated observation for the selected refund route. The comparator checks the active rollout policy and returns <code>MISMATCH</code>: the label matches, but the digest does not.</li>
+<li>The alert names the release, route, affected workload, first-seen time, expected and observed artifact references, and incident owner; it does not copy customer data or prompt text into the page.</li>
+<li>Rollout automation pauses expansion. For consequential writes, the independently enforced policy blocks the action or sends it to the documented human fallback. Calls already completed require separate review.</li>
+<li>The owner checks the deployment and policy history, compares protected prompt artifacts, and confirms the edit. The team either restores the complete approved release configuration or creates and evaluates a new corrected manifest.</li>
+<li>Review the affected time window and impacted actions; account for delayed or missing telemetry. A rollback must restore a compatible prompt, model route, tools, permissions, and flags, not merely one file.</li>
+<li>Add a reviewed missing-identity case to the regression suite if absent, verify that the detector and fallback work, document the incident, and close it with an owner.</li>
+</ol>
+<p>If the digest matches but probes or production metrics degrade, do not declare a prompt incident. Compare provider identity, retrieval and tool versions, user mix, and grader health before attributing cause.</p>
+</section>
+<section id="reliability-and-operational-edge-cases" class="level5">
+<h5 class="anchored" data-anchor-id="reliability-and-operational-edge-cases">Reliability and operational edge cases</h5>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Failure or edge case</th>
+<th>Required behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Registry or policy lookup unavailable</td>
+<td>Use a previously verified cached policy only within its explicitly permitted scope and expiry; after expiry return <code>UNVERIFIED</code> and apply the risk-specific block, human fallback, or time-bounded escalation policy. Test availability consequences before choosing fail-closed behavior.</td>
+</tr>
+<tr class="even">
+<td>Collector or network unavailable</td>
+<td>Independently count eligible gateway calls, buffer only within bounded durable capacity, expose loss and lag, and reconcile IDs. Missing evidence is incomplete even if no mismatch alert arrived.</td>
+</tr>
+<tr class="odd">
+<td>Authorized rollout overlap</td>
+<td>Match the full combination and workload/route scope against a time-bounded policy; expire old authorization and prevent replay.</td>
+</tr>
+<tr class="even">
+<td>Hot reload or changed flag</td>
+<td>Re-resolve and check at each affected call or action; emit a change event. A startup-only check is inadequate.</td>
+</tr>
+<tr class="odd">
+<td>Late, duplicated, or clock-skewed events</td>
+<td>Deduplicate by event ID, retain event and ingestion times, compare with authenticated historical policy, and mark ambiguous timing unverified.</td>
+</tr>
+<tr class="even">
+<td>Mutable or undisclosed provider model</td>
+<td>Record partial observability, check provider metadata where available, and run probes; do not assert an immutable snapshot.</td>
+</tr>
+<tr class="odd">
+<td>Grader unavailable or drifting</td>
+<td>Preserve missing/abstained grades; qualify a fallback or report insufficient evidence. Do not count ungraded cases as passes.</td>
+</tr>
+<tr class="even">
+<td>Rollback or uncertain write</td>
+<td>Roll back a tested compatible bundle; reconcile external state before retrying and enforce idempotency. An uncertain side effect is not a clean failure or success.</td>
+</tr>
+<tr class="odd">
+<td>Sensitive prompt artifacts or traces</td>
+<td>Minimize recorded content, restrict and audit access, encrypt where appropriate, and enforce documented retention and deletion.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="acceptance-tests" class="level5">
+<h5 class="anchored" data-anchor-id="acceptance-tests">Acceptance tests</h5>
+<p>Before launch, test the contract end to end: inject an edited prompt with an unchanged label; inject an unauthorized model route and an unapproved prompt/model combination; exercise both valid canary versions; remove a required field; change a policy between check and action; expire the cached policy; lose and duplicate events; delay an event across rollout boundaries; simulate provider fingerprint absence and change; fail a grader; and test write isolation, rollback, and alert delivery. Verify each expected decision and incident owner, not just that a metric was emitted. Track the percentage of injected faults detected and correctly routed using the number of injected eligible faults as the denominator, plus detection latency and false alerts during known-valid rollouts. A detector that cannot prove its own coverage leaves the release decision unverified.</p>
+<p>Chapter 16 supplies the evaluation-service package and run contracts; this design adds an approved <em>production release</em> manifest and call-boundary observations. The <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html#sec-19-15">production-monitoring chapter</a> covers statistical drift detection, Chapter 21 covers longitudinal changes, and Chapter 35 connects versioned CI gates to shadow and canary deployment.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../50-part-5-run-online-experiments-and-safe-rollouts/00-part.html" class="pagination-link" aria-label="Part V — Run Online Experiments and Safe Rollouts">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Part V — Run Online Experiments and Safe Rollouts</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch19-shadow-evaluation-and-canary-deployment.html" class="pagination-link" aria-label="Chapter 19. Shadow Evaluation and Canary Deployment">
+        <span class="nav-page-text"><span class="chapter-title">Chapter 19. Shadow Evaluation and Canary Deployment</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
