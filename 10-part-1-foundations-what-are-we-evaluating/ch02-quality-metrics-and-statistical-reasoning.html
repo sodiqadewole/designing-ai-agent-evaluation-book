@@ -623,13 +623,16 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="ch-03">A Taxonomy of Agent Quality</h2>
 <p>At Harbor &amp; Pine’s launch review, the support lead sees that Juniper resolves most tickets and recommends launch. Security points to refunds on ineligible orders and recommends a hold, while Finance sees a low cost per resolution and asks to move quickly. Each person has a valid concern, yet the team has no shared way to compare the evidence or decide which failures cannot be traded away.</p>
 <p>The disagreement is not a reason to search for a single all-purpose score. Instead, it shows why agent quality has several dimensions, each connected to a different decision. This chapter introduces six, shows how each can fail, and brings them together in a scorecard with explicit thresholds and owners.</p>
-<p><strong>After this section you will be able to:</strong></p>
+<p><strong>After this chapter you will be able to:</strong></p>
 <ul>
 <li>name six quality dimensions and give one metric for each;</li>
 <li>explain why a high success rate can coexist with an unacceptable safety, reliability or trust profile;</li>
 <li>measure robustness by perturbing inputs, and report it per perturbation;</li>
 <li>compute calibration error and say what it means for users;</li>
-<li>build a scorecard with explicit gates, and map each dimension to the stakeholder who owns it.</li>
+<li>build a scorecard with explicit gates, and map each dimension to the stakeholder who owns it;</li>
+<li>distinguish metric validity from reliability and identify sources of variation;</li>
+<li>design paired comparisons, build confidence intervals that respect repeated runs, and interpret uncertainty and p-values;</li>
+<li>plan sample size around a meaningful effect and recognize misleading aggregation choices.</li>
 </ul>
 <p><em>Illustrative material.</em> Harbor &amp; Pine, Juniper, and the lab data are fictional. A simulator supplies the outcomes; its error rates, prices, and latency assumptions exist only to demonstrate the calculations.</p>
 <section id="sec-2-1" class="level3">
@@ -785,22 +788,13 @@ window.Quarto = {
 </tbody>
 </table>
 <p><em>The thresholds above are illustrative, for Juniper’s lab. Yours should come from your own risk and cost tolerance.</em></p>
-<p>The gates are fictional; in practice, set them from policy, user impact, and operating constraints before reviewing candidate results. The lab calculates a scorecard and shows which gates fail, while the table illustrates possible owners. The lab itself does not implement routing to those owners.</p>
+<p>The gates are fictional; in practice, set them from policy, user impact, and operating constraints before reviewing candidate results. The lab calculates a scorecard and shows which gates fail, while the table illustrates possible owners. The lab itself does not implement routing to those owners. Even with that scorecard agreed, the team still needs to know how much confidence to place in the measured values and any changes between versions.</p>
 </section>
 </section>
 <section id="ch-04" class="level2">
 <h2 class="anchored" data-anchor-id="ch-04">Measurement Fundamentals for Stochastic Systems</h2>
 <p>Once the team agrees what to measure, another question follows: how much confidence should it place in a reported change? Harbor &amp; Pine compares Juniper’s current prompt with a candidate. The old version scores 76% and the new one scores 79%, so Product calls this a three-point gain. Engineering notes that the test tasks differed, Applied Science asks whether the model seed changed, and the support lead wants to know whether the gain matters to customers.</p>
 <p>Each concern is relevant because the score is an estimate from sampled tasks and runs, and a difference between two estimates is not automatically a difference caused by the prompt. The sections that follow develop a fair comparison, quantify uncertainty, and ask whether the evidence supports the next decision.</p>
-<p><strong>After this section you will be able to:</strong></p>
-<ul>
-<li>distinguish whether a metric measures the intended quality from whether it measures it consistently;</li>
-<li>identify task, run, seed, prompt and grader sources of variation;</li>
-<li>build a confidence interval that respects repeated runs on the same task;</li>
-<li>design a paired comparison and interpret an interval and a p-value without overstating either;</li>
-<li>plan sample size around a minimum effect that matters to users;</li>
-<li>recognize aggregation choices that reverse a ranking or reward the wrong behavior.</li>
-</ul>
 <p><em>Illustrative material.</em> A small simulator generates the Juniper experiments. The examples demonstrate measurement methods; they do not estimate model performance.</p>
 <section id="sec-2-8" class="level3">
 <h3 class="anchored" data-anchor-id="sec-2-8">2.8 Validity and reliability of a metric</h3>
@@ -970,10 +964,7 @@ window.Quarto = {
 <li>Check calibration when confidence controls escalation or other user-facing decisions.</li>
 <li>Give each scorecard gate an owner and decide what happens when it fails.</li>
 </ul>
-<div class="pm-box">
-<p><strong>For product managers.</strong> Ask for one page listing each quality dimension, its measured value, denominator, release threshold, and owner. Confirm that thresholds were set before results were reviewed and that safety uses the relevant risk slice.</p>
-</div>
-<p>The second half asks how confidently the team can interpret those measurements and compare a candidate with a baseline:</p>
+<p>The scorecard is useful only when the team can also interpret its measurements and compare a candidate with a baseline:</p>
 <ul>
 <li>Validity asks whether a metric measures the intended construct; reliability asks whether it measures consistently.</li>
 <li>Evaluation uncertainty has several sources: tasks, runs, seeds, prompts, graders and the environment.</li>
@@ -985,7 +976,7 @@ window.Quarto = {
 <li>A leaderboard result is conditional on its benchmark, harness, grader, sample and cost.</li>
 </ul>
 <div class="pm-box">
-<p><strong>For product managers.</strong> Before approving an A/B or release comparison, ask: (1) Were the same tasks used? (2) What is the unit behind the interval? (3) What change is large enough to matter? (4) Which slices regressed? (5) Did we include timeouts and safety failures in the denominator? (6) Was the decision threshold set before the results?</p>
+<p><strong>For product managers.</strong> Ask for one page listing each quality dimension, its measured value, denominator, release threshold, and owner. Before approving a comparison, check whether the same tasks were used, what unit underlies the interval, what change is large enough to matter, and which slices regressed. Confirm that thresholds were set before reviewing results, that safety uses the relevant risk slice, and that timeouts and safety failures are included in the denominator.</p>
 </div>
 </section>
 <section id="hands-on-labs-python" class="level3 unnumbered toc-skip">

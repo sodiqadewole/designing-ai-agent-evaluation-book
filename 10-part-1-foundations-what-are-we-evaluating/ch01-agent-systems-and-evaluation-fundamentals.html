@@ -625,13 +625,15 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="ch-01">Why Agent Evaluation Is Different</h2>
 <p>Harbor &amp; Pine, a fictional outdoor-gear retailer, is preparing to launch Juniper, a support agent that can look up orders, issue refunds, and hand cases to a person. On a pre-launch set, it completes about 80% of the tasks. Two weeks after launch, however, the support lead discovers that the same refund request sometimes succeeds and sometimes receives a polite refusal. The score was calculated correctly; it simply did not describe how reliably Juniper handled a repeated request.</p>
 <p>That distinction is easy to miss when a team grades one answer at a time. Because an agent can choose actions, call tools, and change state, a convincing response is only part of the evidence. This chapter follows Juniper from an individual run through repeated trials and an evaluation loop, showing how each view answers a different question about whether the system is ready to use.</p>
-<p><strong>After this section you will be able to:</strong></p>
+<p><strong>After this chapter you will be able to:</strong></p>
 <ul>
 <li>explain how evaluating an agent differs from evaluating a model or a chat application;</li>
 <li>name the main quality dimensions and say which ones a single pass rate hides;</li>
 <li>distinguish <em>pass@k</em> from <em>pass^k</em> and compute both;</li>
 <li>describe the eval-driven development loop;</li>
-<li>run a small evaluation in Python with two frameworks, Inspect AI and DeepEval.</li>
+<li>run a small evaluation in Python with two frameworks, Inspect AI and DeepEval;</li>
+<li>describe the agent loop, its tools, context, guardrails and possible failures;</li>
+<li>choose evaluation surfaces, identify the trace evidence they need, and find the chapters relevant to a particular system.</li>
 </ul>
 <p><em>Illustrative material.</em> Harbor &amp; Pine, Juniper and the data in this chapter are fictional (see the case-study list in section 1.6). The failure stories are composites, not reports of real incidents.</p>
 <section id="sec-1-1" class="level3">
@@ -844,22 +846,13 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>All datasets are fictional. Juniper’s <code>support_v0</code> set, for example, contains 20 invented support tasks, each with an expected action such as <code>issue_refund(order=HP-1004)</code>; its results teach the mechanics rather than estimate the performance of a deployed support agent. With those examples in mind, we can look more closely at the machinery that produces the evidence.</p>
+<p>All datasets are fictional. Juniper’s <code>support_v0</code> set, for example, contains 20 invented support tasks, each with an expected action such as <code>issue_refund(order=HP-1004)</code>; its results teach the mechanics rather than estimate the performance of a deployed support agent. We have named the surfaces an evaluation can inspect; next, we will look inside an agent to see how those surfaces produce evidence and where that evidence can be missing.</p>
 </section>
 </section>
 <section id="ch-02" class="level2">
 <h2 class="anchored" data-anchor-id="ch-02">Anatomy of an Agent, for Evaluators</h2>
 <p>Harbor &amp; Pine’s support lead reviews a complaint: “Juniper said the refund was done. Why did it refund the wrong order?” Although the transcript sounds correct, the trace reveals a crucial earlier step: Juniper passed the wrong order ID to the refund tool.</p>
-<p>To investigate a failure like this, we need to know what the agent can observe, what it can change, and which of those events the trace records. This section builds that picture from the evaluator’s perspective; the second lab then connects the concepts to a runnable agent, an actual tool call, and a state change in a synthetic environment.</p>
-<p><strong>After this section you will be able to:</strong></p>
-<ul>
-<li>describe the agent loop and say what each step can get wrong;</li>
-<li>explain where tools, MCP servers, memory, retrieval and guardrails sit, and what to test at each;</li>
-<li>name the four evaluation surfaces (outcome, trajectory, component, environment state) and choose among them;</li>
-<li>read a trace and know which spans and attributes you need for evaluation;</li>
-<li>route a system (chatbot, RAG, tool-using, coding, autonomous, multi-agent) to the chapters that matter for it.</li>
-</ul>
-<p><em>Illustrative material.</em> Harbor &amp; Pine, Juniper and the order data are fictional. The agent in the lab is driven by a simulator, not a real model (see the lab).</p>
+<p>To investigate a failure like this, we need to know what the agent can observe, what it can change, and which of those events the trace records. This section builds that picture from the evaluator’s perspective, then revisits the four surfaces with those details in view. The second lab connects the concepts to a runnable agent, a tool call, and a state change in a synthetic environment; a simulator, not a real model, drives the agent.</p>
 <section id="sec-1-7" class="level3">
 <h3 class="anchored" data-anchor-id="sec-1-7">1.7 The agent loop: plan, act, observe, reflect</h3>
 <p>Many agents follow a loop: they read instructions and context, choose an action, receive an observation, and then continue or stop. When that action is a tool call, the environment’s response becomes context for the next decision, so an error in one step can influence what follows. ReAct is one influential formulation of this interleaving of reasoning and action <span class="citation" data-cites="yao2023react"><a href="#ref-yao2023react" role="doc-biblioref">[4]</a></span>.</p>
@@ -1070,10 +1063,7 @@ window.Quarto = {
 <li>Use pass@k when a successful attempt can be selected; use pass^k when each autonomous run must succeed.</li>
 <li>Keep the task contract and regression cases alongside the implementation, then feed verified production failures back into the suite.</li>
 </ul>
-<div class="pm-box">
-<p><strong>For product managers.</strong> Before launch, ask how many times each task was run, which reliability measure matches real use, which quality dimensions remain unmeasured, and who will turn a verified production failure into a regression case.</p>
-</div>
-<p>The agent’s internal architecture determines which evidence is available and which controls need their own tests:</p>
+<p>Those principles depend on the agent’s architecture, which determines what evidence is available and which controls need their own tests:</p>
 <ul>
 <li>Agents run a loop of plan, act, observe and stop. Each step has its own failure modes.</li>
 <li>Tools split into read tools and write tools. Write tools change the environment, which makes state the ground truth for what happened.</li>
@@ -1084,7 +1074,7 @@ window.Quarto = {
 <li>Record traces with enough detail to re-grade runs later.</li>
 </ul>
 <div class="pm-box">
-<p><strong>For product managers.</strong> Ask your team: (1) Which tools can change something, and how do we check the result in the system of record? (2) Which surfaces does our current eval grade? (3) Are traces stored with tool arguments and an environment snapshot? (4) Which controls are on during evaluation, and what happens when they are off?</p>
+<p><strong>For product managers.</strong> Before launch, ask how many times each task was run, which reliability measure matches real use, and which quality dimensions remain unmeasured. Ask, too, which tools can change state and how the team checks the system of record; which surfaces the evaluation grades; whether traces contain tool arguments and an environment snapshot; which controls are enabled and what happens when they are off; and who will turn a verified production failure into a regression case.</p>
 </div>
 </section>
 <section id="hands-on-labs-python" class="level3 unnumbered toc-skip">

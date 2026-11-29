@@ -486,8 +486,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#sec-19-6" id="toc-sec-19-6" class="nav-link active" data-scroll-target="#sec-19-6">19.1 Canaries</a></li>
-  <li><a href="#sec-19-7" id="toc-sec-19-7" class="nav-link" data-scroll-target="#sec-19-7">19.2 Shadow traffic</a></li>
+  <li><a href="#sec-19-7" id="toc-sec-19-7" class="nav-link active" data-scroll-target="#sec-19-7">19.1 Shadow traffic</a></li>
+  <li><a href="#sec-19-6" id="toc-sec-19-6" class="nav-link" data-scroll-target="#sec-19-6">19.2 Canaries</a></li>
   <li><a href="#walk-through-a-bounded-synthetic-rollout" id="toc-walk-through-a-bounded-synthetic-rollout" class="nav-link" data-scroll-target="#walk-through-a-bounded-synthetic-rollout">19.3 Walk through a bounded synthetic rollout</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
   </ul>
@@ -515,14 +515,15 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="sec-19-6" class="level3">
-<h3 class="anchored" data-anchor-id="sec-19-6">19.1 Canaries</h3>
-<p>A canary sends a small, bounded share of eligible traffic to a candidate while a known-good control remains available. Its first purpose is to limit exposure while the team checks operational behavior, not to promise a causal estimate. Before launch, specify the exposure unit, duration, minimum evidence, stop conditions, and owner; during the rollout, monitor guardrails and keep rollback ready. A canary is not automatically a powered experiment.</p>
-</section>
+<p>Passing offline gates tells a team that a candidate met its criteria on the cases tested, not how it will behave on current traffic. Shadow evaluation offers a way to inspect that behavior without giving the candidate control over consequential actions. A bounded canary can then expose eligible users once the candidate is ready for that additional risk.</p>
 <section id="sec-19-7" class="level3">
-<h3 class="anchored" data-anchor-id="sec-19-7">19.2 Shadow traffic</h3>
+<h3 class="anchored" data-anchor-id="sec-19-7">19.1 Shadow traffic</h3>
 <p>Shadow evaluation asks what the candidate would do on current inputs without allowing it to control the response or change consequential state. The candidate sees eligible live inputs or privacy-reviewed copies, allowing the team to compare its outputs, planned tool actions, latency, cost, and evaluator signals with the incumbent. For stateful agents, block writes or use an isolated replica. A shadow run that can mutate production is not safe.</p>
 <p>Shadow traffic shows how a candidate behaves on current inputs. The incumbent response is not ground truth: users may act differently because of what they saw, leaving the candidate’s counterfactual outcome unobserved. Review disagreements against adjudicated evidence, track which requests were eligible and captured, protect sensitive content, and do not treat shadow agreement as proof of correctness or causal benefit.</p>
+</section>
+<section id="sec-19-6" class="level3">
+<h3 class="anchored" data-anchor-id="sec-19-6">19.2 Canaries</h3>
+<p>A canary sends a small, bounded share of eligible traffic to a candidate while a known-good control remains available. Its first purpose is to limit exposure while the team checks operational behavior, not to promise a causal estimate. Before launch, specify the exposure unit, duration, minimum evidence, stop conditions, and owner; during the rollout, monitor guardrails and keep rollback ready. A canary is not automatically a powered experiment.</p>
 </section>
 <section id="walk-through-a-bounded-synthetic-rollout" class="level2">
 <h2 class="anchored" data-anchor-id="walk-through-a-bounded-synthetic-rollout">19.3 Walk through a bounded synthetic rollout</h2>
