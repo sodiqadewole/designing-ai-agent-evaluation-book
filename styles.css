@@ -1,3 +1,61 @@
+.quarto-light {
+  background-color: #fffdf9;
+}
+
+#quarto-sidebar .sidebar-header {
+  background: #bad9f3;
+  border-bottom: 0.25rem solid #4386c1;
+  border-radius: 0.4rem;
+  padding: 1rem !important;
+}
+
+#quarto-sidebar .sidebar-title a {
+  color: #18354f;
+}
+
+#quarto-sidebar .sidebar-title a:hover,
+#quarto-sidebar .sidebar-title a:focus-visible {
+  color: #18354f;
+  text-decoration: underline;
+}
+
+#quarto-header .quarto-secondary-nav {
+  background: #bad9f3;
+  border-bottom: 0.2rem solid #4386c1;
+}
+
+#quarto-header .quarto-secondary-nav a,
+#quarto-header .quarto-secondary-nav button {
+  color: #18354f;
+}
+
+#quarto-header .quarto-secondary-nav a:focus-visible,
+#quarto-header .quarto-secondary-nav button:focus-visible {
+  outline: 2px solid #18354f;
+  outline-offset: 2px;
+}
+
+main a:not(.anchorjs-link),
+#quarto-sidebar .sidebar-link.active,
+#TOC .nav-link.active {
+  color: #245b90;
+}
+
+.book-home #title-block-header {
+  background: #bad9f3;
+  border-bottom: 0.3rem solid #4386c1;
+  border-radius: 0.5rem;
+  color: #18354f;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.book-home #title-block-header .title,
+.book-home #title-block-header .subtitle,
+.book-home #title-block-header .quarto-title-meta-heading,
+.book-home #title-block-header .quarto-title-meta-contents {
+  color: #18354f;
+}
+
 .pm-box,
 .bridge,
 .todo,
