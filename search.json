@@ -4,7 +4,37 @@
     "href": "index.html",
     "title": "Designing Evaluation Systems for AI Agents",
     "section": "",
-    "text": "citation\nCopyright (c) 2026 Sodiq Adewole.\nPreview copy.\nBook text is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License, except where otherwise noted. Companion software and code examples embedded in the book are licensed under the MIT License. Book text in notebooks remains under CC BY-SA 4.0. Third-party material, including any separately identified images, datasets, and software, may be subject to different terms and is not licensed by this notice. Check its source and rights before reuse.\nThis book connects evaluation design, experimentation, and production operations for AI agents. Its chapters, parts, and appendices are available in HTML, PDF, EPUB, and Word formats.",
+    "text": "What you’ll learn\nPreview copy.\nAn AI agent can give a convincing answer and still refund the wrong order, skip a necessary check, or claim to have completed a task it never finished. How do you know whether it is ready to act on a user’s behalf—and what evidence would change your mind?\nThis book helps you design evaluation systems that answer those questions. It connects test cases and measurement to offline experiments, production monitoring, and safer release decisions. Along the way, fictional case studies and Python examples make the ideas concrete; their results illustrate the methods rather than claim real-world performance.\nStart with the introduction →\nThe book is for engineers, product managers, applied scientists, and operational leaders who build agents or make decisions about their quality. You can read it in order or start with the question your team faces today.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Designing Evaluation Systems for AI Agents</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#what-youll-learn",
+    "href": "index.html#what-youll-learn",
+    "title": "Designing Evaluation Systems for AI Agents",
+    "section": "",
+    "text": "Turn user tasks and risks into test cases, checks, human reviews, and calibrated evaluators.\nCompare prompts, models, and agent configurations while accounting for uncertainty and safety.\nLearn from production traces and failures without confusing selected examples with estimates of overall performance.\nPlan shadow evaluation, canary releases, and online experiments with appropriate safeguards.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Designing Evaluation Systems for AI Agents</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#find-your-starting-point",
+    "href": "index.html#find-your-starting-point",
+    "title": "Designing Evaluation Systems for AI Agents",
+    "section": "Find your starting point",
+    "text": "Find your starting point\n\nNew to agent evaluation? Begin with agent systems and evaluation fundamentals.\nBuilding an evaluation? Follow the offline evaluation workflow, from test cases to a worked implementation.\nComparing candidates? Explore offline experiments and the evidence needed for a decision.\nOperating or releasing an agent? Start with production evaluation or safe rollouts and online experiments.\nLooking for a complete example? Follow the support-agent case study from initial scope to production feedback.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Designing Evaluation Systems for AI Agents</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#book-contents",
+    "href": "index.html#book-contents",
+    "title": "Designing Evaluation Systems for AI Agents",
+    "section": "Book contents",
+    "text": "Book contents\nThe book follows the evaluation lifecycle, then applies it to different agent capabilities and the organizations responsible for them:\n\nFoundations: What Are We Evaluating? — agent systems, quality, and measurement.\nBuild an Offline Evaluation System — cases, harnesses, graders, and benchmarks.\nRun Offline Experiments — candidate comparisons, preference methods, and logged-data analysis.\nOnline Evaluation and Evaluation as a Service — production traces, monitoring, and evaluation operations.\nRun Online Experiments and Safe Rollouts — release readiness, shadow and canary deployments, and experiments.\nApply the System to Agent Capabilities — tools, retrieval, conversation, autonomy, safety, and more.\nEconomics, Governance, and the Frontier — costs, accountability, evaluation integrity, and open problems.\nCapstone — an end-to-end support-agent case study.\n\nThe sidebar lists every chapter and the reference appendices.",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>Designing Evaluation Systems for AI Agents</span>"
     ]
@@ -13,8 +43,18 @@
     "objectID": "index.html#citation",
     "href": "index.html#citation",
     "title": "Designing Evaluation Systems for AI Agents",
-    "section": "",
-    "text": "Adewole, S. (2026). Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability (preview copy). https://sodiqadewole.github.io/designing-ai-agent-evaluation-book/\n\n@book{adewole2026designingevaluation,\n  author = {Adewole, Sodiq},\n  title = {Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability},\n  year = {2026},\n  url = {https://sodiqadewole.github.io/designing-ai-agent-evaluation-book/},\n  note = {Preview copy}\n}",
+    "section": "Citation",
+    "text": "Citation\n\nAdewole, S. (2026). Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability (preview copy). https://sodiqadewole.github.io/designing-ai-agent-evaluation-book/\n\n@book{adewole2026designingevaluation,\n  author = {Adewole, Sodiq},\n  title = {Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability},\n  year = {2026},\n  url = {https://sodiqadewole.github.io/designing-ai-agent-evaluation-book/},\n  note = {Preview copy}\n}",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Designing Evaluation Systems for AI Agents</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#copyright-and-license",
+    "href": "index.html#copyright-and-license",
+    "title": "Designing Evaluation Systems for AI Agents",
+    "section": "Copyright and license",
+    "text": "Copyright and license\nCopyright (c) 2026 Sodiq Adewole.\nBook text is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License, except where otherwise noted. Companion software and code examples embedded in the book are licensed under the MIT License. Book text in notebooks remains under CC BY-SA 4.0. Third-party material, including any separately identified images, datasets, and software, may be subject to different terms and is not licensed by this notice. Check its source and rights before reuse.",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>Designing Evaluation Systems for AI Agents</span>"
     ]
