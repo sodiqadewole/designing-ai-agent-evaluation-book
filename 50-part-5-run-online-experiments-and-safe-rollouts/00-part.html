@@ -481,21 +481,15 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
-    <h2 id="toc-title">Table of contents</h2>
-   
-  <ul>
-  <li><a href="#workflow-part-v" id="toc-workflow-part-v" class="nav-link active" data-scroll-target="#workflow-part-v">Part V — Run Online Experiments and Safe Rollouts</a></li>
-  </ul>
-</nav>
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Part V — Run Online Experiments and Safe Rollouts</h1>
+<h1 class="title"><span id="workflow-part-v" class="quarto-section-identifier">Part V — Run Online Experiments and Safe Rollouts</span></h1>
 </div>
 
 
@@ -512,13 +506,10 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="workflow-part-v" class="level1 part">
-<h1 class="part">Part V — Run Online Experiments and Safe Rollouts</h1>
 <p>Once a candidate meets its safety and readiness gates, the next question is how to expose it without losing control of risk. Part V begins by checking that the deployed configuration matches what was approved, then moves through shadow evaluation and bounded canaries before considering randomized experiments for eligible causal product questions. Because these methods support different claims, shadow and canary observations are not automatically evidence from a randomized A/B test. The part closes with longitudinal evaluation, which helps teams interpret how outcomes, populations, and systems change over time.</p>
 <p>The chapters use synthetic walkthroughs to illustrate configuration checks, rollout safeguards, and experiment design; they do not implement a production deployment or live experiment platform.</p>
 
 
-</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
