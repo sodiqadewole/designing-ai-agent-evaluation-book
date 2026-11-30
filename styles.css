@@ -148,6 +148,106 @@ main a:not(.anchorjs-link),
   background: #f5f1f8;
 }
 
+.evaluation-platform {
+  overflow-x: auto;
+  padding: 0.3rem;
+}
+
+.evaluation-platform:focus-visible {
+  outline: 3px solid #142b3c;
+  outline-offset: 3px;
+}
+
+.evaluation-platform-content {
+  min-width: 70rem;
+}
+
+.evaluation-platform-layers {
+  display: grid;
+  gap: 1.65rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.evaluation-platform-layer {
+  --platform-accent: #5075a5;
+  --platform-background: #edf3fa;
+  background: var(--platform-background);
+  border: 1px solid var(--platform-accent);
+  border-radius: 0.5rem;
+  padding: 0.8rem;
+  position: relative;
+}
+
+.evaluation-platform-layer:not(:last-child)::after {
+  color: #263f54;
+  content: "→";
+  font-size: 1.35rem;
+  font-weight: 700;
+  left: calc(100% + 0.35rem);
+  position: absolute;
+  top: 45%;
+}
+
+.evaluation-platform-layer > p:first-child {
+  color: #17364b;
+  min-height: 3.2rem;
+}
+
+.evaluation-platform-layer > p:last-child {
+  color: #17364b;
+  font-size: 0.9rem;
+  margin-bottom: 0;
+}
+
+.evaluation-platform-layer > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.evaluation-platform-layer > ul > li {
+  background: #fff;
+  border: 1px solid var(--platform-accent);
+  border-radius: 0.35rem;
+  color: #17364b;
+  margin: 0 0 0.6rem;
+  padding: 0.65rem;
+}
+
+.evaluation-platform-execution {
+  --platform-accent: #816495;
+  --platform-background: #f4eff7;
+}
+
+.evaluation-platform-scoring {
+  --platform-accent: #408486;
+  --platform-background: #eaf5f3;
+}
+
+.evaluation-platform-analysis {
+  --platform-accent: #ae7f30;
+  --platform-background: #fcf5e6;
+}
+
+.evaluation-platform-decisions {
+  --platform-accent: #607d7c;
+  --platform-background: #edf4f3;
+}
+
+.evaluation-platform-feedback {
+  background: #f5f1f8;
+  border: 1px solid #70538d;
+  border-left: 0.35rem solid #70538d;
+  border-radius: 0.35rem;
+  color: #39264e;
+  margin-top: 1rem;
+  padding: 0.7rem 0.9rem;
+}
+
+.evaluation-platform-feedback > p {
+  margin: 0;
+}
+
 @media print {
   .book-map-part {
     break-inside: avoid;

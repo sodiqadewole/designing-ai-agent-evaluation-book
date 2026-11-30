@@ -481,8 +481,18 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#an-evaluation-system-at-a-glance" id="toc-an-evaluation-system-at-a-glance" class="nav-link active" data-scroll-target="#an-evaluation-system-at-a-glance">An evaluation system at a glance</a>
+  <ul class="collapse">
+  <li><a href="#from-cases-to-decisions" id="toc-from-cases-to-decisions" class="nav-link" data-scroll-target="#from-cases-to-decisions">From cases to decisions</a></li>
+  <li><a href="#the-production-feedback-loop" id="toc-the-production-feedback-loop" class="nav-link" data-scroll-target="#the-production-feedback-loop">The production feedback loop</a></li>
+  </ul></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -510,8 +520,81 @@ ul.task-list li input[type="checkbox"] {
 <p>That broader view makes evaluation both an engineering and a product discipline. This book is for people who build agents, decide what quality means, operate systems after release, and communicate evidence to others. It begins with a practical premise: a useful evaluation starts with a decision, identifies observable evidence that can inform it, and states clearly what that evidence can—and cannot—establish.</p>
 <p>To make these ideas concrete, the running examples use fictional organizations and provider-neutral Python code. Their numbers are illustrative, not findings about real models or products. When the book discusses research, benchmarks, frameworks, or standards, citations let readers examine the sources, methods, and scope for themselves.</p>
 <p>No single score can certify an agent for every context. Instead, the goal is to help you build a defensible chain from a task and its risks to the tests and measurements that inform a release decision—and to carry what you learn forward after deployment.</p>
+<section id="an-evaluation-system-at-a-glance" class="level2">
+<h2 class="anchored" data-anchor-id="an-evaluation-system-at-a-glance">An evaluation system at a glance</h2>
+<p>The following illustrative platform brings together the cases, execution environment, evaluators, analysis, and decisions needed to assess an agent. Its primary flow moves from left to right, while reviewed production findings can inform a later evaluation. The components are design options, not a claim that every agent requires every layer or tool.</p>
+<p>The five layers read from left to right. Scroll the diagram horizontally to see them all; the explanation that follows also describes the flow.</p>
+<div class="evaluation-platform" tabindex="0" role="region" aria-label="Evaluation platform: five layers from data and configuration to decisions and production feedback; scroll horizontally to view">
+<div class="evaluation-platform-content">
+<div class="evaluation-platform-layers">
+<div class="evaluation-platform-layer evaluation-platform-data">
+<p><strong>1. Data and configuration</strong></p>
+<ul>
+<li>Versioned gold sets</li>
+<li>Rubric and policy registry</li>
+<li>Synthetic and edge-case generation</li>
+<li>Production traffic sampling</li>
+</ul>
+</div>
+<div class="evaluation-platform-layer evaluation-platform-execution">
+<p><strong>2. Isolated execution</strong></p>
+<ul>
+<li>Configurable orchestrator</li>
+<li>Agent under test</li>
+<li>Tool mocks and sandboxes</li>
+<li>Optional user simulator</li>
+<li>Trace and telemetry collection</li>
+</ul>
+<p>Agent ↔︎ tools and simulator until a stopping condition.</p>
+</div>
+<div class="evaluation-platform-layer evaluation-platform-scoring">
+<p><strong>3. Scoring and review</strong></p>
+<ul>
+<li>Deterministic assertions</li>
+<li>Calibrated model judges</li>
+<li>Human review and adjudication</li>
+</ul>
+</div>
+<div class="evaluation-platform-layer evaluation-platform-analysis">
+<p><strong>4. Statistical and evaluator analysis</strong></p>
+<ul>
+<li>Slice-level results</li>
+<li>Confidence intervals and power planning</li>
+<li>Reviewer agreement and judge calibration</li>
+</ul>
+</div>
+<div class="evaluation-platform-layer evaluation-platform-decisions">
+<p><strong>5. Decisions and operations</strong></p>
+<ul>
+<li>Release gates and regression alerts</li>
+<li>Results and slice explorer</li>
+<li>Production and evaluator monitoring</li>
+</ul>
+<p>Monitoring → results explorer for side-by-side review.</p>
+</div>
+</div>
+<div class="evaluation-platform-feedback">
+<p><strong>Feedback, right to left:</strong> versioned cases, rubrics or evaluator updates ← investigation, privacy review and adjudication ← production findings. Protected holdouts remain separate from tuning.</p>
+</div>
+</div>
+</div>
+<section id="from-cases-to-decisions" class="level3">
+<h3 class="anchored" data-anchor-id="from-cases-to-decisions">From cases to decisions</h3>
+<ol type="1">
+<li><strong>Prepare the inputs.</strong> A versioned evaluation plan identifies the decision, task cases, initial states, expected outcomes and permitted actions. A gold set can supply reviewed labels; synthetic and boundary cases can extend coverage after their expected outcomes are checked. Separately versioned policies and rubrics tell evaluators what to assess without tying the scoring rules to the agent’s implementation.</li>
+<li><strong>Run and collect evidence.</strong> The orchestrator supplies cases to the agent in an isolated environment. The agent can interact with mocked tools or a user simulator until it finishes, stops safely, or reaches a budget. A trace collector records available, authorized evidence, such as responses, tool calls and results, state changes, latency and cost; hidden model reasoning may not be available and is not required for every evaluation.</li>
+<li><strong>Score and review.</strong> Deterministic checks assess observable facts such as schema validity or an authorized state change. Where judgment is needed, a qualified model judge can apply a rubric, and human reviewers can examine ambiguous cases, disagreements, or audit samples. Each evaluator receives only the evidence needed for its task; a model judge does not replace an authoritative system of record.</li>
+<li><strong>Analyze and decide.</strong> Aggregate results by task and risk slice, report uncertainty appropriate to the sampling design, and check evaluator reliability and calibration. Bootstrap intervals can quantify sampling uncertainty when their assumptions fit; power analysis helps plan a future study. The resulting evidence supports a predeclared release gate or a <strong>ship</strong>, <strong>hold</strong>, or <strong>insufficient evidence</strong> decision. A results explorer can help teams investigate, but a leaderboard alone is not a release decision.</li>
+</ol>
+</section>
+<section id="the-production-feedback-loop" class="level3">
+<h3 class="anchored" data-anchor-id="the-production-feedback-loop">The production feedback loop</h3>
+<p>After deployment, authorized monitoring can surface missing evidence, changing traffic, regressions, and incidents. Probability-based samples and targeted risk reviews answer different questions, so a selected incident sample must not be treated as an estimate of the overall failure rate. A dashboard can show offline and online measures together, but differences in populations and measurement do not by themselves establish a causal effect.</p>
+<p>Investigate findings promptly; urgent incidents require immediate action rather than a wait for the next evaluation. After appropriate privacy review, minimization, and adjudication, eligible findings can become versioned regression cases, rubric changes, or evaluator updates. Keep the independent holdout separate from tuning, and assess whether refreshed cases represent the population before using them to make population-level claims. For the service boundaries and operational controls behind this overview, see <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch16-evaluation-as-a-service-architecture-and-operations.html">Chapter 16</a>.</p>
 
 
+</section>
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
