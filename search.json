@@ -4,7 +4,7 @@
     "href": "index.html",
     "title": "Designing Evaluation Systems for AI Agents",
     "section": "",
-    "text": "What you’ll learn\nPreview copy.\nAn AI agent can give a convincing answer and still refund the wrong order, skip a necessary check, or claim to have completed a task it never finished. How do you know whether it is ready to act on a user’s behalf—and what evidence would change your mind?\nThis book helps you design evaluation systems that answer those questions. It connects test cases and measurement to offline experiments, production monitoring, and safer release decisions. Along the way, fictional case studies and Python examples make the ideas concrete; their results illustrate the methods and not an indicator of real-world performance.\nStart with the introduction →\nThe book is for AI (applied) engineers, applied scientist, product managers, and operational leaders who build agents or make decisions about their quality. You can read it in order or start with the question your team faces today.",
+    "text": "What you’ll learn\nDraft.\nAn AI agent can give a convincing answer and still refund the wrong order, skip a necessary check, or claim to have completed a task it never finished. How do you know whether it is ready to act on a user’s behalf—and what evidence would change your mind?\nThis book helps you design evaluation systems that answer those questions. It connects test cases and measurement to offline experiments, production monitoring, and safer release decisions. Along the way, fictional case studies and Python examples make the ideas concrete; their results illustrate the methods and not an indicator of real-world performance.\nStart with the introduction →\nThe book is for AI (applied) engineers, applied scientist, product managers, and operational leaders who build agents or make decisions about their quality. You can read it in order or start with the question your team faces today.",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>Designing Evaluation Systems for AI Agents</span>"
     ]
@@ -44,7 +44,7 @@
     "href": "index.html#citation",
     "title": "Designing Evaluation Systems for AI Agents",
     "section": "Citation",
-    "text": "Citation\n\nAdewole, S. (2026). Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability (preview copy). https://sodiqadewole.github.io/designing-ai-agent-evaluation-book/\n\n@book{adewole2026designingevaluation,\n  author = {Adewole, Sodiq},\n  title = {Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability},\n  year = {2026},\n  url = {https://sodiqadewole.github.io/designing-ai-agent-evaluation-book/},\n  note = {Preview copy}\n}",
+    "text": "Citation\n\nAdewole, S. (2026). Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability (draft). https://sodiqadewole.github.io/designing-ai-agent-evaluation-book/\n\n@book{adewole2026designingevaluation,\n  author = {Adewole, Sodiq},\n  title = {Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability},\n  year = {2026},\n  url = {https://sodiqadewole.github.io/designing-ai-agent-evaluation-book/},\n  note = {Draft}\n}",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>Designing Evaluation Systems for AI Agents</span>"
     ]
@@ -134,7 +134,7 @@
     "href": "00-front-matter/03-acknowledgments.html",
     "title": "Acknowledgments",
     "section": "",
-    "text": "This manuscript builds on the work of researchers, standards contributors, open-source maintainers, and practitioners whose publications and tools are cited throughout. Their work makes it possible to discuss evaluation with concrete methods rather than slogans.\nThe examples and fictional organizations are the author’s responsibility; cited projects do not endorse the book or its examples. This preview copy does not name individual reviewers or collaborators. Any personal acknowledgments will be added with their permission. Remaining errors and omissions are the author’s.",
+    "text": "This manuscript builds on the work of researchers, standards contributors, open-source maintainers, and practitioners whose publications and tools are cited throughout. Their work makes it possible to discuss evaluation with concrete methods rather than slogans.\nThe examples and fictional organizations are the author’s responsibility; cited projects do not endorse the book or its examples. This draft does not name individual reviewers or collaborators. Any personal acknowledgments will be added with their permission. Remaining errors and omissions are the author’s.",
     "crumbs": [
       "Acknowledgments"
     ]
