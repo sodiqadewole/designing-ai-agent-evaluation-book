@@ -801,6 +801,19 @@ window.Quarto = {
 <section id="sec-3-5" class="level3">
 <h3 class="anchored" data-anchor-id="sec-3-5">3.5 The cold-start playbook</h3>
 <p>Returning to Harbor &amp; Pine’s Friday deadline, the absence of logs is a constraint rather than a reason to postpone every test. The team still has product requirements, policies, interfaces, failure costs and people who understand the domain. The following sequence turns those materials into an initial evaluation while keeping its limitations visible:</p>
+<p>The map follows the steps clockwise. After the launch baseline and collection plan, reviewed production findings can inform the next version of the contract and cases; keep the protected holdout separate from tuning and refresh work. The pilot collects feedback, but the holdout must be frozen before tuning the agent. Scroll horizontally to see the complete cycle on a narrow screen.</p>
+<div class="cold-start-map" tabindex="0" role="region" aria-label="Cold-start playbook cycle; scroll horizontally to view">
+<ol type="1">
+<li><strong>Write the task contract</strong></li>
+<li><strong>Build a decision taxonomy</strong></li>
+<li><strong>Author boundary cases</strong></li>
+<li><strong>Create a gold seed set</strong></li>
+<li><strong>Generate controlled variants</strong></li>
+<li><strong>Run a sandbox pilot</strong></li>
+<li><strong>Freeze a holdout before tuning</strong></li>
+<li><strong>Set a baseline and collection plan</strong></li>
+</ol>
+</div>
 <ol type="1">
 <li><strong>Write the task contract.</strong> Define the user goal, success state, safety constraints, permitted tools and abstention/escalation behavior.</li>
 <li><strong>Build a taxonomy from decisions.</strong> List policy branches, input conditions, user intents, task types, modalities, difficulty and consequence. Include both routine and high-impact cases.</li>

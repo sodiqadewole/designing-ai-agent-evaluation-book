@@ -154,6 +154,107 @@ main a:not(.anchorjs-link),
   }
 }
 
+.cold-start-map {
+  overflow-x: auto;
+  padding: 0.3rem;
+}
+
+.cold-start-map:focus-visible {
+  outline: 3px solid #142b3c;
+  outline-offset: 3px;
+}
+
+.cold-start-map > ol {
+  counter-reset: cold-start-step;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(5rem, auto));
+  gap: 1.75rem;
+  list-style: none;
+  margin: 0;
+  min-width: 39rem;
+  padding: 0;
+}
+
+.cold-start-map > ol::before {
+  align-self: center;
+  color: #245b90;
+  content: "Review and improve";
+  font-weight: 600;
+  grid-area: 2 / 2;
+  text-align: center;
+}
+
+.cold-start-map > ol > li {
+  align-items: center;
+  background: #f1f5f8;
+  border: 2px solid #4386c1;
+  border-radius: 0.5rem;
+  color: #17364b;
+  counter-increment: cold-start-step;
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.75rem;
+  position: relative;
+}
+
+.cold-start-map > ol > li::before {
+  color: #245b90;
+  content: counter(cold-start-step);
+  font-weight: 700;
+}
+
+.cold-start-map > ol > li:nth-child(1) { grid-area: 1 / 1; }
+.cold-start-map > ol > li:nth-child(2) { grid-area: 1 / 2; }
+.cold-start-map > ol > li:nth-child(3) { grid-area: 1 / 3; }
+.cold-start-map > ol > li:nth-child(4) { grid-area: 2 / 3; }
+.cold-start-map > ol > li:nth-child(5) { grid-area: 3 / 3; }
+.cold-start-map > ol > li:nth-child(6) { grid-area: 3 / 2; }
+.cold-start-map > ol > li:nth-child(7) { grid-area: 3 / 1; }
+.cold-start-map > ol > li:nth-child(8) { grid-area: 2 / 1; }
+
+.cold-start-map > ol > li::after {
+  color: #245b90;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+  position: absolute;
+}
+
+.cold-start-map > ol > li:nth-child(-n+2)::after {
+  content: "→";
+  left: calc(100% + 0.35rem);
+}
+
+.cold-start-map > ol > li:nth-child(3)::after,
+.cold-start-map > ol > li:nth-child(4)::after {
+  content: "↓";
+  left: 50%;
+  top: calc(100% + 0.2rem);
+  transform: translateX(-50%);
+}
+
+.cold-start-map > ol > li:nth-child(5)::after,
+.cold-start-map > ol > li:nth-child(6)::after {
+  content: "←";
+  right: calc(100% + 0.35rem);
+}
+
+.cold-start-map > ol > li:nth-child(7)::after,
+.cold-start-map > ol > li:nth-child(8)::after {
+  bottom: calc(100% + 0.2rem);
+  content: "↑";
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+@media print {
+  .cold-start-map > ol {
+    min-width: 0;
+  }
+}
+
 .chapter-relationship-map {
   overflow-x: auto;
 }
