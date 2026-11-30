@@ -528,50 +528,53 @@ ul.task-list li input[type="checkbox"] {
 <div class="evaluation-platform-content">
 <div class="evaluation-platform-layers">
 <div class="evaluation-platform-layer evaluation-platform-data">
-<p><strong>1. Data and configuration</strong></p>
+<p><strong>Data &amp; Configuration Layer</strong></p>
 <ul>
-<li>Versioned gold sets</li>
-<li>Rubric and policy registry</li>
-<li>Synthetic and edge-case generation</li>
-<li>Production traffic sampling</li>
+<li>Versioned Gold Sets</li>
+<li>Dynamic Rubric &amp; Policy Registry</li>
+<li>Synthetic &amp; Edge-Case Generator</li>
+<li>Production Traffic Sampler</li>
 </ul>
 </div>
 <div class="evaluation-platform-layer evaluation-platform-execution">
-<p><strong>2. Isolated execution</strong></p>
+<p><strong>Sandboxed Agent Execution Layer</strong></p>
 <ul>
-<li>Configurable orchestrator</li>
-<li>Agent under test</li>
-<li>Tool mocks and sandboxes</li>
-<li>Optional user simulator</li>
-<li>Trace and telemetry collection</li>
+<li>Configurable Orchestrator</li>
+<li>Target Agent Under Test</li>
+<li>Tool &amp; API Mocks / Sandboxes</li>
+<li>Multi-Turn User Simulator</li>
+<li>Execution Trace &amp; Telemetry Collector (capturing latency, token cost, tool calls, intermediate state)</li>
 </ul>
 <p>Agent ↔︎ tools and simulator until a stopping condition.</p>
 </div>
 <div class="evaluation-platform-layer evaluation-platform-scoring">
-<p><strong>3. Scoring and review</strong></p>
+<p><strong>Multi-Modal Scoring &amp; Adjudication Engine</strong></p>
 <ul>
-<li>Deterministic assertions</li>
-<li>Calibrated model judges</li>
-<li>Human review and adjudication</li>
+<li>Deterministic Assertions (Regex, Schema, Code/AST)</li>
+<li>LLM-as-a-Judge Panel (with position-swap &amp; calibration controls)</li>
+<li>Human-in-the-Loop Annotation &amp; Adjudication Queue</li>
 </ul>
 </div>
 <div class="evaluation-platform-layer evaluation-platform-analysis">
-<p><strong>4. Statistical and evaluator analysis</strong></p>
+<p><strong>Statistical &amp; Meta-Evaluation Layer</strong></p>
 <ul>
-<li>Slice-level results</li>
-<li>Confidence intervals and power planning</li>
-<li>Reviewer agreement and judge calibration</li>
+<li>Stratified Slice Aggregator</li>
+<li>Bootstrap Confidence Intervals &amp; Power Analysis</li>
+<li>Inter-Rater Reliability (Krippendorff’s alpha / Cohen’s kappa) &amp; Judge Calibration Monitor</li>
 </ul>
 </div>
 <div class="evaluation-platform-layer evaluation-platform-decisions">
-<p><strong>5. Decisions and operations</strong></p>
+<p><strong>Governance, CI/CD &amp; Production Feedback</strong></p>
 <ul>
-<li>Release gates and regression alerts</li>
-<li>Results and slice explorer</li>
-<li>Production and evaluator monitoring</li>
+<li>Release Gate &amp; Regression Alerts</li>
+<li>Interactive Leaderboard &amp; Slice Explorer</li>
+<li>Drift &amp; Online Monitoring Loop</li>
 </ul>
 <p>Monitoring → results explorer for side-by-side review.</p>
 </div>
+</div>
+<div class="evaluation-platform-return" aria-hidden="true">
+
 </div>
 <div class="evaluation-platform-feedback">
 <p><strong>Feedback, right to left:</strong> versioned cases, rubrics or evaluator updates ← investigation, privacy review and adjudication ← production findings. Protected holdouts remain separate from tuning.</p>
