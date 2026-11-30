@@ -170,7 +170,8 @@ main a:not(.anchorjs-link),
 
 .evaluation-platform-layer {
   --platform-accent: #5075a5;
-  --platform-background: #edf3fa;
+  --platform-background: #dbe8f9;
+  --platform-card: #abc5e6;
   background: var(--platform-background);
   border: 1px solid var(--platform-accent);
   border-radius: 0.5rem;
@@ -180,7 +181,7 @@ main a:not(.anchorjs-link),
 }
 
 .evaluation-platform-layer:not(:last-child)::after {
-  border-top: 2px solid #263f54;
+  border-top: 2px solid #171d20;
   content: "";
   left: 100%;
   position: absolute;
@@ -190,7 +191,7 @@ main a:not(.anchorjs-link),
 
 .evaluation-platform-layer:not(:first-child)::before {
   border-bottom: 0.4rem solid transparent;
-  border-left: 0.6rem solid #263f54;
+  border-left: 0.6rem solid #171d20;
   border-top: 0.4rem solid transparent;
   content: "";
   left: -0.75rem;
@@ -199,12 +200,12 @@ main a:not(.anchorjs-link),
 }
 
 .evaluation-platform-layer > p:first-child {
-  color: #17364b;
+  color: #101820;
   min-height: 3.2rem;
 }
 
 .evaluation-platform-layer > p:last-child {
-  color: #17364b;
+  color: #101820;
   font-size: 0.9rem;
   margin-bottom: 0;
 }
@@ -216,10 +217,10 @@ main a:not(.anchorjs-link),
 }
 
 .evaluation-platform-layer > ul > li {
-  background: color-mix(in srgb, var(--platform-background) 70%, var(--platform-accent));
+  background: var(--platform-card);
   border: 1px solid var(--platform-accent);
   border-radius: 0.6rem;
-  color: #17364b;
+  color: #101820;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -235,7 +236,7 @@ main a:not(.anchorjs-link),
 }
 
 .evaluation-platform-execution > ul > li:nth-child(2)::after {
-  color: #263f54;
+  color: #171d20;
   content: "↕";
   font-size: 1.3rem;
   left: 50%;
@@ -250,7 +251,7 @@ main a:not(.anchorjs-link),
 }
 
 .evaluation-platform-decisions > ul > li:nth-child(2)::after {
-  color: #263f54;
+  color: #171d20;
   content: "↑";
   font-size: 1.3rem;
   left: 50%;
@@ -262,35 +263,39 @@ main a:not(.anchorjs-link),
 
 .evaluation-platform-execution {
   --platform-accent: #816495;
-  --platform-background: #f4eff7;
+  --platform-background: #dfd6e7;
+  --platform-card: #ded3e4;
 }
 
 .evaluation-platform-scoring {
   --platform-accent: #408486;
-  --platform-background: #eaf5f3;
+  --platform-background: #d5eaeb;
+  --platform-card: #a0d0d4;
 }
 
 .evaluation-platform-analysis {
   --platform-accent: #ae7f30;
-  --platform-background: #fcf5e6;
+  --platform-background: #fdf0cd;
+  --platform-card: #f7dca5;
 }
 
 .evaluation-platform-decisions {
   --platform-accent: #607d7c;
-  --platform-background: #edf4f3;
+  --platform-background: #ccd6d5;
+  --platform-card: #95aba9;
 }
 
 .evaluation-platform-return {
-  border-bottom: 2px solid #70538d;
-  border-left: 2px solid #70538d;
-  border-right: 2px solid #70538d;
+  border-bottom: 2px solid #171d20;
+  border-left: 2px solid #171d20;
+  border-right: 2px solid #171d20;
   height: 1.5rem;
   margin: 0 10%;
   position: relative;
 }
 
 .evaluation-platform-return::before {
-  border-bottom: 0.6rem solid #70538d;
+  border-bottom: 0.6rem solid #171d20;
   border-left: 0.4rem solid transparent;
   border-right: 0.4rem solid transparent;
   content: "";
@@ -300,11 +305,11 @@ main a:not(.anchorjs-link),
 }
 
 .evaluation-platform-feedback {
-  background: #f5f1f8;
-  border: 1px solid #70538d;
-  border-left: 0.35rem solid #70538d;
+  background: #f3f5f5;
+  border: 1px solid #607d7c;
+  border-left: 0.35rem solid #607d7c;
   border-radius: 0.35rem;
-  color: #39264e;
+  color: #101820;
   margin-top: 0.5rem;
   padding: 0.7rem 0.9rem;
   text-align: center;
