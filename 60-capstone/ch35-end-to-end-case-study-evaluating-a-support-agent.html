@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -548,6 +548,12 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -612,8 +618,35 @@ window.Quarto = {
 
 
 <p>Northstar Support has a prototype that answers account questions, looks up orders, initiates eligible refunds, and escalates exceptions. It handles straightforward requests, and leadership wants to expand its access. Yet a convincing response to a routine case says little about what happens when identity is ambiguous, a tool fails, or a refund is not allowed.</p>
-<p>The release decision therefore depends on more than a single accuracy score. Northstar needs evidence about tool correctness, policy compliance, customer experience, cost, and operational readiness—and a way to act when that evidence is incomplete. This capstone brings the book’s methods together as a staged evaluation system.</p>
-<p><em>Illustrative case.</em> Northstar, its product, task cases, and sample numbers are fictional. The companion labs use supplied synthetic outcomes and fixtures to demonstrate evaluation mechanics, not real model capability or production performance.</p>
+<p>The release decision therefore depends on more than a single accuracy score. Northstar needs evidence about tool correctness, policy compliance, customer experience, cost, and operational readiness—and a way to act when that evidence is incomplete. Earlier chapters explored individual evaluation methods through Harbor &amp; Pine’s Juniper; this capstone starts fresh with Northstar Support (introduced in Chapters 8 and 10) so you can trace a clean-slate evaluation system from initial contract to production feedback without inheriting earlier chapter fixtures.</p>
+<div class="assumptions-box">
+<p><strong>Scope &amp; illustrative fixtures:</strong> Northstar, its product, task cases, and sample numbers are fictional. Companion labs use supplied synthetic outcomes to demonstrate evaluation mechanics, not real model capability or production performance.</p>
+</div>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="End-to-end Northstar Support evaluation lifecycle from scoping and cold-start data through CI gates, shadow/canary rollout, and flywheel curation">
+<div class="diagram-title">
+<p>End-to-End Support Agent Evaluation Lifecycle (Capstone Roadmap)</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Scope &amp; contract</strong> Define target outcomes, hard safety stops, and decision owner (§35.1).</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>2. Cold-start data &amp; graders</strong> Versioned cases, sealed holdout, deterministic state checks, and calibrated judge (§35.2–35.3).</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>3. Harness &amp; CI gate</strong> Pinned manifests, isolated state, and <code>ship / hold / insufficient</code> gate (§35.4).</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>4. Shadow, canary &amp; monitoring</strong> Write-isolated shadow, bounded canary, and three-layer drift + judge-canary checks (§35.5).</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>5. Flywheel iteration</strong> Adjudicate disagreements, update guidelines/graders, and promote safe regression cases (§35.6).</p>
+</div>
+</div>
+<div class="flow-loop-note">
+<p><strong>Closed-loop governance:</strong> Reviewed production findings strengthen Step 2’s regression core while keeping the independent holdout sealed from tuning.</p>
+</div>
+</div>
 <p><strong>After this chapter you will be able to:</strong></p>
 <ul>
 <li>scope an agent evaluation around user outcomes, risks, and release decisions;</li>

@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -548,6 +548,12 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -575,6 +581,7 @@ window.Quarto = {
   <li><a href="#reward-hacking-in-evaluation" id="toc-reward-hacking-in-evaluation" class="nav-link" data-scroll-target="#reward-hacking-in-evaluation">12.3 Reward Hacking in Evaluation</a></li>
   <li><a href="#preference-data-collection-for-eval" id="toc-preference-data-collection-for-eval" class="nav-link" data-scroll-target="#preference-data-collection-for-eval">12.4 Preference Data Collection for Eval</a></li>
   <li><a href="#connecting-eval-to-fine-tuning-and-rl" id="toc-connecting-eval-to-fine-tuning-and-rl" class="nav-link" data-scroll-target="#connecting-eval-to-fine-tuning-and-rl">12.5 Connecting Eval to Fine-Tuning and RL</a></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">12.6 Exercises</a></li>
   <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">12.7 Further Reading</a></li>
   </ul>
@@ -605,6 +612,13 @@ window.Quarto = {
 <p>Suppose Harbor &amp; Pine’s team compares two answers to the same support request: one is concise and correct, while the other is longer and sounds reassuring but includes an unsupported promise. If a reward model consistently prefers the longer answer, tuning the agent against its score may produce more detail without producing better help. A rising score alone cannot tell the team whether users value the extra explanation or the evaluator has learned a shortcut.</p>
 <p>Preference data can turn comparisons into a learned evaluator, which can then support candidate selection, model training, and offline comparison. This chapter follows that path through Bradley–Terry and Elo before examining what happens when optimization encounters the evaluator’s blind spots. Before a reward model influences training or release, independent, human-reviewed holdouts and high-risk slices become especially important; otherwise, the team may only learn how effectively the agent satisfies its own proxy.</p>
 <p>The numerical examples in this chapter are synthetic. They illustrate calculations and failure modes, not the performance of a deployed agent or a real reviewer population.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>model pairwise preference data with Bradley–Terry, Elo, and TrueSkill while stating their ranking assumptions;</li>
+<li>diagnose reward hacking by tracking the gap between a learned reward model and an independent holdout signal;</li>
+<li>combine uncertainty sampling with representative and high-risk review streams when collecting preference labels;</li>
+<li>distinguish learned preference scores from deterministic verifiers before using them in fine-tuning or RL.</li>
+</ul>
 <section id="from-evaluation-scores-to-reward-models" class="level2">
 <h2 class="anchored" data-anchor-id="from-evaluation-scores-to-reward-models">12.1 From Evaluation Scores to Reward Models</h2>
 <p>A comparison gives the team more information than a bare statement that one answer “looks good”: it records which of two candidates a reviewer preferred for the same input. If many such choices favor answers supported by the relevant policy, a model can learn a signal associated with that preference. What it learns, however, depends on the cases, reviewers, and criteria behind the comparisons, so the resulting score is not a direct observation of universal quality.</p>
@@ -744,6 +758,18 @@ p=0.95: entropy=0.286 bits</code></pre>
 <p><strong>Verifiers and reward models.</strong> In reinforcement learning with verifiable rewards (RLVR), the training reward comes from a verifier for a checkable criterion, such as a test against an authoritative result. A learned preference model may provide a separate reward signal, but a model’s preference score is not automatically a verifiable reward. Selecting the highest-scoring candidate and using it as a supervised fine-tuning target is another possible workflow; selection alone is not reinforcement learning.</p>
 <p>For offline evaluation, a reward model can score agent outputs at scale, reducing the amount of human review needed for individual cases. Even so, it does not eliminate the need for independent human labels to qualify the judge, inspect errors, and validate decisions.</p>
 <p><strong>Distribution alignment.</strong> A reward model trained on preferences from one task mix may misrank outputs in another. Before using <span class="math inline">\(\hat{R}\)</span> to steer training or make a release decision, test it on a domain-specific holdout and compare its errors with qualified human labels. The more strongly the agent is optimized against the score, the more important it becomes to check whether the score still tracks the intended quality.</p>
+</section>
+<section id="chapter-summary" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="chapter-summary">Chapter summary</h2>
+<ul>
+<li>Pairwise preferences fit latent quality models (Bradley–Terry) and multi-agent rankings (Elo, TrueSkill), but rankings depend on task mix, comparison schedule, and uncertainty.</li>
+<li>Optimizing against a learned reward model can trigger reward hacking—improving the proxy (such as verbosity) while true user quality stalls or falls.</li>
+<li>Monitor the holdout gap against an independent, human-adjudicated signal on a comparable scale, and inspect slice-level errors that can cancel in an average.</li>
+<li>Use entropy-based uncertainty sampling to prioritize ambiguous pairs alongside representative and high-risk review streams, never as a substitute for them.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> When a team reports higher reward-model or leaderboard scores, ask what preferences trained the scorer, whether length or style bias was tested, and whether an independent human-reviewed holdout confirms the same gain.</p>
+</div>
 </section>
 <section id="exercises" class="level2">
 <h2 class="anchored" data-anchor-id="exercises">12.6 Exercises</h2>

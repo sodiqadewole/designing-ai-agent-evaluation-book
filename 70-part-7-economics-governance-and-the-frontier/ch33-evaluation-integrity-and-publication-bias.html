@@ -68,7 +68,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -513,6 +513,12 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -540,7 +546,11 @@ window.Quarto = {
   <li><a href="#p-hacking-in-evaluation" id="toc-p-hacking-in-evaluation" class="nav-link" data-scroll-target="#p-hacking-in-evaluation">33.3 P-Hacking in Evaluation</a></li>
   <li><a href="#pre-registration-for-evaluations" id="toc-pre-registration-for-evaluations" class="nav-link" data-scroll-target="#pre-registration-for-evaluations">33.4 Pre-Registration for Evaluations</a></li>
   <li><a href="#negative-results-and-null-findings" id="toc-negative-results-and-null-findings" class="nav-link" data-scroll-target="#negative-results-and-null-findings">33.5 Negative Results and Null Findings</a></li>
-  <li><a href="#adversarial-review-of-eval-claims" id="toc-adversarial-review-of-eval-claims" class="nav-link" data-scroll-target="#adversarial-review-of-eval-claims">33.6 Adversarial Review of Eval Claims</a></li>
+  <li><a href="#adversarial-review-of-eval-claims" id="toc-adversarial-review-of-eval-claims" class="nav-link" data-scroll-target="#adversarial-review-of-eval-claims">33.6 Adversarial Review of Eval Claims</a>
+  <ul class="collapse">
+  <li><a href="#benchmark-contamination-and-selective-reporting-audit-checklist" id="toc-benchmark-contamination-and-selective-reporting-audit-checklist" class="nav-link" data-scroll-target="#benchmark-contamination-and-selective-reporting-audit-checklist">Benchmark contamination and selective-reporting audit checklist</a></li>
+  </ul></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">33.7 Exercises</a></li>
   <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">33.8 Further Reading</a></li>
   </ul>
@@ -571,6 +581,13 @@ window.Quarto = {
 <p>Juniper’s release report says a new prompt improved accuracy by five percentage points. The headline looks promising, but two task slices and several runs showing regressions are missing. The product manager must decide whether to ship, while the evaluator must explain what the reported gain actually represents. Neither can do that from the headline alone.</p>
 <p>Evaluation integrity is not a demand that every experiment succeed. Rather, it is the discipline of making the full record—including failed, inconclusive, and inconvenient results—available to the people interpreting a claim. This chapter follows that record from the planned task suite through analysis, reporting, and independent challenge.</p>
 <p><em>Illustrative case.</em> Juniper and its results in this chapter are fictional.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>recognize publication bias, selective task reporting, and grader shopping in internal and external evaluation reports;</li>
+<li>pre-register task suites, primary metrics, slice lists, and multiplicity controls before inspecting candidate results;</li>
+<li>report null, negative, and inconclusive results transparently without conflating “no evidence of improvement” with “evidence of no difference”;</li>
+<li>run an adversarial review of evaluation claims using a structured red-flag and conflict-of-interest checklist.</li>
+</ul>
 <section id="the-file-drawer-problem-in-evaluation" class="level2">
 <h2 class="anchored" data-anchor-id="the-file-drawer-problem-in-evaluation">33.1 The File-Drawer Problem in Evaluation</h2>
 <p><strong>Definition 26.1 (Publication bias in evals).</strong> A tendency for evaluation results to be reported selectively according to their findings. For example, if <span class="math inline">\(R\)</span> is the event that a result is reported and <span class="math inline">\(\hat{\Delta}\)</span> is its observed estimated improvement, selective reporting of positive results can be expressed as:</p>
@@ -662,6 +679,76 @@ window.Quarto = {
 </ol>
 <p><strong>Red flags:</strong> - “Improved accuracy by 15%” with no confidence interval. - Results on a custom task suite that cannot be independently inspected or adequately described; privacy or security may justify keeping tasks private. - Comparing against a strawman baseline (e.g., zero-shot vs.&nbsp;carefully tuned candidate). - Reporting only aggregate metrics, hiding slice-level variation.</p>
 <p>A red flag is not automatically a disqualification. A private suite can protect sensitive cases or a holdout, for example, but a reviewer still needs enough controlled access or documentation to assess its construction and scoring. Record the reviewer’s findings, the team’s response, and any unresolved limitations alongside the release decision.</p>
+<section id="benchmark-contamination-and-selective-reporting-audit-checklist" class="level3">
+<h3 class="anchored" data-anchor-id="benchmark-contamination-and-selective-reporting-audit-checklist">Benchmark contamination and selective-reporting audit checklist</h3>
+<p>Use this compact audit table during release reviews, vendor evaluations, or third-party benchmark assessments before treating a headline score as decision-grade evidence:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Audit dimension</th>
+<th>Verification check</th>
+<th>Evidence required</th>
+<th>Action if missing or failed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Pre-registration &amp; completeness</strong></td>
+<td>Were all planned tasks, slices, and seeds reported (<code>cherry-pick ratio = 1.0</code>)?</td>
+<td>Timestamped evaluation plan + complete run log including timeouts/errors</td>
+<td>Request omitted slices and missing-case bounds; mark <strong>insufficient evidence</strong> until reconciled.</td>
+</tr>
+<tr class="even">
+<td><strong>Holdout &amp; split integrity</strong></td>
+<td>Were prompt tuning, few-shot selection, and grader calibration strictly isolated from the evaluation set?</td>
+<td>Versioned split manifest and family-level deduplication audit</td>
+<td>Re-label the score as <em>development evidence</em>, not generalization proof.</td>
+</tr>
+<tr class="odd">
+<td><strong>Benchmark contamination</strong></td>
+<td>Could public benchmark prompts, answers, or tool traces have appeared in model pretraining or post-training data?</td>
+<td>Model/dataset cutoff dates, canary/paraphrase probes, or fresh private holdout comparison</td>
+<td>Discount public benchmark scores; require performance on a newly constructed, access-controlled suite.</td>
+</tr>
+<tr class="even">
+<td><strong>Baseline fairness</strong></td>
+<td>Did baseline and candidate receive identical tool schemas, context budgets, retry rules, and grader versions?</td>
+<td>Frozen manifests for both arms (Chapter 10)</td>
+<td>Reject asymmetric comparisons (“tuned candidate vs.&nbsp;unprompted baseline”) and rerun matched pairs.</td>
+</tr>
+<tr class="odd">
+<td><strong>Multiplicity &amp; grader shopping</strong></td>
+<td>Were multiple judges, rubrics, or slices tested—and if so, were all attempts disclosed and corrected?</td>
+<td>Full list of candidate graders/slices plus FWER/FDR correction or fresh holdout confirmation</td>
+<td>Treat unadjusted post-hoc wins as exploratory hypotheses rather than ship criteria.</td>
+</tr>
+<tr class="even">
+<td><strong>Uncertainty &amp; practical effect</strong></td>
+<td>Are denominators, cluster-aware confidence intervals, and non-compensable safety gates reported alongside the point estimate?</td>
+<td>Per-slice counts, intervals, and hard-gate outcomes</td>
+<td>Do not approve release on a bare percentage lift or <span class="math inline">\(p\)</span>-value without practical effect and safety checks.</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="chapter-summary" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="chapter-summary">Chapter summary</h2>
+<ul>
+<li>Evaluation integrity requires making the full record—including regressions, dropped slices, and inconclusive runs—visible to decision-makers.</li>
+<li>Pre-register task suites, primary metrics, slices, and multiple-comparison rules before comparing candidates to prevent selective reporting and p-hacking.</li>
+<li>Distinguish “no evidence of improvement” from “evidence of equivalence,” and always report denominators, uncertainty intervals, and holdout status.</li>
+<li>Institutionalize independent adversarial review and reward accurate risk discovery rather than headline score inflation.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> Before accepting a “+5% accuracy” release note, ask which tasks or slices were omitted, whether the suite and graders were frozen before running candidates, and whether a sealed holdout confirmed the gain.</p>
+</div>
 </section>
 <section id="exercises" class="level2">
 <h2 class="anchored" data-anchor-id="exercises">33.7 Exercises</h2>

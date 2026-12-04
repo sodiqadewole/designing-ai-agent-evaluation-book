@@ -48,7 +48,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -76,9 +76,6 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
-<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../styles.css">
@@ -467,6 +464,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -540,70 +543,77 @@ ul.task-list li input[type="checkbox"] {
 <section id="how-the-chapters-connect" class="level2">
 <h2 class="anchored" data-anchor-id="how-the-chapters-connect">How the chapters connect</h2>
 <p>The map below groups related chapters to show how their ideas support one another. Solid arrows indicate useful connections, not mandatory prerequisites; the dashed arrow shows how reviewed production findings can strengthen offline tests. The capability and governance chapters apply across the workflows, and the capstone brings them together. Chapter numbers let you find the full titles in the landing page or sidebar. Scroll horizontally if needed to read the map.</p>
-<div class="chapter-relationship-map" tabindex="0" role="region" aria-label="Chapter relationship map; scroll horizontally to view">
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js" data-fig-alt="Chapter relationship map: foundations 1–2 inform cases and harnesses 3–4, grading and review 5–7, and comparisons 10–11. Cases and grading feed implementation and benchmarks 8–9, then comparisons. Preference methods 12 connect with grading and comparisons. Production traces 14 feed monitoring and evaluation operations 15–17 and logged-data analysis 13. Comparisons inform release readiness and shadow or canary evaluation 18–19, which can precede online and longitudinal experiments 20–21. Online use produces traces, and reviewed production findings return to cases. Capability chapters 22–30 and economics and governance chapters 31–34 inform the workflow; the capstone 35 connects its pieces.">flowchart TB
-    F["1–2 · Agent systems&lt;br/&gt;and measurement"]
-    D["3–4 · Cases&lt;br/&gt;and harnesses"]
-    G["5–7 · Metrics, human review&lt;br/&gt;and model judges"]
-    I["8–9 · Offline implementation&lt;br/&gt;and benchmarks"]
-    C["10–11 · Comparisons&lt;br/&gt;and release decisions"]
-    P["12 · Preference methods"]
-    T["14 · Production traces"]
-    M["15–17 · Monitoring,&lt;br/&gt;evaluation service and flywheel"]
-    L["13 · Logged-data&lt;br/&gt;causal analysis"]
-    R["18–19 · Release readiness,&lt;br/&gt;shadow and canary"]
-    A["20–21 · Online experiments&lt;br/&gt;and longitudinal evaluation"]
-    S["22–30 · Agent capabilities"]
-    O["31–34 · Economics&lt;br/&gt;and governance"]
-    K["35 · End-to-end capstone"]
-
-    F --&gt; D
-    F --&gt; G
-    F --&gt; C
-    D --&gt; I
-    G --&gt; I
-    G --&gt; P
-    P --&gt; C
-    I --&gt; C
-    C --&gt; R
-    R --&gt; A
-    A --&gt; T
-    T --&gt; M
-    T --&gt; L
-    M -. "reviewed findings" .-&gt; D
-    S --&gt; D
-    S --&gt; G
-    O --&gt; C
-    O --&gt; M
-    M --&gt; K
-    A --&gt; K
-
-    classDef foundation fill:#edf4fa,stroke:#28668e,color:#17364b;
-    classDef workflow fill:#f1f7f3,stroke:#427451,color:#173b25;
-    classDef crosscutting fill:#fbf3eb,stroke:#a25a16,color:#4d2d10;
-    classDef capstone fill:#f5f1f8,stroke:#70538d,color:#39264e;
-    class F foundation;
-    class D,G,I,C,P,T,M,L,R,A workflow;
-    class S,O crosscutting;
-    class K capstone;
-</pre>
+<div class="eval-diagram chapter-relationship-map" tabindex="0" role="region" aria-label="Chapter relationship map across foundations, four workflows, cross-cutting capabilities and governance, and capstone">
+<div class="diagram-title">
+<p>Chapter Relationship Map</p>
 </div>
-<p></p></figure><p></p>
+<div class="flow-lanes">
+<div class="flow-lane lane-blue">
+<div class="lane-title">
+<p>Foundations</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Ch 1–2 · Agent systems &amp; measurement</strong> Quality dimensions, evaluation surfaces, statistical uncertainty, and clustered comparisons.</p>
 </div>
 </div>
+<div class="flow-lane lane-green">
+<div class="lane-title">
+<p>Offline Evaluation &amp; Experiments</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Ch 3–4 · Cases &amp; harnesses</strong> Cold-start data, splits, and isolated environments.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Ch 5–7 · Metrics, human review &amp; judges</strong> Deterministic checks, annotation ops, and judge calibration.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Ch 8–9 · Implementation &amp; benchmarks</strong> End-to-end offline runner and tooling adapters.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Ch 10–12 · Comparisons, decisions &amp; preference models</strong> Paired comparisons, release gates, Bradley–Terry, and reward hacking.</p>
+</div>
+</div>
+<div class="flow-lane lane-teal">
+<div class="lane-title">
+<p>Production &amp; Safe Rollouts</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Ch 14 · Production traces</strong> Privacy-aware logging, dual sampling, and decision lineage.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Ch 15–17 · Monitoring, EaaS &amp; flywheel</strong> Three-layer drift, canary-calibrated judges, service SLOs, and failure triage.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Ch 13 · Logged-data causal analysis</strong> Importance sampling, doubly robust estimation, and overlap checks.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Ch 18–21 · Rollouts, A/B &amp; longitudinal eval</strong> Configuration integrity, shadow/canary, randomized A/B, and temporal drift.</p>
+</div>
+</div>
+<div class="flow-lane lane-amber">
+<div class="lane-title">
+<p>Cross-Cutting &amp; Capstone</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Ch 22–30 · Agent capabilities</strong> Tools, multimodal, RAG/memory, dialogue, autonomy, safety, collaboration, cross-lingual, and scientific agents.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Ch 31–34 · Economics &amp; governance</strong> Cost frontiers, reporting, integrity, and open problems.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>Ch 35 · End-to-end capstone</strong> Connects scoping, offline gates, rollouts, and production feedback in one support-agent walkthrough.</p>
+</div>
+</div>
+</div>
+<div class="flow-loop-note">
+<p><strong>Feedback loop (production → offline):</strong> Reviewed production findings from <strong>Ch 15–17</strong> return to <strong>Ch 3–4</strong> as versioned regression cases and rubric updates after privacy review and adjudication, while sealed holdouts remain isolated.</p>
 </div>
 </div>
 <p>For example, Chapters 3–7 build the cases and judgments used by the offline implementation in Chapter 8. Chapters 10–11 use that evidence to compare candidates, while Chapters 18–21 address controlled exposure and online questions. Production traces in Chapter 14 can inform both monitoring (Chapters 15–17) and logged-data analysis (Chapter 13), but those uses require different sampling and causal assumptions. Findings return to the test set only after investigation, adjudication, and privacy review; protected holdouts remain separate.</p>
 </section>
 <section id="the-running-examples" class="level2">
 <h2 class="anchored" data-anchor-id="the-running-examples">The running examples</h2>
-<p>To show how evaluation choices vary by application, the book follows several fictional organizations and agents: Harbor &amp; Pine’s Juniper handles support, Tallow Labs’ Quill writes code, Fernhill Analytics’ Compass conducts research with RAG, and Kestrel Logistics’ Relay coordinates dispatch. Their data and results are illustrative, not production findings.</p>
+<p>To show how evaluation choices vary by application, the book follows four domain-specific fictional agents—<strong>Harbor &amp; Pine’s Juniper</strong> (customer support and refunds), <strong>Tallow Labs’ Quill</strong> (software engineering), <strong>Fernhill Analytics’ Compass</strong> (RAG and scientific research), and <strong>Kestrel Logistics’ Relay</strong> (multi-step dispatch)—plus <strong>Northstar Support</strong>, a clean-slate support agent introduced in Chapter 8, Chapter 10, and the Chapter 35 capstone to trace a complete end-to-end build without carrying over earlier chapter fixtures. Their data and results are illustrative, not production findings.</p>
 </section>
 <section id="about-the-code" class="level2">
 <h2 class="anchored" data-anchor-id="about-the-code">About the code</h2>

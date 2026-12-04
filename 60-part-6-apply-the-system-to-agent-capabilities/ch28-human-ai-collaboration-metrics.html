@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -548,6 +548,12 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -580,6 +586,7 @@ window.Quarto = {
   <li><a href="#worked-example-appropriate-reliance-and-team-accuracy" id="toc-worked-example-appropriate-reliance-and-team-accuracy" class="nav-link" data-scroll-target="#worked-example-appropriate-reliance-and-team-accuracy">Worked example: appropriate reliance and team accuracy</a></li>
   <li><a href="#worked-example-subgroup-harm-behind-an-overall-gain" id="toc-worked-example-subgroup-harm-behind-an-overall-gain" class="nav-link" data-scroll-target="#worked-example-subgroup-harm-behind-an-overall-gain">Worked example: subgroup harm behind an overall gain</a></li>
   </ul></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">28.7 Exercises</a></li>
   <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">28.8 Further Reading</a></li>
   </ul>
@@ -610,6 +617,13 @@ window.Quarto = {
 <p>At Harbor &amp; Pine, a support specialist reviews a response drafted by an assistant before sending it to a customer. On a routine return, the draft may save time and preserve the right policy details, whereas in a more complicated dispute, it might make an unsupported promise that the reviewer accepts because the rest of the answer sounds plausible. Knowing how often the assistant is correct on its own does not tell the team which of these outcomes will occur when a person relies on it.</p>
 <p>The relevant unit is the combined workflow: the person, the assistant, the information each can see, and the decision they reach together. This chapter examines whether that combination improves on either working alone, how people respond to correct and incorrect recommendations, and whether an overall gain hides a risk in a particular task slice. To answer those questions, compare assistance conditions under a controlled design where practical, and record the participant, task, condition, final decision, and time for each case. The resulting evidence supports a decision about the setting studied; it does not automatically establish performance for another team or live deployment.</p>
 <p>Harbor &amp; Pine and the numerical examples in this chapter are fictional. Their purpose is to make the measurements and their limitations visible, not to estimate the benefit of a deployed assistant.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>evaluate human–AI workflows using complementarity (<span class="math inline">\(Q_{H+A} - \max(Q_H, Q_A)\)</span>) rather than standalone AI accuracy;</li>
+<li>measure over-reliance and under-reliance separately on their respective denominators (incorrect vs.&nbsp;correct AI recommendations);</li>
+<li>assess trust calibration, decision latency, and cognitive load alongside pooled and high-risk slice accuracy;</li>
+<li>design controlled human-in-the-loop studies that account for participant clustering and avoid hiding subgroup regressions.</li>
+</ul>
 <section id="the-complementarity-framework" class="level2">
 <h2 class="anchored" data-anchor-id="the-complementarity-framework">28.1 The Complementarity Framework</h2>
 <p>If the assistant is useful on its own, it is tempting to assume that adding a human reviewer must make the result better still. Rather than taking that improvement for granted, <strong>complementarity</strong> tests it by comparing the team with each member working alone.</p>
@@ -796,6 +810,18 @@ pooled accuracy: 11/20 = 0.550 -&gt; 16/20 = 0.800
 paired gain: 0.250; approximate 95% t interval: [-0.007, 0.507]</code></pre>
 <p>The interval spans zero, and the high-risk slice contains only two tasks, so the pooled gain cannot resolve that subgroup result or establish its size in a broader population. Investigate the observed high-risk failure, collect a larger prespecified comparative sample, and account for participant-level clustering when people complete multiple tasks.</p>
 </section>
+</section>
+<section id="chapter-summary" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="chapter-summary">Chapter summary</h2>
+<ul>
+<li>Judge an assisted workflow by whether the human–AI team outperforms the stronger solo baseline (complementarity), not by AI-alone accuracy.</li>
+<li>Track over-reliance (accepting wrong AI suggestions) and under-reliance (rejecting right ones) on their separate denominators so automation bias and algorithm aversion remain visible.</li>
+<li>Report trust calibration, decision time, and high-risk slice performance alongside pooled accuracy; a pooled gain can mask severe harm on rare critical tasks.</li>
+<li>Use controlled comparisons and cluster-aware uncertainty when participants complete multiple tasks.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> Before shipping a “human-in-the-loop” copilot as a safety mitigation, ask whether reviewers actually catch the assistant’s mistakes on high-risk cases, how much review time it adds, and whether complementarity is positive.</p>
+</div>
 </section>
 <section id="exercises" class="level2">
 <h2 class="anchored" data-anchor-id="exercises">28.7 Exercises</h2>

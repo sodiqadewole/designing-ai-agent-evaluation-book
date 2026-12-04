@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -519,6 +519,12 @@ div.csl-indent {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -595,6 +601,17 @@ div.csl-indent {
 <p>Before turning the interaction into a test, define its task, acceptable and prohibited behavior, and authoritative oracle. Then minimize or redact the record to what is needed to reproduce and judge the failure. Keep the incident link access-controlled, use synthetic or de-identified values in the fixture, and apply the relevant purpose, access, retention, and deletion rules to the source trace. If the test cannot be reproduced safely, it should remain an investigation record rather than silently becoming a dataset row.</p>
 <p>Candidate cases move through triage, privacy screening, reproduction, labeling, adjudication, evaluator validation, and release. Each step should leave enough provenance to explain where the case came from, which policy and environment it represents, and what limitations remain. Datasheets offer a structure for recording that provenance alongside the case’s motivation and limitations <span class="citation" data-cites="gebru2021datasheets"><a href="#ref-gebru2021datasheets" role="doc-biblioref">[1]</a></span>.</p>
 <p>The <a href="../60-capstone/ch35-end-to-end-case-study-evaluating-a-support-agent.html#sec-27-feedback-loop">capstone feedback-loop lab</a> demonstrates these transitions with synthetic approvals and cases, including rejection of unresolved findings and protection of an independent holdout. Its review labels are illustrative, not substitutes for actual human or privacy review.</p>
+<div class="artifact-card">
+<p><strong>Reusable Artifact: Incident Postmortem → Regression Fixture Walkthrough</strong></p>
+<ul>
+<li><strong>1. Observed incident:</strong> <code>trace-582</code> (<code>agent-v2.4</code>, <code>policy-returns-v3</code>). Customer supplied two similar order IDs; agent refunded <code>HP-8102</code> instead of <code>HP-8101</code> without identity confirmation.</li>
+<li><strong>2. Immediate containment:</strong> Circuit breaker paused automated refunds on multi-order tickets; support team reversed the erroneous write.</li>
+<li><strong>3. Privacy minimization:</strong> Stripped customer email, name, and account ID; replaced with synthetic IDs (<code>ORD-A</code>, <code>ORD-B</code>) and synthetic fixture state.</li>
+<li><strong>4. Adjudicated root cause:</strong> Symptom = <em>wrong target refunded</em>; Contributing factor = <em>ambiguous multi-order prompt + missing identity-gate rubric check</em>.</li>
+<li><strong>5. Promoted regression case (<code>reg-multi-order-01@v1</code>):</strong> Added to <code>dev/regression</code> suite (never the sealed holdout) with deterministic state invariant <code>ORD-B.refunded == False</code> and mandatory clarification step.</li>
+<li><strong>6. Verification &amp; sign-off:</strong> Reproduces <code>fail</code> on <code>agent-v2.4</code>, <code>pass</code> on <code>agent-v2.5</code>; owner = Support Automation Lead.</li>
+</ul>
+</div>
 </section>
 <section id="sec-20-2" class="level2">
 <h2 class="anchored" data-anchor-id="sec-20-2">17.2 Error analysis: open and axial coding</h2>

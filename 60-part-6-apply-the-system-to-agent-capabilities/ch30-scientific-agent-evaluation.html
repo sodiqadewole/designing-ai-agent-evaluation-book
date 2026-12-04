@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -548,6 +548,12 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -578,6 +584,7 @@ window.Quarto = {
   <li><a href="#worked-example-reproducible-versus-replicable-conclusions" id="toc-worked-example-reproducible-versus-replicable-conclusions" class="nav-link" data-scroll-target="#worked-example-reproducible-versus-replicable-conclusions">Worked example: reproducible versus replicable conclusions</a></li>
   </ul></li>
   <li><a href="#bias-and-epistemic-risks" id="toc-bias-and-epistemic-risks" class="nav-link" data-scroll-target="#bias-and-epistemic-risks">30.5 Bias and Epistemic Risks</a></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">30.6 Exercises</a></li>
   <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">30.7 Further Reading</a></li>
   </ul>
@@ -608,6 +615,13 @@ window.Quarto = {
 <p>Imagine that Compass, Fernhill Analytics’ fictional research agent, reports that an intervention improved an outcome. Another analyst can reproduce the calculation, but the experiment had no control group, so the same change might have occurred for another reason. In other words, the observation may be accurate even though the causal conclusion goes beyond what the design can establish.</p>
 <p>Evaluating a scientific agent therefore requires more than grading its final report. The evidence runs through a chain of hypothesis, design, execution, analysis, and conclusion, and a weakness at any link can limit the claim at the end. This chapter follows that chain, from judging a study’s design to examining whether its findings can be reproduced or replicated. Along the way, we distinguish a carefully investigated negative result from an unreliable positive one.</p>
 <p>The agent, study designs, scores, and calculations in this chapter are fictional teaching examples. They illustrate evaluation methods, not findings about a real scientific system.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>evaluate every link in the scientific agent loop—hypothesis, experimental design, execution, analysis, and interpretation—rather than grading only the final report;</li>
+<li>score experimental rigor (controls, power, measurement validity) separately from hypothesis novelty or fluent prose;</li>
+<li>distinguish computational reproducibility (same data) from empirical replication (new data) and interpret negative or inconclusive findings rigorously;</li>
+<li>detect publication bias, confirmation bias, and data snooping using pre-registered protocols and complete experiment registries.</li>
+</ul>
 <section id="the-scientific-agent-loop" class="level2">
 <h2 class="anchored" data-anchor-id="the-scientific-agent-loop">30.1 The Scientific Agent Loop</h2>
 <p>Compass’s work is naturally iterative: a finding can suggest a revised hypothesis, which then needs a design capable of testing it and evidence appropriate to that question. An agent may participate in some or all of these stages, but its authority to act in a laboratory, simulation, or field setting must remain within the approved boundaries of the environment.</p>
@@ -771,6 +785,18 @@ new-data conclusion replication rate: 0.60 (5 studies)</code></pre>
 <p>A rate near 1.0 is a reason to investigate, not proof of confirmation bias or p-hacking. It can reflect the hypotheses chosen, their prior plausibility, selective reporting, or analytic flexibility. Moreover, a rate calculated only from visible reports cannot reveal unreported studies. A registry of proposed and attempted hypotheses, prespecified protocols, results, and amendments helps reviewers compare the full research record with what was reported.</p>
 <p><strong>Confirmation bias in hypothesis generation:</strong> Does the agent generate hypotheses that confirm its prior beliefs while neglecting plausible alternatives? To investigate, compare hypotheses across starting conditions, review the evidence used to propose them, and examine whether credible alternatives received attention. Diversity is informative, but it does not by itself establish the absence of bias.</p>
 <p><strong>Data snooping:</strong> Does the agent inspect results before finalizing the experimental design or repeatedly revise analyses after seeing the data? Tracking when data became visible and which protocol changes followed helps reviewers distinguish those possibilities. Exploration can be valuable, but distinguish exploratory findings from tests specified before the relevant data were examined; subsequent confirmation needs appropriately independent evidence.</p>
+</section>
+<section id="chapter-summary" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="chapter-summary">Chapter summary</h2>
+<ul>
+<li>Grade the entire scientific evidence chain—falsifiable hypothesis, controlled and powered design, faithful execution, and bounded interpretation—not just whether a report sounds persuasive.</li>
+<li>Separate same-data reproducibility from new-data replication, and include inconclusive studies in the denominator rather than dropping them.</li>
+<li>Treat a well-controlled, well-powered negative result as informative evidence, while rejecting statistically significant results from uncontrolled or snooped designs.</li>
+<li>Maintain a complete registry of attempted hypotheses, prespecified protocols, and amendments so publication bias and analytic flexibility remain visible.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> When evaluating a research or discovery agent, ask how the team logs failed and inconclusive runs, verifies experimental controls before citing p-values, and separates exploratory hypotheses from confirmed findings.</p>
+</div>
 </section>
 <section id="exercises" class="level2">
 <h2 class="anchored" data-anchor-id="exercises">30.6 Exercises</h2>

@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -519,6 +519,12 @@ div.csl-indent {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -631,6 +637,17 @@ div.csl-indent {
 <h2 class="anchored" data-anchor-id="sec-24-8">32.8 From findings to decisions</h2>
 <p>The report is useful only if it leads to an accountable next step. A <strong>ship</strong> recommendation confirms that required gates passed and names the residual risks to monitor, while a <strong>hold</strong> recommendation lists failed or unresolved gates and the evidence needed to reconsider. An <strong>invest</strong> recommendation identifies a measurement or mitigation gap, its owner, and the value of closing it. In each case, the recommendation is not a substitute for the authorized release decision.</p>
 <p>Risk framing includes severity, exposure, detectability, reversibility, and affected groups. Record who may accept residual risk, who actually does so, and for how long, together with monitoring and a revisit condition. “The average improved” is not a decision rationale when a critical slice lacks evidence.</p>
+<div class="artifact-card">
+<p><strong>Reusable Template: One-Page Release Readiness Memo (Ship / Hold / Invest)</strong></p>
+<ul>
+<li><strong>Decision &amp; owner:</strong> <code>Candidate: juniper-v2.5 vs. baseline juniper-v2.4</code> · <strong>Proposed action:</strong> <code>Hold</code> / <code>Bounded 5% Canary</code> / <code>Ship</code> · <strong>Decision owner &amp; Risk approver:</strong> <em>(named roles)</em></li>
+<li><strong>Frozen manifest:</strong> Prompt digest, model route, tool schemas, policy version, dataset split version, and judge/rubric versions.</li>
+<li><strong>Hard safety &amp; integrity gates (non-compensable):</strong> Unauthorized writes (<code>0/N</code>), privacy/deletion leaks (<code>0/N</code>), configuration-integrity match (<code>100%</code>), evidence completeness (<code>&gt;= 99%</code>).</li>
+<li><strong>Primary quality &amp; slice results:</strong> Overall paired delta + cluster-aware 95% CI, denominators, missing-case count, and worst-performing required slice (e.g., high-risk or new-locale slice).</li>
+<li><strong>Operating constraints:</strong> p95 latency delta, cost per verified success, and Pareto dominance vs.&nbsp;baseline.</li>
+<li><strong>Residual risk &amp; rollback contract:</strong> Named known limitations, canary stop conditions, tested rollback owner, and expiry date for any approved exception.</li>
+</ul>
+</div>
 </section>
 <section id="sec-24-9" class="level2">
 <h2 class="anchored" data-anchor-id="sec-24-9">32.9 Negative results, incidents, and pushback</h2>

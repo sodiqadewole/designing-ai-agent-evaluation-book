@@ -83,7 +83,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -111,9 +111,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
-<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../styles.css">
@@ -502,6 +499,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -525,6 +528,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#sec-19-config-integrity" id="toc-sec-19-config-integrity" class="nav-link active" data-scroll-target="#sec-19-config-integrity">Implementation guide: detect configuration changes and monitor production consistency</a></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
   </ul>
 </nav>
     </div>
@@ -557,6 +562,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Juniper’s team approves a release with a refund prompt that requires identity verification. During packaging, an operator edits the prompt but leaves its version label unchanged. The new agent is deployed successfully, and latency and availability remain normal, while the first customer impact may arrive much later. A deployment dashboard that checks only the release name cannot see the edit, and a quality dashboard may need many observed cases before it detects the missing instruction.</p>
 <p>The team needs two independent controls. <strong>Configuration integrity</strong> asks whether the combination used on a particular call was approved for that route, instance, and rollout, while <strong>behavioral consistency</strong> asks whether the deployed agent continues to meet its outcome and safety requirements. A matching configuration does not prove that the model, retrieval corpus, environment, or user behavior is unchanged. Conversely, a detected behavior change does not by itself identify its cause.</p>
 <p>The design below is a reference implementation plan, not a claim that the companion code provides a production monitoring service. It extends Chapter 16’s versioned run manifests and evidence plane into production. The teams that own deployment authorization and business permissions retain those responsibilities; the evaluation service supplies evidence and can enforce only policies it is authorized to enforce.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>separate <strong>configuration integrity</strong> (did the deployed call use an approved bundle?) from <strong>behavioral consistency</strong> (do outcomes still meet gates?);</li>
+<li>bind prompts, model routes, tools, and policies into immutable release manifests verified at the call boundary;</li>
+<li>account for partial observability—such as silent provider backend updates, hot reloads, and missing telemetry—without mistaking silence for compliance;</li>
+<li>design acceptance tests and safe fallbacks for configuration mismatches, expired policies, and compatible rollbacks.</li>
+</ul>
 <section id="define-the-detection-contract" class="level6">
 <h6 class="anchored" data-anchor-id="define-the-detection-contract">Define the detection contract</h6>
 <p>The monitor needs an explicit answer for each of these conditions, not just a generic drift score:</p>
@@ -604,53 +616,71 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h5 class="anchored" data-anchor-id="reference-architecture">Reference architecture</h5>
 <section id="boundaries-components-and-ownership" class="level6">
 <h6 class="anchored" data-anchor-id="boundaries-components-and-ownership">Boundaries, components, and ownership</h6>
-<div class="cell" data-fig-width="6" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart TB
-    subgraph CHANGE["Change and approval boundary"]
-        SRC["Prompt registry, code, model and tool configuration"]
-        BUILD["Build and resolve immutable artifacts"]
-        EVAL["Offline evaluation and approval"]
-        REG["Approved release and rollout registry"]
-        SRC --&gt; BUILD --&gt; EVAL --&gt; REG
-    end
-    subgraph RUNTIME["Production agent and environment boundary"]
-        DEP["Deployment controller"]
-        AGENT["Agent runtime and prompt resolver"]
-        GATE["Controlled model gateway and tool authorization"]
-        TOOLS["External model and tools"]
-        DEP --&gt; AGENT --&gt; GATE --&gt; TOOLS
-    end
-    subgraph EVIDENCE["Integrity and evidence boundary"]
-        CMP["Rollout-aware integrity comparator"]
-        STORE["Restricted evidence and result store"]
-        QUALITY["Online graders and quality monitors"]
-        PROBE["Scheduled isolated synthetic probes"]
-        CMP --&gt; STORE
-        QUALITY --&gt; STORE
-        PROBE --&gt; QUALITY
-    end
-    subgraph RESPONSE["Response boundary"]
-        ALERT["Alert, incident and rollout control"]
-        OWNER["Release owner and human review"]
-        ALERT --&gt; OWNER
-    end
-    REG --&gt; DEP
-    REG --&gt; CMP
-    AGENT --&gt;|deployment and runtime observations| CMP
-    GATE --&gt;|call evidence and outcomes| CMP
-    GATE --&gt;|traces and outcomes| QUALITY
-    PROBE --&gt;|synthetic calls, isolated state| GATE
-    CMP --&gt; ALERT
-    QUALITY --&gt; ALERT
-    ALERT --&gt;|authorized pause or rollback| DEP
-</pre>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Production configuration integrity and behavioral consistency architecture across four boundaries">
+<div class="diagram-title">
+<p>Configuration Integrity &amp; Production Consistency Architecture</p>
 </div>
-<p></p></figure><p></p>
+<div class="flow-lanes">
+<div class="flow-lane lane-blue">
+<div class="lane-title">
+<ol type="1">
+<li>Change &amp; Approval Boundary</li>
+</ol>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Source &amp; config</strong> → Prompt registry, code, model, and tool configuration.</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Build &amp; evaluate</strong> → Resolve immutable artifact digests; pass offline evaluation and approval.</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Approved release registry</strong> → Publishes rollout-scoped manifests to deployment controller and integrity comparator.</p>
+</div>
+</div>
+<div class="flow-lane lane-purple">
+<div class="lane-title">
+<ol start="2" type="1">
+<li>Production Runtime Boundary</li>
+</ol>
+</div>
+<div class="flow-node node-purple">
+<p><strong>Deployment controller</strong> → Rolls out approved release; accepts authorized pause or rollback commands.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>Agent runtime &amp; prompt resolver</strong> → Emits deployment and runtime observations.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>Controlled model gateway &amp; tool auth</strong> → Enforces permissions, calls external models/tools, and emits call evidence + outcomes.</p>
+</div>
+</div>
+<div class="flow-lane lane-teal">
+<div class="lane-title">
+<ol start="3" type="1">
+<li>Integrity &amp; Evidence Boundary</li>
+</ol>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Rollout-aware integrity comparator</strong> → Compares runtime and gateway observations against approved manifests.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Online graders &amp; synthetic probes</strong> → Scheduled isolated probes exercise the gateway; quality monitors track live traces.</p>
+</div>
+<div class="flow-node node-slate">
+<p><strong>Restricted evidence &amp; result store</strong> → Persists versioned observations, match/mismatch statuses, and completeness counts.</p>
+</div>
+</div>
+<div class="flow-lane lane-rose">
+<div class="lane-title">
+<ol start="4" type="1">
+<li>Response Boundary</li>
+</ol>
+</div>
+<div class="flow-node node-rose">
+<p><strong>Alert, incident &amp; rollout control</strong> → Receives mismatch or behavioral alerts; pauses expansion or rolls back via deployment controller.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Release owner &amp; human review</strong> → Adjudicates incidents, restores compatible bundles, and updates regression cases.</p>
+</div>
 </div>
 </div>
 </div>
@@ -1014,9 +1044,30 @@ else:
 <h5 class="anchored" data-anchor-id="acceptance-tests">Acceptance tests</h5>
 <p>Before launch, test the contract end to end: inject an edited prompt with an unchanged label; inject an unauthorized model route and an unapproved prompt/model combination; exercise both valid canary versions; remove a required field; change a policy between check and action; expire the cached policy; lose and duplicate events; delay an event across rollout boundaries; simulate provider fingerprint absence and change; fail a grader; and test write isolation, rollback, and alert delivery. Verify each expected decision and incident owner, not just that a metric was emitted. Track the percentage of injected faults detected and correctly routed using the number of injected eligible faults as the denominator, plus detection latency and false alerts during known-valid rollouts. A detector that cannot prove its own coverage leaves the release decision unverified.</p>
 <p>Chapter 16 supplies the evaluation-service package and run contracts; this design adds an approved <em>production release</em> manifest and call-boundary observations. The <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html#sec-19-15">production-monitoring chapter</a> covers statistical drift detection, Chapter 21 covers longitudinal changes, and Chapter 35 connects versioned CI gates to shadow and canary deployment.</p>
-
-
 </section>
+</section>
+<section id="chapter-summary" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="chapter-summary">Chapter summary</h2>
+<ul>
+<li>Verify <strong>configuration integrity</strong> at the call boundary against an immutable release manifest; an unchanged version label does not guarantee an unchanged prompt, tool schema, or policy.</li>
+<li>Measure evidence completeness independently of the event collector so dropped or delayed observations appear as <code>UNVERIFIED</code> rather than passing silently.</li>
+<li>Treat silent provider-backend changes as partial observability—combine provider metadata with behavioral probes rather than assuming model aliases are immutable.</li>
+<li>Fault-test mismatches, policy expiry, hot reloads, compatible rollbacks, and alert delivery before expanding deployment exposure.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> Before signing off on a rollout, ask how the team proves that production is actually running the exact prompt, model, and policy that passed evaluation—and what happens automatically if a configuration mismatch or telemetry outage occurs.</p>
+</div>
+</section>
+<section id="exercises" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Detection contract.</strong> An operator edits a system prompt during deployment without changing its version string. Explain how call-boundary digest verification catches this immediately, whereas outcome monitoring lags behind.</li>
+<li><strong>Evidence completeness.</strong> A gateway handles 10,000 eligible calls, but the collector records only 9,985 with zero mismatch alerts. Explain why the release cannot be treated as 100% verified.</li>
+<li><strong>Fail-closed trade-off.</strong> Compare failing closed versus routing to a human fallback when a cached rollout policy expires during a registry outage on (a) a read-only FAQ route and (b) an automated refund route.</li>
+<li><strong>Acceptance testing.</strong> Design three fault-injection tests (covering a prompt-digest mismatch, an expired policy cache, and a hot-reloaded feature flag) and name the expected decision and incident owner for each.</li>
+</ol>
+
+
 </section>
 
 </main> <!-- /main -->

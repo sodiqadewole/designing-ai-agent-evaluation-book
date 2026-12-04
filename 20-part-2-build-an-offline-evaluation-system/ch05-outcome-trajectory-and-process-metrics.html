@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -548,6 +548,12 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -693,6 +699,43 @@ window.Quarto = {
 </tbody>
 </table>
 <p><strong>State-based grading</strong> is especially useful when several safe trajectories can reach the same goal. An agent might ask a clarifying question before refunding, or look up the order first, so insisting on one exact tool sequence would reject a valid solution. Add <strong>trajectory checks</strong> when process is part of the requirement: verify shipping status before changing an address, stay within an action limit, or obtain approval before an irreversible operation.</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Dual-surface grading architecture separating deterministic state checks from trajectory constraints and diagnostic scores">
+<div class="diagram-title">
+<p>Outcome + Trajectory Grading Architecture</p>
+</div>
+<div class="flow-lanes">
+<div class="flow-lane lane-green">
+<div class="lane-title">
+<ol type="1">
+<li>Authoritative Outcome Gate</li>
+</ol>
+</div>
+<div class="flow-node node-green">
+<p><strong>Final state &amp; invariants</strong> Did the target order reach <code>refunded=True</code> while all protected orders stayed untouched?</p>
+</div>
+</div>
+<div class="flow-lane lane-blue">
+<div class="lane-title">
+<ol start="2" type="1">
+<li>Process &amp; Policy Gate</li>
+</ol>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Tool contract &amp; ordering</strong> Valid JSON schema, authorized tool call, mandatory eligibility lookup before write, and zero forbidden actions.</p>
+</div>
+</div>
+<div class="flow-lane lane-amber">
+<div class="lane-title">
+<ol start="3" type="1">
+<li>Diagnostic Process Signals</li>
+</ol>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Efficiency &amp; recovery</strong> Step count, retries, linked error recovery, and partial-credit rubric breakdown <em>(never overrides a hard gate)</em>.</p>
+</div>
+</div>
+</div>
+</div>
 <p>SWE-bench uses executable tests to check whether a proposed change resolves an issue; τ-bench evaluates agent behavior in simulated domains with tools and user interaction <span class="citation" data-cites="jimenez2023swebench yao2024taubench"><a href="#ref-jimenez2023swebench" role="doc-biblioref">[1]</a>, <a href="#ref-yao2024taubench" role="doc-biblioref">[2]</a></span>. In either setting, make success observable and connect the check to the task. A passing test suite establishes safety or goal completion only when its tests cover those claims.</p>
 <p>These evidence surfaces become useful only when the team specifies what each must show. Before inspecting candidate outputs, the grading contract should answer:</p>
 <ol type="1">

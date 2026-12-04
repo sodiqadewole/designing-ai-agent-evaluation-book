@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -131,9 +131,6 @@ div.csl-indent {
     "search-label": "Search"
   }
 }</script>
-<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../styles.css">
@@ -522,6 +519,12 @@ div.csl-indent {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -614,39 +617,61 @@ div.csl-indent {
 <h3 class="anchored" data-anchor-id="a-reusable-playbook-compose-capabilities-and-overlays">A reusable playbook: compose capabilities and overlays</h3>
 <p>Deployed agents usually combine capabilities. A legal assistant may retrieve sources, answer questions, and draft a document, while a voice support agent may retrieve policy, track dialogue state, and call account tools. Because each capability introduces different evidence and failure modes, one archetype rarely describes the whole evaluation.</p>
 <p>The first diagram is a routing map, not a maturity ladder: select each relevant capability, then add overlays only where they change the evidence or acceptable risk. The second shows how those choices turn into an evaluation plan. It is a reusable workflow, not a claim that every product needs identical tests.</p>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart TB
-    A[Describe goal, boundaries, and impact]
-    A --&gt; B[Select all applicable capabilities:&lt;br/&gt;Knowledge-grounded answering&lt;br/&gt;Transactional workflow&lt;br/&gt;Artifact creation&lt;br/&gt;Research and analysis&lt;br/&gt;Conversation and interaction]
-    B --&gt; C[Add relevant overlays:&lt;br/&gt;Risk and regulation&lt;br/&gt;Language and locale&lt;br/&gt;Voice and other modalities&lt;br/&gt;External actions and autonomy&lt;br/&gt;Privacy]
-    C --&gt; D[Compose the evaluation plan]
-</pre>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Composing an evaluation plan from goal, capabilities, and overlays">
+<div class="diagram-title">
+<p>Composing an Evaluation Plan</p>
 </div>
-<p></p></figure><p></p>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Define scope</strong> Describe goal, boundaries, and user impact.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>2. Select capabilities</strong></p>
+<ul>
+<li>Knowledge-grounded answering</li>
+<li>Transactional workflow</li>
+<li>Artifact creation</li>
+<li>Research and analysis</li>
+<li>Conversation and interaction</li>
+</ul>
+</div>
+<div class="flow-node node-amber">
+<p><strong>3. Add overlays</strong></p>
+<ul>
+<li>Risk and regulation</li>
+<li>Language and locale</li>
+<li>Voice and other modalities</li>
+<li>External actions and autonomy</li>
+<li>Privacy</li>
+</ul>
+</div>
+<div class="flow-node node-purple">
+<p><strong>4. Compose plan</strong> Bind tasks, oracles, slices, and release gates.</p>
 </div>
 </div>
 </div>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart TB
-    S1[1. Classify capabilities, actions, and risk]
-    S1 --&gt; S2[2. Define task contract and failures]
-    S2 --&gt; S3[3. Build offline tests and protected holdouts]
-    S3 --&gt; S4[4. Set metric gates and hard stops]
-    S4 --&gt; S5[5. Choose shadow, canary, or powered experiment]
-    S5 --&gt; S6[6. Monitor outcomes and evaluation health]
-</pre>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Six-step evaluation lifecycle from classification through production monitoring">
+<div class="diagram-title">
+<p>Six-Step Evaluation Design Sequence</p>
 </div>
-<p></p></figure><p></p>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Classify</strong> Capabilities, actions, and risk level</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>2. Specify</strong> Task contract and unacceptable failures</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>3. Build offline</strong> Versioned tests and protected holdouts</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>4. Set gates</strong> Metric thresholds and hard stops</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>5. Roll out</strong> Shadow, canary, or powered experiment</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>6. Monitor</strong> Outcomes, drift, and evaluator health</p>
 </div>
 </div>
 </div>
@@ -849,30 +874,22 @@ div.csl-indent {
 </section>
 <section id="sec-19-1" class="level3">
 <h3 class="anchored" data-anchor-id="sec-19-1">11.1 Eval tiers</h3>
-<div class="cell" data-fig-width="6" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart TB
-    subgraph "Eval Tiers (fast -&gt; comprehensive)"
-        U[Unit]:::tier
-        I[Integration]:::tier
-        R[Regression]:::tier
-        L[Release]:::tier
-    end
-
-    U --&gt; I
-    I --&gt; R
-    R --&gt; L
-
-    classDef tier fill:#e1f5e1,stroke:#333;
-
-    linkStyle default stroke:#666,stroke-width:2px
-</pre>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Four evaluation tiers progressing from fast unit checks to comprehensive release gates">
+<div class="diagram-title">
+<p>Evaluation Tiers (Fast → Comprehensive)</p>
 </div>
-<p></p></figure><p></p>
+<div class="flow-row">
+<div class="flow-node node-green">
+<p><strong>Tier 1 · Unit</strong> Fast deterministic schema, policy, and tool-contract checks on every commit.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Tier 2 · Integration</strong> Multi-step sandbox trajectories and mock tool interactions per PR.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Tier 3 · Regression</strong> Curated failure-history suite guarding against known production regressions.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Tier 4 · Release</strong> Repeated-run reliability, calibrated judges, slice checks, and sealed holdout gate.</p>
 </div>
 </div>
 </div>

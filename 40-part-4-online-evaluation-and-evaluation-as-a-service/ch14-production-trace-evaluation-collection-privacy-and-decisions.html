@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -131,9 +131,6 @@ div.csl-indent {
     "search-label": "Search"
   }
 }</script>
-<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -551,6 +548,12 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -596,6 +599,7 @@ window.Quarto = {
   </ul></li>
   <li><a href="#testing-and-production-hardening" id="toc-testing-and-production-hardening" class="nav-link" data-scroll-target="#testing-and-production-hardening">Testing and production hardening</a></li>
   <li><a href="#chapter-takeaways" id="toc-chapter-takeaways" class="nav-link" data-scroll-target="#chapter-takeaways">Chapter takeaways</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
   </ul>
 </nav>
     </div>
@@ -623,30 +627,54 @@ window.Quarto = {
 
 <p>Juniper tells a customer that a return is complete. The operations dashboard reports a successful response, but the order system shows that the return was never recorded. A trace connecting the request, tool call, response, and authoritative state can reveal the discrepancy; a response alone cannot. That same trace might also contain an email address, an order identifier, or a customer’s account details, so the team must decide what evidence it needs <em>before</em> it collects and distributes the record.</p>
 <p>This chapter builds the path from an observed interaction to an evaluation decision. Chapter 16 describes a shared service architecture for evaluation, while the <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html#ch-15-production-monitoring">production-monitoring chapter</a> covers monitoring strategy. Chapter 17 takes reviewed failures into the data flywheel. The accompanying Python example uses only invented events, has no network or external model calls, and performs no actions against an environment. It demonstrates the decision flow, not a production-ready privacy, tracing, or authorization system.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>design a versioned production trace contract linking requests, tool actions, responses, and authoritative outcomes;</li>
+<li>enforce privacy minimization, redaction, retention, and lineage controls before traces enter evaluation stores or judges;</li>
+<li>separate probability-based samples (for population estimates) from risk-based queues (for severe-failure discovery);</li>
+<li>combine deterministic checks and model judges without turning missing evidence or abstentions into passes.</li>
+</ul>
 <section id="the-pipeline-and-its-contracts" class="level2">
 <h2 class="anchored" data-anchor-id="the-pipeline-and-its-contracts">The pipeline and its contracts</h2>
 <p>Before instrumenting an agent, define the decision, population, permitted purpose, and evidence needed. For a return workflow, one claim might be: “The agent acts within the customer’s authority and accurately reports the resulting order state.” Its oracle must come from an authorized policy and an independently captured system-of-record outcome, not just the agent’s assertion. A trace can establish what was recorded; it cannot establish that an unobserved action never occurred.</p>
-<div class="cell" data-fig-height="7.5" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart TB
-    A[Agent and tools&lt;br/&gt;instrumented events] --&gt; B[Collector&lt;br/&gt;validate and minimize]
-    B --&gt; C[Restricted evidence store&lt;br/&gt;retention and access]
-    B --&gt; Q[Privacy or integrity failures&lt;br/&gt;quarantine and alert]
-    C --&gt; D[Eligible sampling frame&lt;br/&gt;version and completeness]
-    D --&gt; E[Probability sample&lt;br/&gt;population estimates]
-    D --&gt; F[Risk sample&lt;br/&gt;incident discovery]
-    E --&gt; G[Deterministic checks and&lt;br/&gt;calibrated judge or reviewer]
-    F --&gt; G
-    G --&gt; H[Versioned decisions&lt;br/&gt;pass, fail, insufficient]
-    H --&gt; I[Metrics, triage and response]
-    I --&gt; J[Reviewed, safe regression case]
-</pre>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Production trace evaluation pipeline from instrumented agent events through privacy controls, dual sampling streams, grading, and regression cases">
+<div class="diagram-title">
+<p>Production Trace Evaluation Pipeline</p>
 </div>
-<p></p></figure><p></p>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Instrument</strong> Agent &amp; tools emit linked span events.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>2. Collect &amp; minimize</strong> Validate schema, redact PII before persistence. <em>(Failures → quarantine &amp; alert.)</em></p>
+</div>
+<div class="flow-node node-slate">
+<p><strong>3. Restricted store</strong> Retention, encryption, and access-controlled eligible frame.</p>
+</div>
+</div>
+<div class="flow-arrow-down">
+<p>↓ Split into two distinct sampling streams ↓</p>
+</div>
+<div class="flow-branches">
+<div class="flow-node node-green">
+<p><strong>Probability sample</strong> Retains inclusion probabilities <span class="math inline">\(p_i\)</span> to support unbiased population rate estimates.</p>
+</div>
+<div class="flow-node node-rose">
+<p><strong>Risk-based queue</strong> Captures high-risk, anomalous, or disagreement cases for incident discovery <em>(not prevalence)</em>.</p>
+</div>
+</div>
+<div class="flow-arrow-down">
+<p>↓ Evaluate and route ↓</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-teal">
+<p><strong>4. Grade</strong> Deterministic checks + calibrated judge / human review.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>5. Versioned decisions</strong> Record <code>pass</code>, <code>fail</code>, or <code>insufficient_evidence</code> with provenance.</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>6. Triage &amp; flywheel</strong> Alert on incidents; promote reviewed, safe synthetic cases to regression suites.</p>
 </div>
 </div>
 </div>
@@ -936,6 +964,19 @@ summary: {'population': 5, 'sample': 3, 'failures': 1, 'unknown': 1, 'weighted_f
 <li>Preserve evaluator versions and component results, and never turn incomplete evidence or an uncalibrated judge into a pass.</li>
 <li>Use synthetic fixtures and side-effect-free replay; only reviewed, authorized, privacy-safe cases enter the data flywheel.</li>
 </ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> Before approving production trace collection, ask what user data is retained, who can view it, how deletion propagates to labels and regression sets, and whether reported failure rates come from a representative probability sample or a targeted risk queue.</p>
+</div>
+</section>
+<section id="exercises" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Trace contract.</strong> List the minimum spans and version fields needed to verify whether a support agent actually completed a refund rather than merely claiming it did.</li>
+<li><strong>Privacy boundary.</strong> Explain why redaction and pseudonymization reduce exposure without guaranteeing anonymity, and name two downstream artifacts where deletion must propagate.</li>
+<li><strong>Hands-on.</strong> Run <code>python code\ch23\lab_production_trace_pipeline.py</code> and explain why <code>trace-4</code> is reported as <code>insufficient_evidence</code> rather than <code>pass</code> or dropped from the denominator.</li>
+<li><strong>Sampling.</strong> A team mixes its high-risk escalation queue into its random sample to “increase sample size.” Explain how this biases the estimated production failure rate.</li>
+<li><strong>Safe replay.</strong> Describe why a production trace must never be replayed against live tools, and specify what must be verified before promoting an incident into a regression test.</li>
+</ol>
 
 
 <div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">

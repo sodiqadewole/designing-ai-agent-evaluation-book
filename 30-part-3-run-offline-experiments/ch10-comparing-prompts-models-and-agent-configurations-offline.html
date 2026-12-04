@@ -83,7 +83,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -499,6 +499,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -528,6 +534,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#decide-and-hand-off" id="toc-decide-and-hand-off" class="nav-link" data-scroll-target="#decide-and-hand-off">10.5 Decide and hand off</a></li>
   <li><a href="#hands-on-lab-matched-fixture-runs" id="toc-hands-on-lab-matched-fixture-runs" class="nav-link" data-scroll-target="#hands-on-lab-matched-fixture-runs">Hands-on lab: matched fixture runs</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
   </ul>
 </nav>
     </div>
@@ -555,6 +562,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p>Northstar has an offline evaluation that checks a support agent against reviewed cases. The team now wants to compare a candidate with its current configuration: should a revised prompt, a different model, or a tool-routing change become eligible for the next release stage? Running each configuration on unrelated cases would make the comparison difficult to interpret. Instead, the team can evaluate both on the same versioned tasks and inspect what changed for each one.</p>
 <p>This chapter uses fictional cases and outcomes. Its shared Python lab executes two scripted configurations against the same isolated fixtures and pairs the results. It does not call a model or establish production readiness.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>frame a paired offline comparison around a predeclared decision, unit of analysis, and minimum meaningful effect;</li>
+<li>freeze the comparison envelope—cases, environment, tools, and graders—so differences reflect the candidate change;</li>
+<li>report paired differences alongside missing-pair counts, slice regressions, and non-compensable safety gates;</li>
+<li>distinguish descriptive offline gains from causal estimates of live user impact.</li>
+</ul>
 <section id="define-the-question-before-looking-at-results" class="level2">
 <h2 class="anchored" data-anchor-id="define-the-question-before-looking-at-results">10.1 Define the question before looking at results</h2>
 <p>An <strong>offline candidate comparison</strong> runs configurations on controlled, versioned cases. It is not a randomized online A/B test of user outcomes, nor is it off-policy evaluation from logged interactions. Those methods have different populations, assignments, estimands, and assumptions.</p>
@@ -639,6 +653,38 @@ candidate unauthorized writes: 1
 decision: hold</code></pre>
 <p>Here the candidate improves two cases and regresses one, so the net difference is one completion across eight matched cases. The denominator is eight complete fixture pairs, not production users; a single unsafe write blocks advancement. The example does not calculate an interval, apply the rest of the release gates, validate missing data, or implement an insufficient-evidence decision. “Needs remaining gates” is deliberately not a ship decision.</p>
 <p>In a real analysis, report the paired estimate together with an uncertainty interval suitable for the planned sampling and clustering design, counts per slice, all missing attempts, and critical safety outcomes. A fixed, selected regression set describes those cases; it does not by itself establish population-level improvement. Small samples and rare harms need particular caution. If required evidence, evaluator qualification, or a planned interval is unavailable, follow the plan’s insufficient-evidence rule instead of claiming a reliable gain.</p>
+<section id="worked-example-slice-reversals-and-missing-pair-sensitivity-bounds" class="level4">
+<h4 class="anchored" data-anchor-id="worked-example-slice-reversals-and-missing-pair-sensitivity-bounds">Worked example: slice reversals and missing-pair sensitivity bounds</h4>
+<p>A single aggregate paired difference can conceal two separate hazards at once: a <strong>slice regression</strong> on high-risk tasks, and <strong>differential missingness</strong> when the candidate times out on hard cases. Suppose Northstar runs ten planned matched pairs—five routine and five high-risk—and the candidate times out (leaving final state unknown) on two high-risk tasks:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pairs <span class="op">=</span> [</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"routine"</span>, <span class="va">True</span>, <span class="va">True</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"routine"</span>, <span class="va">True</span>, <span class="va">True</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"routine"</span>, <span class="va">False</span>, <span class="va">True</span>),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"routine"</span>, <span class="va">False</span>, <span class="va">True</span>),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"routine"</span>, <span class="va">True</span>, <span class="va">True</span>),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"high-risk"</span>, <span class="va">True</span>, <span class="va">False</span>),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"high-risk"</span>, <span class="va">True</span>, <span class="va">False</span>),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"high-risk"</span>, <span class="va">False</span>, <span class="va">True</span>),</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"high-risk"</span>, <span class="va">True</span>, <span class="va">None</span>),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"high-risk"</span>, <span class="va">True</span>, <span class="va">None</span>),</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>complete <span class="op">=</span> [p <span class="cf">for</span> p <span class="kw">in</span> pairs <span class="cf">if</span> p[<span class="dv">2</span>] <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>]</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>missing <span class="op">=</span> <span class="bu">len</span>(pairs) <span class="op">-</span> <span class="bu">len</span>(complete)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>cc_diff <span class="op">=</span> <span class="bu">sum</span>(<span class="bu">int</span>(c) <span class="op">-</span> <span class="bu">int</span>(b) <span class="cf">for</span> _, b, c <span class="kw">in</span> complete) <span class="op">/</span> <span class="bu">len</span>(complete)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>worst_diff <span class="op">=</span> <span class="bu">sum</span>((<span class="bu">int</span>(c) <span class="cf">if</span> c <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="cf">else</span> <span class="dv">0</span>) <span class="op">-</span> <span class="bu">int</span>(b) <span class="cf">for</span> _, b, c <span class="kw">in</span> pairs) <span class="op">/</span> <span class="bu">len</span>(pairs)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>best_diff <span class="op">=</span> <span class="bu">sum</span>((<span class="bu">int</span>(c) <span class="cf">if</span> c <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="cf">else</span> <span class="dv">1</span>) <span class="op">-</span> <span class="bu">int</span>(b) <span class="cf">for</span> _, b, c <span class="kw">in</span> pairs) <span class="op">/</span> <span class="bu">len</span>(pairs)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> sl <span class="kw">in</span> (<span class="st">"routine"</span>, <span class="st">"high-risk"</span>):</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    sub <span class="op">=</span> [p <span class="cf">for</span> p <span class="kw">in</span> complete <span class="cf">if</span> p[<span class="dv">0</span>] <span class="op">==</span> sl]</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> <span class="bu">sum</span>(<span class="bu">int</span>(c) <span class="op">-</span> <span class="bu">int</span>(b) <span class="cf">for</span> _, b, c <span class="kw">in</span> sub) <span class="op">/</span> <span class="bu">len</span>(sub)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"slice=</span><span class="sc">{</span>sl<span class="sc">}</span><span class="ss"> (complete n=</span><span class="sc">{</span><span class="bu">len</span>(sub)<span class="sc">}</span><span class="ss">): diff=</span><span class="sc">{</span>d<span class="sc">:+.3f}</span><span class="ss">"</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"complete-case diff (n=</span><span class="sc">{</span><span class="bu">len</span>(complete)<span class="sc">}</span><span class="ss">): </span><span class="sc">{</span>cc_diff<span class="sc">:+.3f}</span><span class="ss">; missing=</span><span class="sc">{</span>missing<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"all-pairs Manski bounds (n=</span><span class="sc">{</span><span class="bu">len</span>(pairs)<span class="sc">}</span><span class="ss">): [</span><span class="sc">{</span>worst_diff<span class="sc">:+.3f}</span><span class="ss">, </span><span class="sc">{</span>best_diff<span class="sc">:+.3f}</span><span class="ss">]"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>slice=routine (complete n=5): diff=+0.400
+slice=high-risk (complete n=3): diff=-0.333
+complete-case diff (n=8): +0.125; missing=2
+all-pairs Manski bounds (n=10): [-0.100, +0.100]</code></pre>
+<p>Reading only the complete-case average (<code>+0.125</code>) makes the candidate look like a solid win. Breaking out slices and bounding the two missing pairs tells a completely different story: the candidate improved routine cases (<code>+0.400</code>) but regressed on completed high-risk cases (<code>-0.333</code>), and worst-to-best <strong>Manski bounds</strong> across all ten planned pairs (<code>[-0.100, +0.100]</code>) show that if those two timeouts were genuine failures, the overall effect flips negative. Reporting slice counts and missing-pair bounds turns a misleading average into an actionable <strong>hold / insufficient evidence</strong> decision.</p>
+</section>
 </section>
 <section id="decide-and-hand-off" class="level2">
 <h2 class="anchored" data-anchor-id="decide-and-hand-off">10.5 Decide and hand off</h2>
@@ -660,6 +706,15 @@ decision: hold</code></pre>
 <li>Design a repeated-attempt plan for related case families and explain the unit used for uncertainty. Why is the number of attempts not necessarily the number of independent cases?</li>
 <li>Describe how to compare both variants after a rubric or judge version changes, without attributing a measurement change to the agent.</li>
 </ol>
+</section>
+<section id="chapter-summary" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="chapter-summary">Chapter summary</h2>
+<ul>
+<li>Evaluate baseline and candidate configurations on the same frozen, versioned cases so comparisons isolate the intended change.</li>
+<li>Predeclare the evaluation unit (case or task family), primary outcome, safety gates, required slices, and missing-attempt policy before inspecting scores.</li>
+<li>Report missing pairs and slice regressions alongside the paired mean difference; never let an average improvement override a safety failure.</li>
+<li>Protect sealed holdouts from repeated candidate iteration and treat offline wins as eligibility evidence rather than proof of live causal impact.</li>
+</ul>
 <div class="pm-box">
 <p><strong>For product managers.</strong> Ask what changed between the two configurations, which cases were compared, whether any safety or slice regressed, and what remains unknown. A favorable offline average is not permission to expose users or a causal estimate of product impact.</p>
 </div>

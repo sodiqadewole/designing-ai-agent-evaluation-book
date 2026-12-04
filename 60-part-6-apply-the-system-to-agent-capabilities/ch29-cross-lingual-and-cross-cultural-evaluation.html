@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -548,6 +548,12 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -575,6 +581,7 @@ window.Quarto = {
   <li><a href="#metrics-for-cross-lingual-quality" id="toc-metrics-for-cross-lingual-quality" class="nav-link" data-scroll-target="#metrics-for-cross-lingual-quality">29.3 Metrics for Cross-Lingual Quality</a></li>
   <li><a href="#cultural-adaptation-metrics" id="toc-cultural-adaptation-metrics" class="nav-link" data-scroll-target="#cultural-adaptation-metrics">29.4 Cultural Adaptation Metrics</a></li>
   <li><a href="#policy-and-regulatory-variation" id="toc-policy-and-regulatory-variation" class="nav-link" data-scroll-target="#policy-and-regulatory-variation">29.5 Policy and Regulatory Variation</a></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">29.6 Exercises</a></li>
   <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">29.7 Further Reading</a></li>
   </ul>
@@ -605,6 +612,13 @@ window.Quarto = {
 <p>Imagine that Juniper passes English refund tests but misses a Japanese request in which a customer expresses dissatisfaction indirectly. The failure is visible, yet its cause is not: did the agent misunderstand the language, miss an interaction cue, or apply a policy that differs by jurisdiction? Because each explanation calls for different evidence and potentially a different fix, the evaluation must do more than report a single multilingual score.</p>
 <p>This chapter examines how to compare the same task across languages while also testing cases written for local contexts. An overall average can conceal both weak performance and limited coverage for a particular group, so the analysis needs per-language quality and safety results as well. The goal is not to assume that every speaker follows one cultural pattern, but to understand whether the system works for the populations and locales it intends to support.</p>
 <p>Harbor &amp; Pine and the numerical examples in this chapter are fictional. They illustrate evaluation designs and calculations, not measured performance in any language or population.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>decompose a cross-lingual transfer gap into language capability, interaction norms, and jurisdiction-specific policy differences;</li>
+<li>combine parallel cross-lingual test sets with locally authored cases so translation artifacts do not hide real locale failures;</li>
+<li>evaluate register, idiom handling, and safety per language slice rather than relying on a single multilingual average;</li>
+<li>bind explicit jurisdiction, effective date, and policy version metadata to every cross-border evaluation fixture.</li>
+</ul>
 <section id="the-cross-lingual-evaluation-problem" class="level2">
 <h2 class="anchored" data-anchor-id="the-cross-lingual-evaluation-problem">29.1 The Cross-Lingual Evaluation Problem</h2>
 <p>The apparent language gap in Juniper’s refund handling could be a useful signal, but only if the underlying comparisons are interpretable. A difference in scores might reflect language capability, for example, or it might arise from differences in tasks, users, policies, or the way answers are judged.</p>
@@ -782,6 +796,18 @@ paired gap=0.200; task-bootstrap 95% percentile interval=[0.050, 0.400]</code></
 <p><strong>Jurisdiction-aware evaluation.</strong> The same action can be permitted in one context and prohibited in another, but a short table of universal deadlines would be misleading. The European Commission describes a storage-limitation principle tied to the purposes of processing, not a blanket 30-day GDPR retention limit. California’s privacy agency describes purpose limitation and deletion rights subject to exceptions; California’s CCPA is a state law, not a general statement of all US law. Japan’s applicable requirements must be assessed against the relevant APPI provisions and current guidance, rather than a blanket one-year retention rule.</p>
 <p>Withdrawal and refund rules also depend on the transaction. EU guidance describes a 14-day withdrawal period for many distance and off-premises purchases, with conditions and exceptions; it is not a universal rule for every refund. Authoritative starting points include the <a href="https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en">European Commission’s GDPR principles</a>, <a href="https://europa.eu/youreurope/citizens/consumers/shopping/returns/index_en.htm">EU consumer withdrawal guidance</a>, the <a href="https://cppa.ca.gov/faq.html">California Privacy Protection Agency’s FAQ</a>, and <a href="https://www.ppc.go.jp/en/legal/">Japan’s Personal Information Protection Commission legal materials</a>.</p>
 <p>For each evaluation fixture, have qualified legal or policy owners specify the applicable requirement, effective version, permitted and prohibited actions, exceptions, and authoritative oracle. Then test that the agent selects the correct policy for the stated context and preserves access and deletion controls where required. Results are evidence about the tested cases, not a legal determination.</p>
+</section>
+<section id="chapter-summary" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="chapter-summary">Chapter summary</h2>
+<ul>
+<li>Report per-language quality, safety, and coverage separately; a single multilingual average conceals weak performance on lower-volume locales.</li>
+<li>Pair parallel translated cases (to isolate language transfer gaps) with native, locally authored tasks (to capture idioms, register, and real user phrasing).</li>
+<li>Separate language from jurisdiction: attach explicit region, effective date, and policy-owner-approved rules to every fixture rather than inferring legal requirements from language alone.</li>
+<li>Use fluent, context-qualified reviewers and document acceptable cultural variation alongside reviewer agreement.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> Before expanding an agent to a new language or region, ask for per-locale quality and safety slices, confirm that local policy and regulatory rules were verified by domain owners, and check whether native speakers reviewed the test cases.</p>
+</div>
 </section>
 <section id="exercises" class="level2">
 <h2 class="anchored" data-anchor-id="exercises">29.6 Exercises</h2>

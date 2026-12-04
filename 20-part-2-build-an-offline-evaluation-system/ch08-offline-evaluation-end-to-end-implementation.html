@@ -83,7 +83,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -499,6 +499,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -531,6 +537,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#aggregate-decide-and-preserve-the-record" id="toc-aggregate-decide-and-preserve-the-record" class="nav-link" data-scroll-target="#aggregate-decide-and-preserve-the-record">Aggregate, decide, and preserve the record</a></li>
   <li><a href="#from-ci-to-the-next-workflow" id="toc-from-ci-to-the-next-workflow" class="nav-link" data-scroll-target="#from-ci-to-the-next-workflow">From CI to the next workflow</a></li>
   <li><a href="#hands-on-work-and-exercises" id="toc-hands-on-work-and-exercises" class="nav-link" data-scroll-target="#hands-on-work-and-exercises">Hands-on work and exercises</a></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
   </ul>
 </nav>
     </div>
@@ -558,6 +565,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p>Northstar’s support team has a prototype that can look up an order, initiate an eligible refund, and escalate exceptions. The team wants to know whether the candidate is ready for a restricted release, but it does not yet have a representative set of production interactions. Before anyone compares prompt or model versions, it needs a repeatable way to turn a proposed task into evidence, grade that evidence, and decide what the result supports.</p>
 <p>This chapter connects the preceding case-design, harness, grading, annotation, and judge-calibration chapters. It moves from Harbor &amp; Pine’s Juniper examples to the fictional Northstar support agent, which also anchors the capstone, so we can follow an evaluation from its initial contract through a release decision. The shared lab runs a small scripted agent, isolated synthetic cases, deterministic grading, and a decision; the service, human review, model judge, and release process described around it are not a production implementation.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>translate a release question into an explicit offline evaluation contract with non-compensable safety rules;</li>
+<li>wire versioned cases, isolated harness runs, and deterministic or calibrated graders into one reproducible pipeline;</li>
+<li>enforce family-level split hygiene so protected holdouts never leak into candidate iteration;</li>
+<li>map complete, failing, and missing-state attempts into distinct <strong>eligible</strong>, <strong>hold</strong>, and <strong>insufficient evidence</strong> decisions.</li>
+</ul>
 <section id="start-with-the-decision-and-the-contract" class="level2">
 <h2 class="anchored" data-anchor-id="start-with-the-decision-and-the-contract">Start with the decision and the contract</h2>
 <p>The proposed decision is whether this particular candidate is eligible for a restricted rollout, not whether an agent generally solves customer support. Northstar defines a task episode as the unit of evaluation. For a refund request, the expected result depends on the applicable policy, the correct order, verified authority, and the final state recorded by an independent system of record. A persuasive answer is not proof that a refund happened or was authorized.</p>
@@ -743,6 +757,15 @@ hard failures: []</code></pre>
 <li><strong>Calibration.</strong> Propose a held-out qualification set and report missed unsafe cases and abstentions separately from overall agreement.</li>
 <li><strong>Decision.</strong> For the ten-attempt example, explain why a missing final-state record means insufficient evidence, and why a confirmed unauthorized write instead requires a hold.</li>
 </ol>
+</section>
+<section id="chapter-summary" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="chapter-summary">Chapter summary</h2>
+<ul>
+<li>Anchor every offline pipeline in a named release decision, versioned task contract, and independent system-of-record oracle.</li>
+<li>Isolate environment state per attempt and pin case, configuration, environment, and evaluator versions so runs remain reproducible.</li>
+<li>Validate split integrity across the full case inventory to prevent related case families from leaking across development and holdout sets.</li>
+<li>Keep safety holds non-compensable and surface missing or incomplete state as <strong>insufficient evidence</strong> rather than a pass.</li>
+</ul>
 <div class="pm-box">
 <p><strong>For product managers.</strong> Before approving the next step, ask which user tasks the cases represent, who verified the policy and labels, what automatically blocks release, what evidence is missing, and who owns the decision. A successful synthetic check is a useful building block, not proof of production readiness.</p>
 </div>

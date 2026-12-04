@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -131,9 +131,6 @@ div.csl-indent {
     "search-label": "Search"
   }
 }</script>
-<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -551,6 +548,12 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -644,50 +647,53 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="sec-18-1">16.1 Reference architecture</h2>
 <p>Juniper’s repeated write exposes the first architecture decision: where does trusted service code end and agent-supplied execution begin? To make that boundary explicit, the control plane accepts and validates evaluation definitions, the execution plane runs the agent, tools, and environment, and the evidence plane validates and stores traces and results under tenant-scoped access controls. Those are logical responsibilities, not necessarily separate products or machines.</p>
 <p>The boundaries also divide accountability. A product team owns its agent and business policies, while the service operator owns the runner, isolation, trace integrity, evaluator execution, and result delivery. Neither side automatically owns every external dependency, so the contract needs to assign responsibility for failures at their interfaces.</p>
-<div class="cell" data-fig-height="7.5" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart TB
-    CLIENT[Agent team and CI] --&gt; API
-    subgraph CP["CONTROL PLANE — service trust boundary"]
-        API[API gateway&lt;br/&gt;authentication, authorization, quotas]
-        REG[Registry&lt;br/&gt;evaluation packages and versions]
-        PLAN[Planner and scheduler&lt;br/&gt;validation, selection, budgets]
-        API --&gt; REG
-        API --&gt; PLAN
-        REG --&gt; PLAN
-    end
-    PLAN --&gt;|signed run assignment| WORKER
-    subgraph XP["EXECUTION PLANE — isolated per-run worker"]
-        WORKER[Runner&lt;br/&gt;trials, timeouts, cancellation]
-        subgraph TENANT["AGENT + ENVIRONMENT BOUNDARY — tenant-supplied or approved"]
-            ADAPTER[Agent adapter]
-            AGENT[Agent under test]
-            ENV[Environment plug-in&lt;br/&gt;sandbox, replay, simulator]
-            ADAPTER --&gt; AGENT
-            AGENT &lt;--&gt; ENV
-        end
-        WORKER --&gt; ADAPTER
-    end
-    WORKER -. events and artifacts .-&gt; COLLECT
-    subgraph EP["EVIDENCE PLANE — tenant-scoped storage and review"]
-        COLLECT[Trace collector&lt;br/&gt;validation, redaction, provenance]
-        EVAL[Evaluator workers&lt;br/&gt;deterministic, model, human]
-        STORE[Results and artifact store]
-        REPORT[Analysis and decision record]
-        COLLECT --&gt; EVAL
-        COLLECT --&gt; STORE
-        EVAL --&gt; STORE
-        STORE --&gt; REPORT
-    end
-    REPORT --&gt;|status, signed result, export| API
-    API --&gt;|webhook or CI status| CLIENT
-</pre>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Evaluation as a Service reference architecture with control plane, execution plane, tenant agent boundary, and evidence plane">
+<div class="diagram-title">
+<p>Evaluation as a Service: Trust Boundaries &amp; Planes</p>
 </div>
-<p></p></figure><p></p>
+<div class="flow-lanes">
+<div class="flow-lane lane-blue">
+<div class="lane-title">
+<p>Control Plane (Service Boundary)</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>API gateway</strong> Authentication, tenant authorization, quotas, and webhook / CI status delivery to <strong>Agent team &amp; CI</strong>.</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Registry</strong> Versioned evaluation packages, rubrics, and immutable manifests.</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Planner &amp; scheduler</strong> Validation, task selection, concurrency, and budgets → emits signed run assignments.</p>
+</div>
+</div>
+<div class="flow-lane lane-purple">
+<div class="lane-title">
+<p>Execution Plane (Isolated Per-Run Worker)</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>Runner</strong> Orchestrates trials, timeouts, retries, and cancellation.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Tenant Agent + Environment Boundary</strong></p>
+<ul>
+<li><strong>Agent adapter</strong> → <strong>Agent under test</strong></li>
+<li><strong>Agent ↔︎ Environment plug-in</strong> (sandbox, replay, simulator)</li>
+</ul>
+</div>
+</div>
+<div class="flow-lane lane-teal">
+<div class="lane-title">
+<p>Evidence Plane (Tenant-Scoped Storage)</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Trace collector</strong> Receives events &amp; artifacts; enforces schema validation, redaction, and provenance.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Evaluator workers</strong> Deterministic assertions, calibrated model judges, and human-review routing.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Results store &amp; decision record</strong> Versioned scores, incomplete states, and signed exports returned via the API gateway.</p>
+</div>
 </div>
 </div>
 </div>

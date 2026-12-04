@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -131,9 +131,6 @@ div.csl-indent {
     "search-label": "Search"
   }
 }</script>
-<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -551,6 +548,12 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -592,6 +595,7 @@ window.Quarto = {
   </ul></li>
   <li><a href="#identification-assumptions" id="toc-identification-assumptions" class="nav-link" data-scroll-target="#identification-assumptions">13.5 Identification Assumptions</a></li>
   <li><a href="#practical-evaluation-protocol" id="toc-practical-evaluation-protocol" class="nav-link" data-scroll-target="#practical-evaluation-protocol">13.6 Practical Evaluation Protocol</a></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">13.7 Exercises</a></li>
   <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">13.8 Further Reading</a></li>
   </ul>
@@ -621,6 +625,13 @@ window.Quarto = {
 
 <p>Imagine that Juniper passes an offline return-handling suite, but its team still faces a deployment decision: will the new agent improve customer outcomes compared with the current workflow? The test cases may not resemble live traffic, and customers who receive agent assistance may differ from those who do not. For both reasons, a higher score on the suite does not answer the deployment question by itself.</p>
 <p>This chapter follows that question from potential outcomes to off-policy estimation and causal attribution. Each method asks for different evidence and rests on assumptions that logs alone may not verify. A randomized experiment, when safe and feasible, can answer some questions more directly; otherwise, the team must be explicit about what the available data can support.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>frame deployment questions using potential outcomes and explain why logged averages are confounded under a new policy;</li>
+<li>compare Direct Method (DM), Importance Sampling (IS), and Doubly Robust (DR) estimators and their failure modes;</li>
+<li>check identification assumptions—consistency, sequential exchangeability, and overlap/positivity—using weight diagnostics and effective sample size (ESS);</li>
+<li>decide when logged data cannot identify a causal claim and a safe randomized experiment is required instead.</li>
+</ul>
 <section id="the-fundamental-problem-of-causal-evaluation" class="level2">
 <h2 class="anchored" data-anchor-id="the-fundamental-problem-of-causal-evaluation">13.1 The Fundamental Problem of Causal Evaluation</h2>
 <p>Imagine comparing the same return request under the new agent and under the existing workflow. We can describe what each outcome would mean, but in ordinary production the customer experiences only one of them.</p>
@@ -812,33 +823,45 @@ Y &amp;:= g(S_0, A_0, \dots, S_T, A_T, U_Y)
 </section>
 <section id="practical-evaluation-protocol" class="level2">
 <h2 class="anchored" data-anchor-id="practical-evaluation-protocol">13.6 Practical Evaluation Protocol</h2>
-<div class="cell" data-fig-width="6" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart TB
-    subgraph "Estimator Selection"
-        A[Which evidence is defensible?]:::decision
-        C[Use Direct Method; report model and coverage risk]:::estimator
-        D[Use IS; assess weights and ESS]:::estimator
-        E[Use DR; qualify both models]:::estimator
-        F[Insufficient identification for a target-policy claim]:::decision
-    end
-
-    A --&gt;|Defensible outcome model and identification| C
-    A --&gt;|Propensities, overlap, and identification| D
-    A --&gt;|Both and identification| E
-    A --&gt;|Neither| F
-
-    classDef decision fill:#fff3cd,stroke:#333;
-    classDef estimator fill:#e1f5e1,stroke:#333;
-
-    linkStyle default stroke:#666,stroke-width:2px
-</pre>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Off-policy estimator selection decision diagram">
+<div class="diagram-title">
+<p>Off-Policy Estimator Selection</p>
 </div>
-<p></p></figure><p></p>
+<div class="flow-node node-amber">
+<p><strong>Decision question:</strong> Which causal identification evidence is defensible from the logged data?</p>
+</div>
+<div class="flow-branches">
+<div class="flow-branch">
+<div class="branch-edge">
+<p>Defensible outcome model + identification</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Direct Method (DM)</strong> Predict outcomes for target actions; report model-misspecification and coverage risk.</p>
+</div>
+</div>
+<div class="flow-branch">
+<div class="branch-edge">
+<p>Valid propensities + overlap + identification</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Importance Sampling (IS)</strong> Reweight logged returns; inspect weight tails and effective sample size (ESS).</p>
+</div>
+</div>
+<div class="flow-branch">
+<div class="branch-edge">
+<p>Both models + identification</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Doubly Robust (DR)</strong> Combine outcome model and propensities; qualify both nuisance estimators.</p>
+</div>
+</div>
+<div class="flow-branch">
+<div class="branch-edge">
+<p>Neither condition holds</p>
+</div>
+<div class="flow-node node-rose">
+<p><strong>Insufficient identification</strong> Do not report an off-policy claim; collect better logs or run a safe randomized experiment.</p>
+</div>
 </div>
 </div>
 </div>
@@ -848,6 +871,18 @@ Y &amp;:= g(S_0, A_0, \dots, S_T, A_T, U_Y)
 <p><strong>Step 3 — Choose an estimator.</strong> The direct method (DM) predicts outcomes for target actions and depends on a defensible outcome model and identification assumptions. IS requires valid behavior propensities and adequate overlap. DR combines both models but still requires identification and appropriate nuisance estimation. A model prediction in an unsupported region is extrapolation, not an identified estimate from those logs. “Well-separated” policies are not a reason to prefer IS: separation often produces extreme weights and high variance.</p>
 <p><strong>Step 4 — Assess overlap and uncertainty.</strong> Inspect the importance-weight distribution and effective sample size <span class="math inline">\(\text{ESS} = (\sum w_i)^2 / \sum w_i^2\)</span>, together with context coverage and the number of independent units. ESS is a diagnostic, not a guarantee of precision or causal validity. Use an uncertainty method appropriate to the sampling and dependence structure.</p>
 <p><strong>Step 5 — Test sensitivity and decide what to do next.</strong> Report how results change under plausible deviations from exchangeability, alternative model specifications, or prespecified weight caps; use sensitivity bounds when the required assumptions and inputs can be justified. If identification or precision is inadequate, say so and collect better evidence rather than presenting a point estimate as a decision. A safe, properly designed randomized experiment may be the next step.</p>
+</section>
+<section id="chapter-summary" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="chapter-summary">Chapter summary</h2>
+<ul>
+<li>Logged success rates describe the behavior policy on historical traffic; estimating a new policy’s value requires causal identification assumptions, not just re-running metrics.</li>
+<li>Importance Sampling (IS) relies on accurate behavior propensities and overlap, the Direct Method (DM) relies on an unbiased outcome model, and Doubly Robust (DR) combines both while still requiring identification.</li>
+<li>Always report weight distributions, overlap gaps, effective sample size (ESS), and sensitivity checks alongside any off-policy point estimate.</li>
+<li>When overlap fails or unmeasured confounding is plausible, report insufficient identification and plan a bounded randomized experiment rather than extrapolating.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> Before accepting an offline “counterfactual ROI” estimate from production logs, ask whether the current system ever took the actions the new agent proposes, what unlogged factors could explain past outcomes, and what uncertainty remains.</p>
+</div>
 </section>
 <section id="exercises" class="level2">
 <h2 class="anchored" data-anchor-id="exercises">13.7 Exercises</h2>

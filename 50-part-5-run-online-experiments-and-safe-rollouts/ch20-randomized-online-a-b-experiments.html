@@ -83,7 +83,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -528,6 +528,12 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -552,6 +558,8 @@ window.Quarto = {
   <ul>
   <li><a href="#sec-19-8" id="toc-sec-19-8" class="nav-link active" data-scroll-target="#sec-19-8">20.1 A/B testing for agent changes</a></li>
   <li><a href="#run-a-synthetic-fixed-horizon-analysis" id="toc-run-a-synthetic-fixed-horizon-analysis" class="nav-link" data-scroll-target="#run-a-synthetic-fixed-horizon-analysis">20.2 Run a synthetic fixed-horizon analysis</a></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
   </ul>
 </nav>
     </div>
@@ -577,10 +585,112 @@ window.Quarto = {
 </header>
 
 
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>choose a randomization unit and outcome window that limit cross-arm contamination and capture downstream agent outcomes;</li>
+<li>power a fixed-horizon two-arm A/B experiment and state the assumptions behind the sample-size approximation;</li>
+<li>diagnose sample-ratio mismatch (SRM), missing-outcome bias, and clustering before interpreting a treatment difference;</li>
+<li>keep safety gates, guardrails, and stop-for-harm rules independent of primary-metric efficacy testing.</li>
+</ul>
 <section id="sec-19-8" class="level3">
 <h3 class="anchored" data-anchor-id="sec-19-8">20.1 A/B testing for agent changes</h3>
 <p>Shadow mode can reveal how a candidate behaves on current inputs, but it cannot show how users would respond to that candidate. When that causal question matters, a randomized A/B test may help—provided both variants are already safe to expose. Assign eligible users, sessions, or another defined unit to candidate or control, then compare outcomes chosen in advance. The assignment unit should limit contamination; a user who sees both versions may carry information or state between them. Before the test, define the estimand, primary metric, guardrails, sample size or stopping method, duration, exclusions, and analysis.</p>
 <p>For agents, measure downstream outcomes such as verified task completion, repeat contact, escalation quality, and harmful or unauthorized actions. Clicks, thumbs-up, and model-judge scores are not enough. Track latency and cost as operating constraints. Check randomization, missing outcomes, novelty, interference, and sample-ratio mismatch. Do not use an A/B test to expose users to known unsafe behavior; independent safety gates and stop rules come first. Statistical significance alone does not establish practical value, safety, or transfer to another population.</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Online A/B experiment validity and decision flow from sticky assignment through SRM, guardrails, and primary efficacy">
+<div class="diagram-title">
+<p>Online A/B Experiment Integrity &amp; Decision Flow</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Sticky assignment</strong> Randomize at user or org boundary after eligibility check; log assignment independently.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>2. Validity checks</strong> Run SRM (<span class="math inline">\(\chi^2\)</span>, <span class="math inline">\(p &lt; 0.01\)</span>) &amp; missing-outcome check by arm. <em>(Failure → <code>insufficient_evidence</code>.)</em></p>
+</div>
+<div class="flow-node node-rose">
+<p><strong>3. Safety guardrails</strong> Continuous stop-for-harm on unauthorized actions, leaks, or severe tool outages.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>4. Primary efficacy</strong> Evaluate at fixed horizon or predeclared sequential boundary → <strong>Ship / Hold</strong>.</p>
+</div>
+</div>
+</div>
+<section id="choosing-the-randomization-unit-and-managing-clustering" class="level4">
+<h4 class="anchored" data-anchor-id="choosing-the-randomization-unit-and-managing-clustering">Choosing the randomization unit and managing clustering</h4>
+<p>The randomization unit determines both <strong>what is independent</strong> and <strong>how contamination can leak across arms</strong>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Randomization unit</th>
+<th>Appropriate when</th>
+<th>Contamination / clustering risk</th>
+<th>Analysis implication</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>User / customer ID</strong></td>
+<td>Individual users have multi-turn conversations or repeat visits over days.</td>
+<td>Low cross-arm carryover per user; possible network or household spillover.</td>
+<td>Analyze at the user level (or cluster repeated tasks within each user).</td>
+</tr>
+<tr class="even">
+<td><strong>Organization / tenant ID</strong></td>
+<td>Multiple teammates share tickets, workspaces, or shared agent memory.</td>
+<td>User-level randomization leaks candidate effects across shared state.</td>
+<td>Effective sample size is driven by the number of <strong>organizations</strong>, not individual requests; use cluster-robust SEs or cluster bootstrap.</td>
+</tr>
+<tr class="odd">
+<td><strong>Session / ticket ID</strong></td>
+<td>Strict one-shot, stateless workflows with no cross-session memory or user learning.</td>
+<td>High risk if a returning user sees inconsistent agent policies across sessions.</td>
+<td>Only use when carryover is demonstrably negligible; verify repeat-user rate.</td>
+</tr>
+</tbody>
+</table>
+<p>Randomizing at a finer granularity than the true interference boundary inflates nominal sample size and understates variance. If Harbor &amp; Pine randomizes at the message level instead of the user level, a customer who gets a stricter refund policy on turn 2 than on turn 1 experiences broken continuity and both arms contaminate each other’s outcomes.</p>
+</section>
+<section id="sample-ratio-mismatch-srm-diagnostics" class="level4">
+<h4 class="anchored" data-anchor-id="sample-ratio-mismatch-srm-diagnostics">Sample-Ratio Mismatch (SRM) diagnostics</h4>
+<p>Before reading a single metric lift, verify that observed arm counts match the planned allocation ratio (for example, 50/50). A <strong>Sample-Ratio Mismatch (SRM)</strong> occurs when the realized split deviates more than chance predicts—commonly caused by bot traffic hitting one arm, a candidate timeout dropping telemetry before logging, broken sticky hashing, or an eligibility filter applied <em>after</em> assignment.</p>
+<p>For a planned 1:1 split with observed counts <span class="math inline">\(n_C\)</span> (control) and <span class="math inline">\(n_T\)</span> (candidate) and total <span class="math inline">\(N = n_C + n_T\)</span>, the one-degree-of-freedom Pearson chi-square statistic is:</p>
+<p><span class="math display">\[\chi^2_{\text{SRM}} = \frac{(n_C - N/2)^2}{N/2} + \frac{(n_T - N/2)^2}{N/2} = \frac{(n_C - n_T)^2}{N}.\]</span></p>
+<p>Compute its two-sided tail probability <span class="math inline">\(p_{\text{SRM}} = \operatorname{erfc}(\sqrt{\chi^2_{\text{SRM}}/2})\)</span> and flag <span class="math inline">\(p_{\text{SRM}} &lt; 0.01\)</span> (many experimentation platforms use an even stricter <span class="math inline">\(0.001\)</span> alert threshold alongside an investigation rule). Because an SRM means the two arms are no longer comparable populations, <strong>treat a confirmed SRM as <code>insufficient_evidence</code> and halt metric interpretation until the logging or routing bug is fixed</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> erfc, sqrt</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> srm_pvalue_equal(control_n, candidate_n):</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> control_n <span class="op">+</span> candidate_n</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    chi_sq <span class="op">=</span> (control_n <span class="op">-</span> candidate_n) <span class="op">**</span> <span class="dv">2</span> <span class="op">/</span> total</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> chi_sq, erfc(sqrt(chi_sq <span class="op">/</span> <span class="dv">2</span>))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label, c_n, t_n <span class="kw">in</span> [</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"balanced_split"</span>, <span class="dv">1485</span>, <span class="dv">1457</span>),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"dropped_timeouts"</span>, <span class="dv">1520</span>, <span class="dv">1422</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"routing_bug"</span>, <span class="dv">1610</span>, <span class="dv">1332</span>),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>]:</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    chi_sq, p <span class="op">=</span> srm_pvalue_equal(c_n, t_n)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    status <span class="op">=</span> <span class="st">"SRM_FLAG"</span> <span class="cf">if</span> p <span class="op">&lt;</span> <span class="fl">0.01</span> <span class="cf">else</span> <span class="st">"ok"</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>label<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>c_n<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>t_n<span class="sc">}</span><span class="ss">): chi2=</span><span class="sc">{</span>chi_sq<span class="sc">:.2f}</span><span class="ss">, p=</span><span class="sc">{</span>p<span class="sc">:.4g}</span><span class="ss">, status=</span><span class="sc">{</span>status<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>balanced_split (1485/1457): chi2=0.27, p=0.6057, status=ok
+dropped_timeouts (1520/1422): chi2=3.26, p=0.0708, status=ok
+routing_bug (1610/1332): chi2=26.27, p=2.97e-07, status=SRM_FLAG</code></pre>
+<p>The <code>routing_bug</code> case flags immediately (<span class="math inline">\(p \approx 3 \times 10^{-7}\)</span>). Just as important is <code>dropped_timeouts</code>: losing ~98 candidate records gives <span class="math inline">\(p = 0.0708\)</span>, which slips past a <code>0.01</code> SRM gate. For that reason, never rely on SRM alone—always log <strong>assignment</strong> independently of <strong>outcome observation</strong> so missingness by arm is directly visible.</p>
+</section>
+<section id="sequential-peeking-guardrails-and-primary-metric-trade-offs" class="level4">
+<h4 class="anchored" data-anchor-id="sequential-peeking-guardrails-and-primary-metric-trade-offs">Sequential peeking, guardrails, and primary-metric trade-offs</h4>
+<p>A fixed-horizon two-proportion test at <span class="math inline">\(\alpha = 0.05\)</span> guarantees a 5% false-positive rate only if you check the result <strong>once</strong> at the planned sample size. Checking a standard <span class="math inline">\(p\)</span>-value daily and stopping early the first time <span class="math inline">\(p &lt; 0.05\)</span> (“peeking”) can inflate false positives to 20–30% or more. When a team needs continuous monitoring for early stopping:</p>
+<ul>
+<li><strong>Group-sequential boundaries</strong> (such as O’Brien–Fleming or Pocock alpha-spending functions) spend very little <span class="math inline">\(\alpha\)</span> at early interim looks so the overall Type I error stays at <span class="math inline">\(\alpha\)</span>.</li>
+<li><strong>Always-valid sequential tests</strong> (mixture sequential probability ratio tests / confidence sequences) maintain valid coverage at arbitrary stopping times, at the cost of wider intervals than a fixed-horizon test.</li>
+<li><strong>Asymmetric stopping for harm:</strong> Never wait for a scheduled efficacy horizon to stop an unsafe arm. Separate <strong>primary efficacy metrics</strong> (tested under the predeclared fixed-horizon or sequential plan) from <strong>non-compensable safety guardrails</strong> (unauthorized writes, privacy leaks, severe tool-error surges) and <strong>operating constraints</strong> (p95 latency, cost per resolved ticket). If a candidate improves primary task completion by +5 points while violating a safety guardrail or blowing past its latency/cost budget, the predeclared decision rule must return <strong>hold</strong> or require an explicit, owner-approved trade-off rather than shipping on the primary metric alone.</li>
+</ul>
+</section>
 <section id="sec-22-8-power" class="level4">
 <h4 class="anchored" data-anchor-id="sec-22-8-power">Worked example: powering a live A/B test</h4>
 <p>Harbor &amp; Pine wants to compare its current support workflow with a candidate agent. Both have passed independent safety gates. The team will randomize <strong>eligible users</strong> 1:1, keep each user in the assigned arm, and measure whether that user’s first eligible task is verified as complete within a fixed observation window. Each user contributes one binary outcome. The planning inputs below are fictional:</p>
@@ -631,19 +741,19 @@ n \approx
 \qquad \bar{p}=\frac{p_0+p_1}{2}.
 \]</span></p>
 <p>With <span class="math inline">\(\bar p=0.625\)</span>, <span class="math inline">\(z_{1-\alpha/2}\approx1.960\)</span>, and <span class="math inline">\(z_{1-\beta}\approx0.842\)</span>, the estimate is <span class="math inline">\(n\approx1470.49\)</span>. Round up to <strong>1,471 users with observed outcomes per arm</strong>, or 2,942 altogether. This standard-library calculation reproduces the result without a model or external service:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> ceil, sqrt</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statistics <span class="im">import</span> NormalDist</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>p0, p1, alpha, power <span class="op">=</span> <span class="fl">0.60</span>, <span class="fl">0.65</span>, <span class="fl">0.05</span>, <span class="fl">0.80</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>p_bar <span class="op">=</span> (p0 <span class="op">+</span> p1) <span class="op">/</span> <span class="dv">2</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>z_alpha <span class="op">=</span> NormalDist().inv_cdf(<span class="dv">1</span> <span class="op">-</span> alpha <span class="op">/</span> <span class="dv">2</span>)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>z_power <span class="op">=</span> NormalDist().inv_cdf(power)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> ceil((</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    (z_alpha <span class="op">*</span> sqrt(<span class="dv">2</span> <span class="op">*</span> p_bar <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p_bar))</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>     <span class="op">+</span> z_power <span class="op">*</span> sqrt(p0 <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p0) <span class="op">+</span> p1 <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p1)))</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">/</span> (p1 <span class="op">-</span> p0)</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>) <span class="op">**</span> <span class="dv">2</span>)</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"observed users per arm: </span><span class="sc">{</span>n<span class="sc">}</span><span class="ss">; total: </span><span class="sc">{</span><span class="dv">2</span> <span class="op">*</span> n<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> ceil, sqrt</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statistics <span class="im">import</span> NormalDist</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>p0, p1, alpha, power <span class="op">=</span> <span class="fl">0.60</span>, <span class="fl">0.65</span>, <span class="fl">0.05</span>, <span class="fl">0.80</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>p_bar <span class="op">=</span> (p0 <span class="op">+</span> p1) <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>z_alpha <span class="op">=</span> NormalDist().inv_cdf(<span class="dv">1</span> <span class="op">-</span> alpha <span class="op">/</span> <span class="dv">2</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>z_power <span class="op">=</span> NormalDist().inv_cdf(power)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> ceil((</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    (z_alpha <span class="op">*</span> sqrt(<span class="dv">2</span> <span class="op">*</span> p_bar <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p_bar))</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>     <span class="op">+</span> z_power <span class="op">*</span> sqrt(p0 <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p0) <span class="op">+</span> p1 <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p1)))</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">/</span> (p1 <span class="op">-</span> p0)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>) <span class="op">**</span> <span class="dv">2</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"observed users per arm: </span><span class="sc">{</span>n<span class="sc">}</span><span class="ss">; total: </span><span class="sc">{</span><span class="dv">2</span> <span class="op">*</span> n<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <pre class="output"><code>observed users per arm: 1471; total: 2942</code></pre>
 <p>At 250 eligible unique users per day, assuming all are randomized and every outcome is observed, enrollment takes about <span class="math inline">\(\lceil 2942/250\rceil=12\)</span> days. The outcome window adds time after enrollment. If the team expects outcomes for only 90% of assigned users, a simple allowance is <span class="math inline">\(\lceil1471/0.90\rceil=1{,}635\)</span> assigned users per arm. That allowance covers expected volume, <strong>not missing-outcome bias</strong>. Examine missingness by arm, define the analysis population and missing-data handling before the test, and run sensitivity analyses. More assignments do not fix missingness that depends on treatment or outcome.</p>
 <p>This approximation cannot guarantee the power a test will achieve. It assumes plausible baseline and target rates, independent user-level observations, equal allocation, a consistently measured binary outcome, and one fixed-horizon, two-sided comparison. If the planned analysis uses another test, covariate adjustment, or allocation, calculate or simulate power for that design. Repeat interactions, shared organizations, interference, and multiple sessions can create clustering; randomize and analyze at the right unit and include correlation in the plan. Rare safety outcomes may need far more evidence or a different design. A primary-metric sample size does not establish safety. Multiple primary tests, sequential looks, or early efficacy stopping need predeclared multiplicity or sequential methods. Continue safety monitoring and stop for harm; never use the experiment to expose users to a known unsafe variant.</p>
@@ -656,6 +766,27 @@ n \approx
 <p>Run <code>python code\workflow\lab_workflow.py</code>. The experiment section assigns 200 fictional user IDs to control or candidate with a stable hash of the experiment and user IDs, then analyzes one fabricated binary outcome per assigned user. It reports assigned, observed, missing and successful counts per arm, the candidate-minus-control observed rate difference, and a 1:1 sample-ratio mismatch diagnostic. The example uses a deliberately small teaching threshold of 80 <strong>observed</strong> outcomes per arm; it is not the 1,471 per arm required by the separate power example above.</p>
 <p>Missing outcomes, insufficient observed outcomes or an SRM diagnostic below the prespecified 0.01 threshold yield <code>insufficient_evidence</code>; otherwise the status is still <code>descriptive_only</code>. The lab does not compute a confidence interval or p-value for treatment effect, account for clustering, implement sequential testing, assess guardrails, or authorize a launch. The simple SRM approximation also needs adequate counts. The fixture outcomes are fabricated independently of treatment and do not demonstrate a real product effect.</p>
 <p>The stable hash is reproducible but is not a secure randomization service: real deployments need governed assignment, unpredictable allocation where appropriate, eligibility and exposure logging, persistent user-level assignment, privacy protections, fixed outcome windows, and independent safety monitoring. Predeclare missing-data and stopping rules. Add a missing outcome to the fixture and inspect both arm denominators and the resulting status; do not interpret complete-case differences as unbiased by default.</p>
+</section>
+<section id="chapter-summary" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="chapter-summary">Chapter summary</h2>
+<ul>
+<li>Run a randomized online A/B test only after both variants pass independent safety gates; never randomize known-unsafe agent behavior.</li>
+<li>Predeclare the randomization unit, primary downstream outcome, guardrails, minimum worthwhile effect, sample size or sequential plan, and missing-data rules.</li>
+<li>Treat sample-ratio mismatch (SRM) or differential missing outcomes as validity failures (<code>insufficient_evidence</code>), not noise to ignore.</li>
+<li>Remember that statistical significance does not establish practical value, safety on rare events, or transfer to other populations.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> Before launching an online A/B test, confirm the minimum improvement worth shipping, how long enrollment and the outcome window will take, which safety guardrails halt the test immediately, and how missing user outcomes will be handled.</p>
+</div>
+</section>
+<section id="exercises" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="exercises">Exercises</h2>
+<ol type="1">
+<li><strong>Power analysis.</strong> In the worked example (<code>p0=0.60</code>, <code>alpha=0.05</code>, <code>power=0.80</code>), recompute the required observed users per arm when the minimum worthwhile increase shrinks from 5 percentage points to 2 percentage points. What happens to enrollment duration at 250 users per day?</li>
+<li><strong>Randomization unit.</strong> Explain why randomizing individual messages instead of users (or shared accounts) can bias an online support-agent A/B test.</li>
+<li><strong>Hands-on.</strong> Run <code>python code\workflow\lab_workflow.py</code>, then introduce a missing outcome in one arm of the synthetic experiment fixture and explain why the status changes to <code>insufficient_evidence</code>.</li>
+<li><strong>Safety and SRM.</strong> Explain why a statistically significant +4-point lift in task completion still cannot ship if the experiment exhibits a sample-ratio mismatch or a guardrail regression.</li>
+</ol>
 
 
 </section>

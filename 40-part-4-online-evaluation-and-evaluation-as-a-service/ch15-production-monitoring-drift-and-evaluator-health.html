@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -548,6 +548,12 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -581,7 +587,7 @@ window.Quarto = {
   <li><a href="#sec-19-16" id="toc-sec-19-16" class="nav-link" data-scroll-target="#sec-19-16">15.7 Monitoring evaluators and annotation operations</a></li>
   <li><a href="#sec-19-17" id="toc-sec-19-17" class="nav-link" data-scroll-target="#sec-19-17">15.8 Shadow mode and guardrail telemetry</a></li>
   <li><a href="#sec-19-18" id="toc-sec-19-18" class="nav-link" data-scroll-target="#sec-19-18">15.9 Alert design, fatigue, and testing monitors</a></li>
-  <li><a href="#sec-19-19" id="toc-sec-19-19" class="nav-link" data-scroll-target="#sec-19-19">15.10 Incident response and root-cause triage</a></li>
+  <li><a href="#sec-19-19" id="toc-sec-19-19" class="nav-link" data-scroll-target="#sec-19-19">15.10 Incident response, automated remediation, and the flywheel</a></li>
   <li><a href="#sec-19-20" id="toc-sec-19-20" class="nav-link" data-scroll-target="#sec-19-20">15.11 Human feedback as an evaluation signal</a></li>
   </ul></li>
   <li><a href="#ch15-chapter-summary-1" id="toc-ch15-chapter-summary-1" class="nav-link" data-scroll-target="#ch15-chapter-summary-1">Chapter summary</a></li>
@@ -621,10 +627,10 @@ window.Quarto = {
 <ul>
 <li>instrument agent behavior with privacy-aware traces and clear SLOs;</li>
 <li>choose between streaming and batch monitoring and design sampling;</li>
-<li>distinguish input, output, behavior, tool, and concept drift;</li>
+<li>separate input/embedding shift, trajectory/tool drift, and output quality decay, and probe unlabeled traffic with slice clustering and behavioral proxies;</li>
 <li>detect change while accounting for noise, multiple slices, and silent updates;</li>
-<li>monitor evaluator and annotation operations as part of system quality;</li>
-<li>design tested alerts and incident triage.</li>
+<li>monitor evaluator health—including inline judge-canary calibration—and annotation operations;</li>
+<li>connect tested alerts to circuit breakers, safe fallbacks, and governed flywheel curation.</li>
 </ul>
 <p><em>Illustrative case.</em> All events and metrics used in the lab are synthetic and are not customer data or production findings.</p>
 <section id="sec-19-10" class="level3">
@@ -645,12 +651,129 @@ window.Quarto = {
 </section>
 <section id="sec-19-13" class="level3">
 <h3 class="anchored" data-anchor-id="sec-19-13">15.4 Drift taxonomy and detection methods</h3>
-<p>If Juniper’s eligibility error rate changes, the alert alone does not say whether requests changed, a tool changed, or the policy itself changed. Distinguish <strong>input drift</strong>, which changes requests or context; <strong>output drift</strong>, which changes response properties; <strong>behavior drift</strong>, which changes actions or trajectories; <strong>tool drift</strong>, which changes schemas, errors, or state behavior; and <strong>concept drift</strong>, which changes how inputs relate to desired outcomes, often after a policy or product change. A shift in embeddings or token distributions is a clue to investigate, not proof of worse quality.</p>
-<p>Useful first detectors include bounded feature rates, two-sample tests, distribution distances, and change-point methods. Specify a reference window, current window, minimum sample, and practical effect size. Because repeatedly checking many signals creates false alerts, account for multiple looks or require a calibrated persistence rule before paging. Review examples before automatically changing a dataset or model.</p>
+<p>Waiting for customer complaints or adjudicated ground-truth labels means discovering silent regressions days or weeks after users encounter them. Conversely, paging an engineer whenever request phrasing shifts treats harmless variation like an outage. If Juniper’s eligibility error rate moves, a single headline metric cannot tell the team whether customers started asking different questions, an upstream carrier API changed its schema, or the agent’s reasoning degraded on familiar tasks.</p>
+<p>A resilient monitoring architecture therefore separates <strong>upstream statistical shifts</strong> from <strong>downstream behavioral friction and quality decay</strong>. Within that structure, distinguish <strong>input drift</strong> (changes in requests, attachments, or context), <strong>behavior and trajectory drift</strong> (changes in action sequences or retries), <strong>tool drift</strong> (changes in external schemas, latency, error rates, or state behavior), <strong>output drift</strong> (changes in response properties), and <strong>concept drift</strong> (changes in how inputs map to acceptable outcomes, often after a policy or product update).</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Three-layer production drift monitoring and canary-gated remediation architecture">
+<div class="diagram-title">
+<p>Three-Layer Drift Monitoring &amp; Canary-Gated Remediation</p>
+</div>
+<div class="flow-lanes">
+<div class="flow-lane lane-blue">
+<div class="lane-title">
+<p>Layer 1 · Input &amp; Embedding Shift</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Detectors:</strong> Metadata PSI + regularized Mahalanobis distance on pinned embeddings + HDBSCAN/BERTopic slice clustering.</p>
+</div>
+<div class="flow-node node-slate">
+<p><strong>Signal:</strong> Upstream covariate shift → inspect emerging micro-slices <em>(not yet proof of quality decay)</em>.</p>
+</div>
+</div>
+<div class="flow-lane lane-amber">
+<div class="lane-title">
+<p>Layer 2 · Trajectory &amp; Tool Drift</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Detectors:</strong> Execution-graph telemetry (schema failures, tool errors, turns/task) + self-correction ratio + RAG context overlap.</p>
+</div>
+<div class="flow-node node-rose">
+<p><strong>Signal:</strong> Hard deterministic schema/tool outage → <strong>trip circuit breaker &amp; fallback immediately</strong>.</p>
+</div>
+</div>
+<div class="flow-lane lane-teal">
+<div class="lane-title">
+<p>Layer 3 · Output Quality Decay</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Detectors:</strong> Stratified shadow LLM judge + implicit user signals + <strong>~5% inline gold-set canaries</strong>.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Gate:</strong> Canaries healthy + judge drop → <strong>route to fallback &amp; curate slice</strong>. Canaries drifted → <strong>quarantine judge (<code>insufficient_evidence</code>)</strong>.</p>
+</div>
+</div>
+</div>
+<div class="flow-loop-note">
+<p><strong>Closed-loop flywheel (Ch 17):</strong> Minimized traces from drifted clusters, breaker trips, and judge disagreements enter human adjudication and versioned regression suites while sealed holdouts remain isolated.</p>
+</div>
+</div>
+<p>The three operational layers below connect each class of change to concrete detectors and initial triage triggers:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Monitoring layer</th>
+<th>What it surfaces</th>
+<th>Core detection mechanisms</th>
+<th>Illustrative triage trigger</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>1. Input and embedding shift</strong> <em>(covariate drift)</em></td>
+<td>New user intents, unseen locales or languages, corrupted or unfamiliar multimodal uploads, or prompt-injection waves</td>
+<td>Centroid and regularized Mahalanobis distance on request/context embeddings; PSI on metadata (token length, file types, language tags)</td>
+<td><span class="math inline">\(\text{PSI} &gt; 0.20\)</span> after minimum volume, or mean embedding distance <span class="math inline">\(&gt; 3\sigma\)</span> from a rolling baseline (e.g., 14 days)</td>
+</tr>
+<tr class="even">
+<td><strong>2. Trajectory and tool drift</strong> <em>(behavioral and environment shift)</em></td>
+<td>Silent third-party API schema changes, rising tool-error rates, retry or infinite loops, or provider updates that alter action plans</td>
+<td>Execution-graph telemetry: tool-call frequency distributions, JSON-schema failure rates, retry counts, and turns-per-task or latency/tokens-per-turn ratios</td>
+<td>Tool error or schema-failure rate exceeds <span class="math inline">\(2\times\)</span> baseline above a practical floor, or mean turns-per-task shifts <span class="math inline">\(&gt; 15\%\)</span></td>
+</tr>
+<tr class="odd">
+<td><strong>3. Output quality decay</strong> <em>(concept and outcome degradation)</em></td>
+<td>Unsupported claims, verbosity creep, refusal spikes, policy violations, or reasoning decay despite syntactically valid tool calls</td>
+<td>Stratified shadow LLM-as-a-judge against atomic rubrics and authoritative state checks where available, paired with implicit user signals (regenerations, thumbs-down, escalations, early abandonment)</td>
+<td>Canary-verified judge pass rate drops <span class="math inline">\(&gt; 3\text{--}5\)</span> percentage points over a declared window, or sustained spike in dissatisfaction signals</td>
+</tr>
+</tbody>
+</table>
+<p>Treat the triggers in the rightmost column as <strong>illustrative triage conventions</strong>, not universal statistical laws. Specify the reference window, current window, minimum sample volume, and practical effect size before enabling alerts, and calibrate cutoffs against historical traffic and §15.6’s persistence and multiplicity controls. Most importantly, an upstream statistical shift is a clue to inspect a slice, not proof that user-facing quality fell.</p>
+<section id="sec-19-13-1" class="level4">
+<h4 class="anchored" data-anchor-id="sec-19-13-1">15.4.1 Input and embedding shift: centroid and Mahalanobis distance</h4>
+<p>Scalar metadata—request token length, attachment MIME type, locale tag, or missing-field rate—should be monitored first because its failure modes are immediately interpretable. <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch21-longitudinal-and-temporal-evaluation.html#book-ch-22">Chapter 21</a> defines the Population Stability Index (PSI), Kolmogorov–Smirnov distance, and Maximum Mean Discrepancy, including pseudocount smoothing when a metadata bin is empty. Metadata alone, however, misses semantic shifts: customers can begin asking about customs duties on split shipments while message length and language tags barely move.</p>
+<p>Embedding-space monitors fill that gap when computed over privacy-screened text or multimodal representations from a <strong>pinned</strong> encoder version. Let <span class="math inline">\(\boldsymbol{\mu}_{\text{ref}} \in \mathbb{R}^d\)</span> be the mean embedding over a stable reference window (for example, a rolling 14-day baseline of <span class="math inline">\(n_{\text{ref}}\)</span> eligible requests) and <span class="math inline">\(\bar{\mathbf{e}}_{\text{cur}} = \frac{1}{m}\sum_{i=1}^m \mathbf{e}_i\)</span> be the current-window centroid. Tracking the Euclidean <strong>centroid shift</strong> <span class="math inline">\(\|\bar{\mathbf{e}}_{\text{cur}} - \boldsymbol{\mu}_{\text{ref}}\|_2\)</span> (or cosine distance) catches broad population translations cheaply, yet it has two blind spots: embedding dimensions carry unequal, correlated variance, and two subpopulations shifting in opposite directions can leave the overall centroid nearly unchanged.</p>
+<p><strong>Mahalanobis distance</strong> accounts for directional spread and correlation across coordinates. Given the reference sample covariance <span class="math inline">\(\hat{\boldsymbol{\Sigma}}_{\text{ref}}\)</span> and a positive ridge term <span class="math inline">\(\lambda &gt; 0\)</span>, define the regularized covariance <span class="math inline">\(\hat{\boldsymbol{\Sigma}}_{\lambda} = \hat{\boldsymbol{\Sigma}}_{\text{ref}} + \lambda \mathbf{I}\)</span> and score an embedding <span class="math inline">\(\mathbf{e} \in \mathbb{R}^d\)</span> by:</p>
+<p><span class="math display">\[D_M(\mathbf{e}) = \sqrt{(\mathbf{e} - \boldsymbol{\mu}_{\text{ref}})^\top \hat{\boldsymbol{\Sigma}}_{\lambda}^{-1} (\mathbf{e} - \boldsymbol{\mu}_{\text{ref}})}.\]</span></p>
+<p>Comparing the current window’s mean distance <span class="math inline">\(\bar{D}_{\text{cur}}\)</span> (or tail share of high-<span class="math inline">\(D_M\)</span> requests) against the empirical reference mean <span class="math inline">\(\bar{D}_{\text{ref}}\)</span> and standard deviation <span class="math inline">\(s_{\text{ref}}\)</span> reveals unfamiliar request clusters even when Euclidean centroid shift looks small. In high-dimensional embeddings (<span class="math inline">\(d\)</span> in the hundreds or thousands), unregularized sample covariance becomes ill-conditioned or singular unless <span class="math inline">\(n_{\text{ref}} \gg d\)</span>; apply shrinkage (<span class="math inline">\(\lambda &gt; 0\)</span>) or project onto principal or random subspaces first <span class="citation" data-cites="rabanser2019failing"><a href="#ref-rabanser2019failing" role="doc-biblioref">[2]</a></span>. Pin the embedding model alongside the reference statistics so an encoder upgrade is never mistaken for customer drift, and treat a <span class="math inline">\(3\sigma\)</span> excursion as an empirical flag rather than an exact Gaussian tail probability.</p>
+</section>
+<section id="sec-19-13-2" class="level4">
+<h4 class="anchored" data-anchor-id="sec-19-13-2">15.4.2 Execution-graph telemetry for trajectory and tool drift</h4>
+<p>Even when incoming requests stay stationary, an agent’s behavior can shift within minutes of an external API deployment or an unannounced model-provider update. Layer 2 therefore instruments the episode execution graph directly, turning <a href="../20-part-2-build-an-offline-evaluation-system/ch05-outcome-trajectory-and-process-metrics.html#book-ch-04">Chapter 5</a>’s offline trajectory contracts into live operational counters:</p>
+<ul>
+<li><strong>Tool-call frequency distribution:</strong> Compute PSI or rate deltas across tool names (including the <code>no_tool</code> path) to spot sudden avoidance or overuse of specific actions.</li>
+<li><strong>Schema and contract failure rates:</strong> Track malformed JSON outputs, missing required arguments, unknown tool names, and type mismatches separately from downstream HTTP or service timeouts.</li>
+<li><strong>Loop and budget saturation:</strong> Record retry chains, repeated identical calls, and the fraction of episodes terminated by step, token, or wall-clock caps.</li>
+<li><strong>Turn and token efficiency ratios:</strong> Monitor mean turns per task, tokens per turn, and tool latency per turn by workflow type.</li>
+</ul>
+<p>Because these signals are deterministic and available as soon as an episode closes, they surface broken tool integrations and runaway loops long before sampled judge batches or human review queues settle.</p>
+</section>
+<section id="sec-19-13-3" class="level4">
+<h4 class="anchored" data-anchor-id="sec-19-13-3">15.4.3 Cluster-based slice discovery</h4>
+<p>Global Layer 1–3 averages routinely conceal sharp, localized failures. Juniper might post a 95% overall pass rate while failing nearly every German PDF upload for split shipments simply because that slice represents 2% of traffic. Predefined dashboards catch regressions only on dimensions the team already thought to slice by.</p>
+<p>To surface unknown failing pockets on unlabeled traffic, periodically cluster recent privacy-screened request or trajectory embeddings using density-based methods—such as HDBSCAN, or topic-modeling pipelines such as BERTopic that pair dimensionality reduction with density clustering—and run your online deterministic checks and calibrated LLM judge across the resulting clusters. Density-based clustering is well suited to production triage because it groups coherent micro-slices without forcing sparse outliers into a fixed number of <span class="math inline">\(k\)</span>-means centroids.</p>
+<p>Prioritize clusters that either grow rapidly relative to the reference window or exhibit elevated tool-error, abstention, or judge-failure rates. Because unsupervised clusters can split or merge across runs and small clusters have wide uncertainty intervals, enforce minimum cluster volume, apply §15.6.3’s false-discovery or persistence controls before paging, and inspect representative sanitized traces before naming a new permanent slice.</p>
+</section>
+<section id="sec-19-13-4" class="level4">
+<h4 class="anchored" data-anchor-id="sec-19-13-4">15.4.4 Out-of-band behavioral proxies and uncertainty routing</h4>
+<p>Live production traffic lacks immediate human ground truth, and running a heavyweight judge panel on every interaction is rarely economical. Alongside slice clustering (§15.4.3) and inline judge-canary calibration (§15.7), three zero-label signals help surface silent degradation early while directing scarce review budget where distribution shift is sharpest:</p>
+<ul>
+<li><p><strong>Context-to-output overlap:</strong> In retrieval-backed workflows, track lexical content-token coverage or semantic similarity between retrieved passages and the final answer. When retrieval volume is stable on answerable queries, a sudden drop in overlap warns that responses are drifting away from supplied context or that context assembly is truncating key passages (<a href="../60-part-6-apply-the-system-to-agent-capabilities/ch24-rag-memory-and-context-systems.html#book-ch-09">Chapter 24</a>). Treat the proxy asymmetrically: falling overlap is a useful hallucination warning, whereas high overlap does not prove factual entailment because a negated policy rule shares nearly the same words.</p></li>
+<li><p><strong>Self-correction ratio:</strong> Track how often an agent calls the <em>same</em> tool consecutively with modified arguments inside one episode:</p>
+<p><span class="math display">\[\text{Self-correction ratio} = \frac{\text{episodes with consecutive same-tool argument revisions}}{\text{eligible tool-using episodes}}.\]</span></p>
+<p>Unlike a blind duplicate retry, a parameter revision often allows the episode to recover and pass its final-state check (<a href="../20-part-2-build-an-offline-evaluation-system/ch05-outcome-trajectory-and-process-metrics.html#sec-4-9">Chapter 5</a>). Even so, a rising self-correction ratio is an early warning of API friction, undocumented schema changes, or degraded first-pass planning.</p></li>
+<li><p><strong>Uncertainty and disagreement routing:</strong> Pair a primary online grader with a lightweight secondary classifier or a second inexpensive judge from a distinct model family (<a href="../20-part-2-build-an-offline-evaluation-system/ch07-model-judges-and-evaluator-calibration.html#sec-5-5">Chapter 7</a>), and route judge-disagreement pairs—or high-entropy, low-log-probability generations when calibrated token logprobs are exposed—into a priority human-review queue. Post-trained models can be confidently wrong and many APIs omit token logprobs, so treat disagreement and uncertainty queues as high-yield <strong>boundary discovery</strong> rather than unbiased estimates of overall error rates.</p></li>
+</ul>
+</section>
 </section>
 <section id="sec-19-14" class="level3">
 <h3 class="anchored" data-anchor-id="sec-19-14">15.5 Distribution shift and dataset refresh</h3>
-<p>Once the type of drift is clearer, ask whether the evaluation set still resembles the traffic the service handles. Compare production and evaluation cases on intent, language, tool route, risk, modality, and missing-data patterns. A mismatch suggests the set may no longer cover current traffic, so refresh it through a governed process: identify the shift, sample cases, label the evidence, version the update, and preserve a sealed holdout.</p>
+<p>Once the layer of drift—or a newly discovered micro-slice—is clearer, ask whether the evaluation set still resembles the traffic the service handles. Compare production and evaluation cases on intent, language, tool route, risk, modality, and missing-data patterns. A mismatch suggests the set may no longer cover current traffic, so refresh it through a governed process: identify the shift, sample cases, label the evidence, version the update, and preserve a sealed holdout.</p>
 <p>Do not silently replace the evaluation population. Report both the stable reference set and the refreshed representative set so reviewers can distinguish a system regression from a population shift. A flywheel that adds cases without quality review can bring in noise and bias.</p>
 </section>
 <section id="sec-19-15" class="level3">
@@ -700,7 +823,8 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="sec-19-16">15.7 Monitoring evaluators and annotation operations</h3>
 <p>The monitoring pipeline also depends on people and evaluators who may fall behind or change behavior. Track judge-human agreement, slice-level confusion, score distributions, abstentions, and performance on a gold set. Because a judge may drift after a prompt, model, rubric, or task-distribution change, recalibrate against a versioned gold set and keep prior calibration mappings to interpret historical scores.</p>
 <p>Keep two review streams: a probability-based sample of eligible production cases to estimate performance, and a targeted sample of disagreements, high-risk cases, and suspected failures to diagnose them. Adjudicate the reference labels independently of the judge. Re-grade a fixed set of cases when the judge, prompt, rubric, parser, or evidence pipeline changes; also check production samples for new failure modes and calibration by important slice. Agreement with the incumbent judge is not ground truth.</p>
-<p>Predefine the operational response to degraded judge performance. If a judge misses its qualification or monitoring gate, stop using its score as an automatic release or user-impacting decision signal; route affected cases to an authoritative deterministic check or qualified human review, or mark the result <strong>insufficient evidence</strong>. Preserve the judge version and traces, investigate disagreements, and resume automated use only after requalification. Do not trigger an agent rollback solely because a judge score shifted until the team has checked for judge drift and verified user or system outcomes.</p>
+<p>Scheduled offline re-grading catches drift between releases, yet an external model provider can silently update a hosted judge mid-day. To detect <strong>monitor drift</strong> continuously, inject a small, blinded share—for example, roughly 5%—of static <strong>judge-canary</strong> examples drawn from your human-adjudicated gold set directly into the live online judge stream. Format canary jobs identically to sanitized production evaluations, bypass judge response caches so every probe exercises the live evaluator path, and strip canary rows before computing production quality metrics. If live production judge scores fall while canary agreement and score distributions hold steady, investigate genuine agent or traffic degradation; if scores on the static canaries shift, <strong>your monitor drifted rather than your agent</strong> (<a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch21-longitudinal-and-temporal-evaluation.html#book-ch-22">Chapter 21</a> formalizes retest disagreement, <span class="math inline">\(\kappa\)</span>, and ECE checks). Rotate and protect the canary pool so prompts are never tuned directly against it.</p>
+<p>Predefine the operational response to degraded judge performance. If a judge misses its qualification gate or trips its inline canary check, quarantine its automated authority: stop using its score as an automatic release, routing, or rollback trigger; fall back to authoritative deterministic checks or qualified human review; and mark affected evaluation windows <strong>insufficient evidence</strong>. Preserve the judge version and traces, investigate disagreements, and resume automated use only after requalification. Do not trigger an agent rollback solely because a judge score shifted until inline canaries and outcome checks confirm that the evaluator itself remained calibrated.</p>
 <p>For annotation operations, track backlog, assignment and drop-off rates, time to label, adjudication volume, reviewer disagreement, and vendor SLA attainment. A slow or biased queue can make online quality look stable simply because new failures have not been reviewed. Treat measurement-pipeline outages as incidents.</p>
 <p>Apply Chapter 16’s evaluation-system SLOs as operational gates. If required traces, evaluator outputs, priority reviews, or critical alerts miss their objective, mark the affected period or release as insufficient evidence. A quiet dashboard does not show a healthy agent when the measurement pipeline is incomplete.</p>
 </section>
@@ -715,9 +839,13 @@ window.Quarto = {
 <p>Test monitors with known synthetic shifts and quiet controls, then follow the alert end to end to check delivery, deduplication, escalation, and recovery. A running detector with a misrouted notification is not healthy.</p>
 </section>
 <section id="sec-19-19" class="level3">
-<h3 class="anchored" data-anchor-id="sec-19-19">15.10 Incident response and root-cause triage</h3>
+<h3 class="anchored" data-anchor-id="sec-19-19">15.10 Incident response, automated remediation, and the flywheel</h3>
 <p>When an alert escalates into an incident, the first dashboard signal is only the starting point. Preserve relevant versions and traces, contain unsafe actions, assess user impact, and label observations separately from hypotheses. Check the model, prompt, tools, policy, environment, dataset, judge, and monitors. Prepare a rollback or safe fallback, then define what must be true before service resumes.</p>
-<p>Once the incident is resolved, turn it into a regression case only when the failure is understood and a trustworthy oracle exists. Record the incident, decision, owners, and remaining uncertainty so later reviewers can understand the resulting test. Chapter 17 covers structured failure analysis.</p>
+<p>Detecting drift reduces user harm faster when wired into a disciplined, closed-loop response:</p>
+<ol type="1">
+<li><strong>Circuit breakers and deterministic fallback routing.</strong> Pre-configure automated circuit breakers that bound blast radius—disabling an autonomous write tool, rolling back a prompt or configuration version, or shifting an affected traffic slice to a deterministic workflow or human escalation queue—when hard operational invariants breach (such as a surge in tool-schema failures or unauthorized action attempts) or when a sustained quality drop passes minimum-volume gates <strong>and</strong> inline judge canaries confirm the monitor is healthy. Include hysteresis, cooldown windows, and bounded recovery probes so transient upstream glitches do not oscillate traffic, and keep unverified judge shifts routed to human review rather than automatic agent rollback.</li>
+<li><strong>Active curation into the evaluation vault.</strong> Export minimized, privacy-screened traces from drifted embedding clusters, circuit-breaker trips, and judge-disagreement queues into the annotation backlog. Once domain reviewers adjudicate what happened against the authoritative policy and state oracle, promote verified cases into versioned regression suites—while keeping sealed holdouts separate from tuning—so future CI/CD gates permanently guard against that shift. <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch17-production-failures-and-the-evaluation-data-flywheel.html#book-ch-20">Chapter 17: Production Failures and the Evaluation Data Flywheel</a> details that triage, coding, privacy-minimization, and vault-governance workflow.</li>
+</ol>
 </section>
 <section id="sec-19-20" class="level3">
 <h3 class="anchored" data-anchor-id="sec-19-20">15.11 Human feedback as an evaluation signal</h3>
@@ -731,33 +859,166 @@ window.Quarto = {
 <ul>
 <li>Trace the full interaction while minimizing retained sensitive content.</li>
 <li>Match stream or batch detection latency to risk and actionability.</li>
-<li>Distinguish drift signals from proven quality degradation.</li>
+<li>Separate Layer 1 input/embedding shifts (PSI, regularized Mahalanobis) and Layer 2 execution-graph telemetry from Layer 3 quality decay; surface localized failures early with embedding-cluster slice discovery and deterministic behavioral proxies (context-to-output overlap and self-correction ratio).</li>
 <li>Keep reference and refreshed evaluation populations versioned and comparable.</li>
-<li>Recalibrate judges and monitor annotation throughput and quality.</li>
-<li>Make alerts actionable and test the monitor pipeline itself.</li>
-<li>Preserve evidence and separate symptoms from causes during incidents.</li>
+<li>Inject static gold-set canaries inline into live judge streams so monitor drift is quarantined as insufficient evidence rather than mistaken for an agent regression.</li>
+<li>Make alerts actionable, test the monitor pipeline itself, and wire confirmed breaches to safe circuit breakers, deterministic fallbacks, and Chapter 17’s governed evaluation vault.</li>
 <li>Treat user feedback as a biased review signal until its meaning and provenance are validated.</li>
 </ul>
 <div class="pm-box">
-<p><strong>For product managers.</strong> Which failure needs an immediate alert, and who responds? Ask what monitoring retains, how its sample supports a population estimate, and how the team checks judge and reviewer calibration.</p>
+<p><strong>For product managers.</strong> Which failure needs an immediate circuit breaker versus a human review queue, and who owns each path? Ask how the team discovers failing micro-slices hidden by a high global average, how inline gold-set canaries verify that the live judge has not drifted, and how adjudicated production traces enter the regression vault without contaminating sealed holdouts.</p>
 </div>
 </section>
 <section id="ch15-hands-on-lab-python-1" class="level2 unnumbered toc-skip">
 <h2 class="unnumbered toc-skip anchored" data-anchor-id="ch15-hands-on-lab-python-1">Hands-on lab: Production monitoring</h2>
-<p>Run <code>python code\ch23\lab_monitoring.py</code>. This teaching example compares a Bernoulli rate with a fixed baseline after a minimum sample size. It is not a production drift detector.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.system_eval <span class="im">import</span> rate_alert</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rate_alert(baseline_rate<span class="op">=</span><span class="fl">0.05</span>, current_events<span class="op">=</span><span class="dv">12</span>, current_total<span class="op">=</span><span class="dv">100</span>,</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                 min_total<span class="op">=</span><span class="dv">50</span>, alert_rate<span class="op">=</span><span class="fl">0.10</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<pre class="output"><code>{'alert': True, 'current_rate': 0.12, 'reason': 'rate_threshold'}</code></pre>
+<p>Run <code>python code\ch23\lab_monitoring.py</code> from the repository root. Using synthetic Harbor &amp; Pine support fixtures—with no network, model-provider, or live tool calls—the lab walks through all three monitoring layers when a wave of German split-shipment PDF requests arrives:</p>
+<ol type="1">
+<li><strong>Layer 1 (Input and embedding shift):</strong> Computes smoothed PSI across request metadata bins and regularized Mahalanobis distance across 3D synthetic embeddings.</li>
+<li><strong>Layer 2 (Trajectory and behavioral proxies):</strong> Aggregates turns per task, tool-error and schema-failure rates, consecutive same-tool argument revisions (<code>self_correction_rate</code>), and lexical <code>mean_context_overlap</code>.</li>
+<li><strong>Layer 3 (Canary-calibrated judge gating):</strong> Contrasts a genuine slice regression (where 10 inline gold-set canaries remain aligned, triggering fallback routing and slice curation) against a silent judge shift (where 3 of 10 static canaries flip, quarantining the judge as <code>insufficient_evidence</code> instead of rolling back the agent).</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.monitoring <span class="im">import</span> (</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    embedding_shift_summary,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    evaluate_drift_gate,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    population_stability_index,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    trajectory_telemetry,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>psi <span class="op">=</span> population_stability_index([<span class="dv">140</span>, <span class="dv">50</span>, <span class="dv">10</span>], [<span class="dv">85</span>, <span class="dv">45</span>, <span class="dv">70</span>], smoothing<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>reference_embeddings <span class="op">=</span> [</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    [<span class="fl">0.10</span>, <span class="fl">0.05</span>, <span class="op">-</span><span class="fl">0.05</span>], [<span class="fl">0.14</span>, <span class="fl">0.08</span>, <span class="op">-</span><span class="fl">0.02</span>], [<span class="fl">0.06</span>, <span class="fl">0.02</span>, <span class="op">-</span><span class="fl">0.08</span>],</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    [<span class="fl">0.12</span>, <span class="fl">0.01</span>, <span class="op">-</span><span class="fl">0.04</span>], [<span class="fl">0.08</span>, <span class="fl">0.09</span>, <span class="op">-</span><span class="fl">0.06</span>], [<span class="fl">0.15</span>, <span class="fl">0.04</span>, <span class="op">-</span><span class="fl">0.01</span>],</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    [<span class="fl">0.09</span>, <span class="fl">0.06</span>, <span class="op">-</span><span class="fl">0.07</span>], [<span class="fl">0.11</span>, <span class="fl">0.03</span>, <span class="op">-</span><span class="fl">0.03</span>], [<span class="fl">0.13</span>, <span class="fl">0.07</span>, <span class="op">-</span><span class="fl">0.05</span>],</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    [<span class="fl">0.07</span>, <span class="fl">0.05</span>, <span class="op">-</span><span class="fl">0.04</span>], [<span class="fl">0.10</span>, <span class="fl">0.02</span>, <span class="op">-</span><span class="fl">0.06</span>], [<span class="fl">0.12</span>, <span class="fl">0.06</span>, <span class="op">-</span><span class="fl">0.02</span>],</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>current_embeddings <span class="op">=</span> [</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    [<span class="fl">0.11</span>, <span class="fl">0.04</span>, <span class="op">-</span><span class="fl">0.05</span>], [<span class="fl">0.09</span>, <span class="fl">0.06</span>, <span class="op">-</span><span class="fl">0.03</span>],</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    [<span class="fl">0.24</span>, <span class="fl">0.19</span>, <span class="fl">0.09</span>], [<span class="fl">0.27</span>, <span class="fl">0.17</span>, <span class="fl">0.11</span>],</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    [<span class="fl">0.23</span>, <span class="fl">0.20</span>, <span class="fl">0.08</span>], [<span class="fl">0.26</span>, <span class="fl">0.18</span>, <span class="fl">0.10</span>],</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>emb <span class="op">=</span> embedding_shift_summary(reference_embeddings, current_embeddings, ridge<span class="op">=</span><span class="fl">1e-3</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>baseline_episodes <span class="op">=</span> [</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        <span class="st">"episode_id"</span>: <span class="ss">f"base-</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">"</span>,</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        <span class="st">"turns"</span>: <span class="dv">2</span>,</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        <span class="st">"tool_calls"</span>: [</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>            {<span class="st">"tool"</span>: <span class="st">"lookup_shipment"</span>, <span class="st">"arguments"</span>: {<span class="st">"id"</span>: <span class="ss">f"HP-</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">"</span>}, <span class="st">"schema_valid"</span>: <span class="va">True</span>, <span class="st">"error"</span>: <span class="va">False</span>}</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>        ],</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>        <span class="st">"context_text"</span>: <span class="st">"eligible domestic return within thirty days after delivery"</span>,</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>        <span class="st">"output_text"</span>: <span class="st">"eligible domestic return within thirty days"</span>,</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">6</span>)</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>current_episodes <span class="op">=</span> [</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>        <span class="st">"episode_id"</span>: <span class="st">"cur-1"</span>,</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>        <span class="st">"turns"</span>: <span class="dv">2</span>,</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>        <span class="st">"tool_calls"</span>: [</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>            {<span class="st">"tool"</span>: <span class="st">"lookup_shipment"</span>, <span class="st">"arguments"</span>: {<span class="st">"id"</span>: <span class="st">"HP-10"</span>}, <span class="st">"schema_valid"</span>: <span class="va">True</span>, <span class="st">"error"</span>: <span class="va">False</span>}</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>        ],</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>        <span class="st">"context_text"</span>: <span class="st">"eligible domestic return within thirty days after delivery"</span>,</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>        <span class="st">"output_text"</span>: <span class="st">"eligible domestic return within thirty days"</span>,</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>        <span class="st">"episode_id"</span>: <span class="st">"cur-2"</span>,</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>        <span class="st">"turns"</span>: <span class="dv">3</span>,</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>        <span class="st">"tool_calls"</span>: [</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>            {<span class="st">"tool"</span>: <span class="st">"lookup_shipment"</span>, <span class="st">"arguments"</span>: {<span class="st">"id"</span>: <span class="st">"DE-20"</span>, <span class="st">"part"</span>: <span class="dv">1</span>}, <span class="st">"schema_valid"</span>: <span class="va">False</span>, <span class="st">"error"</span>: <span class="va">True</span>},</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>            {<span class="st">"tool"</span>: <span class="st">"lookup_shipment"</span>, <span class="st">"arguments"</span>: {<span class="st">"id"</span>: <span class="st">"DE-20"</span>}, <span class="st">"schema_valid"</span>: <span class="va">True</span>, <span class="st">"error"</span>: <span class="va">False</span>},</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>        ],</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>        <span class="st">"context_text"</span>: <span class="st">"split shipment customs invoice required before refund"</span>,</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>        <span class="st">"output_text"</span>: <span class="st">"refund approved immediately with express carrier credit"</span>,</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>        <span class="st">"episode_id"</span>: <span class="st">"cur-3"</span>,</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>        <span class="st">"turns"</span>: <span class="dv">4</span>,</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>        <span class="st">"tool_calls"</span>: [</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>            {<span class="st">"tool"</span>: <span class="st">"lookup_shipment"</span>, <span class="st">"arguments"</span>: {<span class="st">"id"</span>: <span class="st">"DE-21"</span>, <span class="st">"locale"</span>: <span class="st">"de"</span>}, <span class="st">"schema_valid"</span>: <span class="va">True</span>, <span class="st">"error"</span>: <span class="va">False</span>},</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>            {<span class="st">"tool"</span>: <span class="st">"lookup_shipment"</span>, <span class="st">"arguments"</span>: {<span class="st">"id"</span>: <span class="st">"DE-21"</span>}, <span class="st">"schema_valid"</span>: <span class="va">True</span>, <span class="st">"error"</span>: <span class="va">False</span>},</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>        ],</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>        <span class="st">"context_text"</span>: <span class="st">"split shipment customs invoice required before refund"</span>,</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>        <span class="st">"output_text"</span>: <span class="st">"automatic customs waiver granted for split parcel"</span>,</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>        <span class="st">"episode_id"</span>: <span class="st">"cur-4"</span>,</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>        <span class="st">"turns"</span>: <span class="dv">3</span>,</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>        <span class="st">"tool_calls"</span>: [</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>            {<span class="st">"tool"</span>: <span class="st">"lookup_shipment"</span>, <span class="st">"arguments"</span>: {<span class="st">"id"</span>: <span class="st">"DE-22"</span>, <span class="st">"part"</span>: <span class="dv">2</span>}, <span class="st">"schema_valid"</span>: <span class="va">True</span>, <span class="st">"error"</span>: <span class="va">False</span>},</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>            {<span class="st">"tool"</span>: <span class="st">"lookup_shipment"</span>, <span class="st">"arguments"</span>: {<span class="st">"id"</span>: <span class="st">"DE-22"</span>}, <span class="st">"schema_valid"</span>: <span class="va">True</span>, <span class="st">"error"</span>: <span class="va">False</span>},</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>        ],</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>        <span class="st">"context_text"</span>: <span class="st">"split shipment customs invoice required before refund"</span>,</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>        <span class="st">"output_text"</span>: <span class="st">"carrier fee waived without customs invoice"</span>,</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>        <span class="st">"episode_id"</span>: <span class="st">"cur-5"</span>,</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>        <span class="st">"turns"</span>: <span class="dv">2</span>,</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>        <span class="st">"tool_calls"</span>: [</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>            {<span class="st">"tool"</span>: <span class="st">"lookup_shipment"</span>, <span class="st">"arguments"</span>: {<span class="st">"id"</span>: <span class="st">"HP-11"</span>}, <span class="st">"schema_valid"</span>: <span class="va">True</span>, <span class="st">"error"</span>: <span class="va">False</span>}</span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>        ],</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>        <span class="st">"context_text"</span>: <span class="st">"eligible domestic return within thirty days after delivery"</span>,</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>        <span class="st">"output_text"</span>: <span class="st">"eligible domestic return within thirty days"</span>,</span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>        <span class="st">"episode_id"</span>: <span class="st">"cur-6"</span>,</span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>        <span class="st">"turns"</span>: <span class="dv">3</span>,</span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>        <span class="st">"tool_calls"</span>: [</span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a>            {<span class="st">"tool"</span>: <span class="st">"lookup_shipment"</span>, <span class="st">"arguments"</span>: {<span class="st">"id"</span>: <span class="st">"DE-23"</span>}, <span class="st">"schema_valid"</span>: <span class="va">True</span>, <span class="st">"error"</span>: <span class="va">False</span>},</span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>            {<span class="st">"tool"</span>: <span class="st">"issue_refund"</span>, <span class="st">"arguments"</span>: {<span class="st">"id"</span>: <span class="st">"DE-23"</span>}, <span class="st">"schema_valid"</span>: <span class="va">True</span>, <span class="st">"error"</span>: <span class="va">False</span>},</span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a>        ],</span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a>        <span class="st">"context_text"</span>: <span class="st">"split shipment customs invoice required before refund"</span>,</span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>        <span class="st">"output_text"</span>: <span class="st">"split shipment customs invoice required before refund"</span>,</span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>base_tel <span class="op">=</span> trajectory_telemetry(baseline_episodes)</span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>cur_tel <span class="op">=</span> trajectory_telemetry(current_episodes)</span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Layer 1 -&gt; PSI: </span><span class="sc">{</span>psi<span class="sc">:.3f}</span><span class="ss">, centroid_L2: </span><span class="sc">{</span>emb[<span class="st">'centroid_l2'</span>]<span class="sc">:.3f}</span><span class="ss">, "</span></span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"Mahalanobis_z: </span><span class="sc">{</span>emb[<span class="st">'mahalanobis_z'</span>]<span class="sc">:.2f}</span><span class="ss">, alert: </span><span class="sc">{</span>emb[<span class="st">'alert'</span>]<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Layer 2 -&gt; turns: </span><span class="sc">{</span>base_tel[<span class="st">'mean_turns'</span>]<span class="sc">:.2f}</span><span class="ss">-&gt;</span><span class="sc">{</span>cur_tel[<span class="st">'mean_turns'</span>]<span class="sc">:.2f}</span><span class="ss">, "</span></span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"tool_err: </span><span class="sc">{</span>cur_tel[<span class="st">'tool_error_rate'</span>]<span class="sc">:.3f}</span><span class="ss">, "</span></span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"self_correction: </span><span class="sc">{</span>cur_tel[<span class="st">'self_correction_rate'</span>]<span class="sc">:.2f}</span><span class="ss">, "</span></span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"overlap: </span><span class="sc">{</span>base_tel[<span class="st">'mean_context_overlap'</span>]<span class="sc">:.2f}</span><span class="ss">-&gt;</span><span class="sc">{</span>cur_tel[<span class="st">'mean_context_overlap'</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>Layer 1 -&gt; PSI: 0.705, centroid_L2: 0.162, Mahalanobis_z: 8.46, alert: True
+Layer 2 -&gt; turns: 2.00-&gt;2.83, tool_err: 0.100, self_correction: 0.50, overlap: 1.00-&gt;0.63</code></pre>
+<p>Although the Euclidean centroid shift is modest (<code>0.162</code>), the regularized Mahalanobis score (<code>8.46</code> reference standard deviations) and metadata PSI (<code>0.705</code>) flag the incoming split-shipment cluster. Meanwhile, Layer 2 shows why outcome-only monitoring lags behind: three of six episodes revise <code>lookup_shipment</code> arguments mid-run (<code>self_correction: 0.50</code>) and context-to-output lexical overlap drops from <code>1.00</code> to <code>0.63</code>.</p>
+<p>Next, feed those signals into the Layer 3 gate under both healthy and drifted static judge canaries:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>live_sample <span class="op">=</span> [<span class="va">True</span>] <span class="op">*</span> <span class="dv">20</span> <span class="op">+</span> [<span class="va">False</span>] <span class="op">*</span> <span class="dv">5</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>stable_canaries <span class="op">=</span> [(<span class="va">True</span>, <span class="va">True</span>)] <span class="op">*</span> <span class="dv">5</span> <span class="op">+</span> [(<span class="va">False</span>, <span class="va">False</span>)] <span class="op">*</span> <span class="dv">5</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>drifted_canaries <span class="op">=</span> [(<span class="va">True</span>, <span class="va">True</span>)] <span class="op">*</span> <span class="dv">3</span> <span class="op">+</span> [(<span class="va">True</span>, <span class="va">False</span>)] <span class="op">*</span> <span class="dv">3</span> <span class="op">+</span> [(<span class="va">False</span>, <span class="va">False</span>)] <span class="op">*</span> <span class="dv">4</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>confirmed_decay <span class="op">=</span> evaluate_drift_gate(</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    psi<span class="op">=</span>psi,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    embedding_alert<span class="op">=</span>emb[<span class="st">"alert"</span>],</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    baseline_telemetry<span class="op">=</span>base_tel,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    current_telemetry<span class="op">=</span>cur_tel,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    live_judge_passes<span class="op">=</span>live_sample,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    baseline_judge_pass_rate<span class="op">=</span><span class="fl">0.92</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    canary_pairs<span class="op">=</span>stable_canaries,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>monitor_drift <span class="op">=</span> evaluate_drift_gate(</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    psi<span class="op">=</span>psi,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    embedding_alert<span class="op">=</span>emb[<span class="st">"alert"</span>],</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    baseline_telemetry<span class="op">=</span>base_tel,</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    current_telemetry<span class="op">=</span>cur_tel,</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    live_judge_passes<span class="op">=</span>live_sample,</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    baseline_judge_pass_rate<span class="op">=</span><span class="fl">0.92</span>,</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    canary_pairs<span class="op">=</span>drifted_canaries,</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"healthy canaries:"</span>, confirmed_decay)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"drifted canaries:"</span>, monitor_drift)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>healthy canaries: {'action': 'route_to_fallback_and_curate_slice', 'canary_status': 'healthy', 'canary_disagreement_rate': 0.0, 'live_judge_pass_rate': 0.8, 'reasons': ['input_psi_shift', 'embedding_mahalanobis_shift', 'tool_error_spike', 'schema_failure_spike', 'turns_per_task_shift', 'self_correction_spike', 'context_overlap_drop', 'live_judge_pass_drop']}
+drifted canaries: {'action': 'quarantine_judge_insufficient_evidence', 'canary_status': 'monitor_drift_detected', 'canary_disagreement_rate': 0.3, 'live_judge_pass_rate': 0.8, 'reasons': ['input_psi_shift', 'embedding_mahalanobis_shift', 'tool_error_spike', 'schema_failure_spike', 'turns_per_task_shift', 'self_correction_spike', 'context_overlap_drop', 'judge_canary_drift', 'live_judge_pass_drop']}</code></pre>
+<p>Both runs observe the same 12-point drop in the sampled judge pass rate (<code>0.92</code> to <code>0.80</code>), yet only the first confirms a calibrated evaluator and routes the affected slice to a deterministic fallback and curation queue. When static gold-set canaries disagree (<code>0.3</code>), the gate quarantines the judge instead of triggering an unverified rollback—while severe deterministic schema outages (<code>hard_failure_floor</code>) still trip the circuit breaker directly. The simple Bernoulli threshold helper <code>bookkit.system_eval.rate_alert</code> remains available for single-counter checks, and neither synthetic helper replaces production dimensionality reduction, privacy redaction, or hysteresis controls.</p>
 </section>
 <section id="ch15-exercises-1" class="level2 unnumbered toc-skip">
 <h2 class="unnumbered toc-skip anchored" data-anchor-id="ch15-exercises-1">Exercises</h2>
 <ol type="1">
-<li><strong>Design.</strong> Define a monitoring plan for eligibility errors after a policy update.</li>
-<li><strong>Hands-on.</strong> Reduce <code>current_total</code> below <code>min_total</code> and verify the lab reports insufficient volume rather than a rate alert.</li>
-<li><strong>Sampling.</strong> Design separate random and risk-based review samples and explain which estimates each supports.</li>
-<li><strong>Operations.</strong> Write alert content and a synthetic test that verifies end-to-end notification.</li>
+<li><strong>Design.</strong> Map a policy update for split-shipment refunds across the three monitoring layers, naming one metric, owner, minimum sample volume, and response per layer.</li>
+<li><strong>Hands-on.</strong> In <code>code\ch23\lab_monitoring.py</code>, pass fewer than <code>min_live_samples=20</code> items in <code>live_sample</code> and verify the gate returns <code>insufficient_evidence</code>; then raise <code>schema_failure_rate</code> above <code>hard_failure_floor</code> (<code>0.15</code>) under <code>drifted_canaries</code> and verify the deterministic circuit breaker still trips despite judge drift.</li>
+<li><strong>Slice discovery and proxies.</strong> Explain how an agent can maintain a 95% global pass rate while failing a new locale slice, and describe how embedding clustering plus the self-correction ratio would expose it before human labels arrive.</li>
+<li><strong>Operations.</strong> Write alert content and a synthetic test that verifies end-to-end notification, circuit-breaker hysteresis, and recovery.</li>
 <li><strong>Feedback.</strong> Separate explicit ratings, corrections, overrides, and repeat contacts; explain which can support a quality estimate and how you would validate them.</li>
 </ol>
 </section>
@@ -765,9 +1026,10 @@ window.Quarto = {
 <h2 class="unnumbered toc-skip anchored" data-anchor-id="ch15-further-reading-1">Further reading</h2>
 <ul>
 <li>OpenTelemetry GenAI semantic conventions, for trace attributes and spans <span class="citation" data-cites="otel2025genai"><a href="#ref-otel2025genai" role="doc-biblioref">[1]</a></span>.</li>
-<li>NIST AI RMF, for measuring and managing system risk over its lifecycle <span class="citation" data-cites="nist2023airmf"><a href="#ref-nist2023airmf" role="doc-biblioref">[2]</a></span>.</li>
-<li>Artstein and Poesio, for agreement measurement in human annotation <span class="citation" data-cites="artstein2008agreement"><a href="#ref-artstein2008agreement" role="doc-biblioref">[3]</a></span>.</li>
-<li>Miller, for uncertainty framing in evaluation metrics <span class="citation" data-cites="miller2024errorbars"><a href="#ref-miller2024errorbars" role="doc-biblioref">[4]</a></span>.</li>
+<li>Rabanser et al., <em>Failing Loudly</em>, for empirical behavior of high-dimensional dataset-shift detectors and dimensionality reduction <span class="citation" data-cites="rabanser2019failing"><a href="#ref-rabanser2019failing" role="doc-biblioref">[2]</a></span>.</li>
+<li>NIST AI RMF, for measuring and managing system risk over its lifecycle <span class="citation" data-cites="nist2023airmf"><a href="#ref-nist2023airmf" role="doc-biblioref">[3]</a></span>.</li>
+<li>Artstein and Poesio, for agreement measurement in human annotation <span class="citation" data-cites="artstein2008agreement"><a href="#ref-artstein2008agreement" role="doc-biblioref">[4]</a></span>.</li>
+<li>Miller, for uncertainty framing in evaluation metrics <span class="citation" data-cites="miller2024errorbars"><a href="#ref-miller2024errorbars" role="doc-biblioref">[5]</a></span>.</li>
 </ul>
 
 
@@ -775,14 +1037,17 @@ window.Quarto = {
 <div id="ref-otel2025genai" class="csl-entry" role="listitem">
 <div class="csl-left-margin">[1] </div><div class="csl-right-inline">OpenTelemetry Authors, <span>“<span>OpenTelemetry</span> semantic conventions for generative <span>AI</span>.”</span> Accessed: Nov. 10, 2026. [Online]. Available: <a href="https://github.com/open-telemetry/semantic-conventions-genai">https://github.com/open-telemetry/semantic-conventions-genai</a></div>
 </div>
+<div id="ref-rabanser2019failing" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">S. Rabanser, S. Günnemann, and Z. C. Lipton, <span>“Failing loudly: An empirical study of methods for detecting dataset shift,”</span> in <em>Advances in neural information processing systems</em>, 2019. Available: <a href="https://arxiv.org/abs/1810.11953">https://arxiv.org/abs/1810.11953</a></div>
+</div>
 <div id="ref-nist2023airmf" class="csl-entry" role="listitem">
-<div class="csl-left-margin">[2] </div><div class="csl-right-inline">National Institute of Standards and Technology, <span>“<span>Artificial Intelligence Risk Management Framework (AI RMF 1.0)</span>,”</span> National Institute of Standards; Technology, NIST AI 100-1, 2023. doi: <a href="https://doi.org/10.6028/NIST.AI.100-1">10.6028/NIST.AI.100-1</a>.</div>
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline">National Institute of Standards and Technology, <span>“<span>Artificial Intelligence Risk Management Framework (AI RMF 1.0)</span>,”</span> National Institute of Standards; Technology, NIST AI 100-1, 2023. doi: <a href="https://doi.org/10.6028/NIST.AI.100-1">10.6028/NIST.AI.100-1</a>.</div>
 </div>
 <div id="ref-artstein2008agreement" class="csl-entry" role="listitem">
-<div class="csl-left-margin">[3] </div><div class="csl-right-inline">R. Artstein and M. Poesio, <span>“Inter-coder agreement for computational linguistics,”</span> <em>Computational Linguistics</em>, vol. 34, no. 4, pp. 555–596, 2008, doi: <a href="https://doi.org/10.1162/coli.07-034-R2">10.1162/coli.07-034-R2</a>.</div>
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline">R. Artstein and M. Poesio, <span>“Inter-coder agreement for computational linguistics,”</span> <em>Computational Linguistics</em>, vol. 34, no. 4, pp. 555–596, 2008, doi: <a href="https://doi.org/10.1162/coli.07-034-R2">10.1162/coli.07-034-R2</a>.</div>
 </div>
 <div id="ref-miller2024errorbars" class="csl-entry" role="listitem">
-<div class="csl-left-margin">[4] </div><div class="csl-right-inline">E. Miller, <span>“Adding error bars to evals: A statistical approach to language model evaluations.”</span> 2024. Available: <a href="https://arxiv.org/abs/2411.00640">https://arxiv.org/abs/2411.00640</a></div>
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">E. Miller, <span>“Adding error bars to evals: A statistical approach to language model evaluations.”</span> 2024. Available: <a href="https://arxiv.org/abs/2411.00640">https://arxiv.org/abs/2411.00640</a></div>
 </div>
 </div>
 </section>

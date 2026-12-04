@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -548,6 +548,12 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -743,6 +749,28 @@ window.Quarto = {
 </tbody>
 </table>
 <p>For agents, keep <strong>the agent’s outcome</strong> separate from <strong>the judge’s assessment of the interaction</strong>. Verify actions and outcomes with deterministic state checks; use a model rubric for qualities such as explanation clarity or an appropriate clarification. If the judge’s rationale conflicts with the transaction record, trust the record for whether the transaction occurred.</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Model judge qualification, calibration, and selective abstention routing flow">
+<div class="diagram-title">
+<p>Evaluator Routing: Deterministic Checks → Calibrated Judge → Human Review</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-green">
+<p><strong>1. Deterministic checks</strong> Authoritative state, JSON schema, and policy limits run first as hard gates.</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>2. Calibrated LLM judge</strong> Applies atomic rubric on open-ended qualities; calibrated via ECE/isotonic fit &amp; bias probes.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>3. Confidence &amp; agreement gate</strong> High-confidence agreed grades pass to scoring; uncertain or disagreeing pairs abstain.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>4. Human adjudication</strong> Domain reviewers resolve abstentions, high-risk cases, and periodic audit samples.</p>
+</div>
+</div>
+<div class="flow-loop-note">
+<p><strong>Continuous monitor-health loop:</strong> Frozen gold-set re-grading and inline canaries detect judge drift before evaluator changes are mistaken for agent regressions.</p>
+</div>
+</div>
 <p>G-Eval demonstrates rubric- and form-guided model evaluation for natural-language generation; MT-Bench and Chatbot Arena investigate LLM judging for assistant responses and pairwise preference <span class="citation" data-cites="liuy2023geval zheng2023judging"><a href="#ref-zheng2023judging" role="doc-biblioref">[1]</a>, <a href="#ref-liuy2023geval" role="doc-biblioref">[2]</a></span>. Although these studies motivate candidate methods, your own population, domain, language, modality, and decision threshold still need validation.</p>
 </section>
 <section id="sec-5-2" class="level2">

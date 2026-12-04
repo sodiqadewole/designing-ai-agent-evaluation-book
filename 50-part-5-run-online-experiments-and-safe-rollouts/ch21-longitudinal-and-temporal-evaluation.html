@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -548,6 +548,12 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -596,6 +602,7 @@ window.Quarto = {
   <li><a href="#prequential-evaluation" id="toc-prequential-evaluation" class="nav-link" data-scroll-target="#prequential-evaluation">Prequential evaluation</a></li>
   </ul></li>
   <li><a href="#monitoring-framework" id="toc-monitoring-framework" class="nav-link" data-scroll-target="#monitoring-framework">21.6 Monitoring Framework</a></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">21.7 Exercises</a></li>
   <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">21.8 Further Reading</a></li>
   </ul>
@@ -625,6 +632,13 @@ window.Quarto = {
 
 <p>Imagine that Juniper’s support workflow passed last quarter’s evaluation. Since then, the order service has changed its response format, and more customers have started asking about split shipments. The old score described a particular system and set of requests; neither change tells the team on its own whether the agent is less reliable today.</p>
 <p>Longitudinal evaluation connects those observations to evidence over time. The team needs to detect changes, distinguish traffic shifts from agent or evaluator changes, and decide whether an earlier evaluation still predicts the outcomes it cares about. To interpret each conclusion, it must also account for the population, time window, and measurement process—which may themselves change.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>distinguish covariate shift, label shift, and concept drift across inputs, tools, actions, and outcomes;</li>
+<li>apply distribution-distance metrics (KS, PSI with empty-bin smoothing, MMD, Wasserstein) and sequential detectors (Page–Hinkley, ADWIN, EDDM);</li>
+<li>detect LLM-judge drift and dataset coverage/predictive decay using retest disagreement, weighted <span class="math inline">\(\kappa\)</span>, ECE, and dataset half-life;</li>
+<li>evaluate temporal generalization without leakage using time-based splits, rolling windows, and prequential evaluation.</li>
+</ul>
 <section id="concept-drift-in-agent-evaluation" class="level2">
 <h2 class="anchored" data-anchor-id="concept-drift-in-agent-evaluation">21.1 Concept Drift in Agent Evaluation</h2>
 <p>The first task is to name what has changed. Let <span class="math inline">\(X\)</span> represent an input and <span class="math inline">\(Y\)</span> the outcome or label of interest, defined consistently across periods. A change in the joint distribution <span class="math inline">\(P_t(X,Y)\)</span> can arise in several ways:</p>
@@ -861,6 +875,18 @@ PSI with alpha=0.5: 1.384</code></pre>
 </tbody>
 </table>
 <p>A signal is the start of an investigation, not a causal diagnosis. If the monitoring or label pipeline is incomplete, report the resulting evidence gap rather than treating a quiet dashboard as a pass.</p>
+</section>
+<section id="chapter-summary" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="chapter-summary">Chapter summary</h2>
+<ul>
+<li>Separate changes in traffic (covariate/input shift), tools, agent behavior, labels, and evaluators before concluding that agent quality degraded.</li>
+<li>Prespecify reference windows, binning and empty-bin smoothing rules (PSI), and false-alarm controls for sequential detectors (Page–Hinkley, ADWIN, EDDM).</li>
+<li>Monitor judge drift (retest disagreement, weighted <span class="math inline">\(\kappa\)</span>, ECE) and dataset decay (coverage and predictive validity) alongside rolling outcome metrics.</li>
+<li>Use time-based splits and prequential evaluation to test temporal generalization without leaking future labels or correlated users across windows.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> When last quarter’s passing benchmark no longer matches customer complaints, ask whether traffic shifted, the judge drifted, or the evaluation dataset grew stale—and require reports on both the stable baseline set and the refreshed traffic set.</p>
+</div>
 </section>
 <section id="exercises" class="level2">
 <h2 class="anchored" data-anchor-id="exercises">21.7 Exercises</h2>

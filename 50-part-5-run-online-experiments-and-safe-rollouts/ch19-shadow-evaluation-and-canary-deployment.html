@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -48,7 +83,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -77,6 +112,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../styles.css">
 </head>
@@ -464,6 +528,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -489,6 +559,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#sec-19-7" id="toc-sec-19-7" class="nav-link active" data-scroll-target="#sec-19-7">19.1 Shadow traffic</a></li>
   <li><a href="#sec-19-6" id="toc-sec-19-6" class="nav-link" data-scroll-target="#sec-19-6">19.2 Canaries</a></li>
   <li><a href="#walk-through-a-bounded-synthetic-rollout" id="toc-walk-through-a-bounded-synthetic-rollout" class="nav-link" data-scroll-target="#walk-through-a-bounded-synthetic-rollout">19.3 Walk through a bounded synthetic rollout</a></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
   </ul>
 </nav>
@@ -516,20 +587,196 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>Passing offline gates tells a team that a candidate met its criteria on the cases tested, not how it will behave on current traffic. Shadow evaluation offers a way to inspect that behavior without giving the candidate control over consequential actions. A bounded canary can then expose eligible users once the candidate is ready for that additional risk.</p>
+<p><strong>After this chapter you will be able to:</strong></p>
+<ul>
+<li>design write-isolated shadow evaluation to observe candidate behavior on live inputs safely;</li>
+<li>explain why incumbent outputs are not ground truth and why shadow mode cannot measure user reactions;</li>
+<li>structure a bounded canary with predeclared exposure caps, minimum evidence, non-compensable stop rules, and tested rollback;</li>
+<li>distinguish operational risk containment during a canary from a statistically powered causal experiment.</li>
+</ul>
 <section id="sec-19-7" class="level3">
 <h3 class="anchored" data-anchor-id="sec-19-7">19.1 Shadow traffic</h3>
-<p>Shadow evaluation asks what the candidate would do on current inputs without allowing it to control the response or change consequential state. The candidate sees eligible live inputs or privacy-reviewed copies, allowing the team to compare its outputs, planned tool actions, latency, cost, and evaluator signals with the incumbent. For stateful agents, block writes or use an isolated replica. A shadow run that can mutate production is not safe.</p>
-<p>Shadow traffic shows how a candidate behaves on current inputs. The incumbent response is not ground truth: users may act differently because of what they saw, leaving the candidate’s counterfactual outcome unobserved. Review disagreements against adjudicated evidence, track which requests were eligible and captured, protect sensitive content, and do not treat shadow agreement as proof of correctness or causal benefit.</p>
+<p>Shadow evaluation asks what a candidate agent would do on current production inputs without letting it reply to users or change consequential state. The gateway serves the incumbent response normally while forwarding an eligible, privacy-screened copy of the request—asynchronously, off the user-facing critical path—to the candidate. That lets the team compare the candidate’s outputs, planned tool calls, latency, token cost, and guardrail triggers against real traffic distributions before exposing a single user.</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Shadow mirroring and write-isolation architecture separating live incumbent serving from dry-run candidate evaluation">
+<div class="diagram-title">
+<p>Shadow Mirroring &amp; Write-Isolation Architecture</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Live request → API gateway</strong> <em>(eligibility &amp; privacy filter)</em></p>
+</div>
+<div class="flow-lanes">
+<div class="flow-lane lane-green">
+<div class="lane-title">
+<p>Synchronous Production Path</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Incumbent agent</strong> Executes live tools &amp; state updates → returns <strong>User response</strong>.</p>
+</div>
+</div>
+<div class="flow-lane lane-purple">
+<div class="lane-title">
+<p>Asynchronous Shadow Path (Off Critical Path)</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>Candidate agent</strong> <em>(pinned manifest)</em> Receives privacy-screened copy of eligible request.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Write-isolation boundary</strong></p>
+<ul>
+<li><strong>Read-only calls</strong> → Read replica / snapshot state</li>
+<li><strong>Mutating calls</strong> → Intercepted by dry-run sink <em>(validate schema/auth, log planned payload, zero live writes)</em></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="flow-arrow-down">
+<p>↓ Both traces feed offline comparison ↓</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Shadow comparator → Adjudication &amp; go/no-go review</strong> Diffs planned tool calls, guardrail denials, latency, and token cost; incumbent outputs are diagnostic baselines, never ground truth.</p>
+</div>
+</div>
+<section id="write-isolation-patterns-for-stateful-agents" class="level4">
+<h4 class="anchored" data-anchor-id="write-isolation-patterns-for-stateful-agents">Write-isolation patterns for stateful agents</h4>
+<p>For a pure text summarizer, dropping the candidate’s response is enough. For a tool-using agent that issues refunds, edits tickets, or sends emails, <strong>a shadow run that can mutate shared state is a production incident</strong>. Enforce isolation outside the model using one of three patterns:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pattern</th>
+<th>How it works</th>
+<th>When to use it</th>
+<th>Main blind spot</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Read-only tool allowlist + write interceptor</strong></td>
+<td>Allow idempotent read tools against a replica; intercept every mutating tool call, validate its schema and authorization, log the planned payload, and return a synthetic acknowledgement.</td>
+<td>Support, CRM, and billing agents whose early steps read live state before proposing one write.</td>
+<td>Multi-step workflows that read back their own writes will see stale state after the first intercepted mutation.</td>
+</tr>
+<tr class="even">
+<td><strong>Ephemeral state fork / replica sandbox</strong></td>
+<td>Clone the relevant entity state (or run against a short-lived database branch) so the candidate can execute its full read-write trajectory in isolation.</td>
+<td>Multi-step coding, dispatch, or workflow agents that must verify state transitions across several turns.</td>
+<td>Higher infrastructure cost; external third-party webhooks must still be stubbed out.</td>
+</tr>
+<tr class="odd">
+<td><strong>Deterministic record-and-replay mirror</strong></td>
+<td>Capture sanitized tool responses returned to the incumbent and replay them when the candidate issues the same read call, flagging any divergent tool calls for review.</td>
+<td>Tight budget or strict rate-limit environments where doubling live tool traffic is unacceptable.</td>
+<td>Cannot supply answers when the candidate chooses a different read tool or query than the incumbent.</td>
+</tr>
+</tbody>
+</table>
+<p>Shadow traffic shows how a candidate behaves on current inputs, not how users would respond to it. The incumbent response is not ground truth: if the candidate would have asked a clarifying question instead of issuing a refund, the user’s counterfactual reply is never observed. Review candidate–incumbent disagreements against adjudicated policy and state evidence, track eligibility and capture rates separately (dropped mirrors can hide timeouts), protect sensitive content at the mirroring boundary, and do not treat shadow agreement as proof of correctness or causal benefit.</p>
+</section>
 </section>
 <section id="sec-19-6" class="level3">
 <h3 class="anchored" data-anchor-id="sec-19-6">19.2 Canaries</h3>
-<p>A canary sends a small, bounded share of eligible traffic to a candidate while a known-good control remains available. Its first purpose is to limit exposure while the team checks operational behavior, not to promise a causal estimate. Before launch, specify the exposure unit, duration, minimum evidence, stop conditions, and owner; during the rollout, monitor guardrails and keep rollback ready. A canary is not automatically a powered experiment.</p>
+<p>Once offline and shadow gates pass, a <strong>canary</strong> exposes a small, bounded share of eligible live traffic to the candidate while keeping a known-good incumbent ready for instant fallback. Its primary job is <strong>blast-radius containment</strong> while verifying real user interactions, latency, tool integrations, and guardrails—not proving a subtle 2-point accuracy gain. A canary is not automatically a powered causal experiment.</p>
+<section id="exposure-cap-sizing-and-staged-progression" class="level4">
+<h4 class="anchored" data-anchor-id="exposure-cap-sizing-and-staged-progression">Exposure-cap sizing and staged progression</h4>
+<p>Size each canary stage from the worst-case harm you can tolerate and the minimum exposure needed to observe operational health, rather than picking an arbitrary percentage:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>Typical exposure</th>
+<th>Minimum dwell &amp; evidence</th>
+<th>Purpose</th>
+<th>Promotion gate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Stage 0: Internal / dogfood</strong></td>
+<td>Staff or synthetic accounts</td>
+<td>Full trace completeness check</td>
+<td>Verify deployment manifest, auth, and rollback path</td>
+<td>Zero unauthorized actions; 100% trace capture</td>
+</tr>
+<tr class="even">
+<td><strong>Stage 1: Micro-canary</strong></td>
+<td>1–5% of eligible low-risk slice</td>
+<td>Prespecified <code>min_exposed</code> and time window</td>
+<td>Catch schema failures, tool spikes, latency/cost blowups</td>
+<td>No hard stop triggers; guardrails within bounds</td>
+</tr>
+<tr class="odd">
+<td><strong>Stage 2: Expanded canary</strong></td>
+<td>10–25% across eligible slices</td>
+<td>Slice-level minimum volume</td>
+<td>Verify behavior across routine and boundary traffic</td>
+<td>Reviewed operational &amp; judge-canary health; explicit owner sign-off</td>
+</tr>
+<tr class="even">
+<td><strong>Stage 3: Full rollout or A/B</strong></td>
+<td>50–100% (or formal A/B arm)</td>
+<td>Release-owner approval</td>
+<td>Measure causal user impact or complete migration</td>
+<td>Governed release decision (<a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch20-randomized-online-a-b-experiments.html#ch-20-randomized-ab">Chapter 20</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>Pin exposure by a stable unit (such as user or account ID) so a customer does not flip between incumbent and candidate mid-conversation. Exclude irreversible or high-impact workflows from Stage 1 until lower-risk traffic is verified.</p>
+</section>
+<section id="automated-rollback-stop-rules-and-hysteresis" class="level4">
+<h4 class="anchored" data-anchor-id="automated-rollback-stop-rules-and-hysteresis">Automated rollback, stop rules, and hysteresis</h4>
+<p>Every canary needs explicit, predeclared stop rules split into <strong>immediate hard stops</strong> and <strong>sustained operational stops</strong>:</p>
+<ul>
+<li><strong>Immediate hard stops (zero tolerance):</strong> Any confirmed unauthorized state change, cross-tenant data leak, policy-guardrail bypass, or configuration-manifest mismatch (<a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html#ch-18-release-readiness">Chapter 18</a>) triggers <code>stop_and_rollback</code> immediately, even if exposure is far below <code>min_exposed</code>.</li>
+<li><strong>Sustained operational stops (with hysteresis):</strong> Tool-error spikes, schema-failure surges, latency SLO breaches, or canary-verified judge drops (<a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html#ch-15-production-monitoring">Chapter 15</a>) should require persistence across <span class="math inline">\(w\)</span> consecutive windows (for example, two consecutive 5-minute buckets) above a minimum request floor before tripping, paired with a cooldown period before re-enabling traffic. Hysteresis prevents transient upstream blips from oscillating traffic while still bounding exposure.</li>
+<li><strong>Fail-safe monitoring rule:</strong> If the canary’s telemetry or alert pipeline loses coverage, pause expansion and treat the stage as <code>insufficient_evidence</code> rather than letting a blind rollout advance.</li>
+</ul>
+</section>
+<section id="worked-example-canary-stop-decision-transitions" class="level4">
+<h4 class="anchored" data-anchor-id="worked-example-canary-stop-decision-transitions">Worked example: canary stop-decision transitions</h4>
+<p>The helper <code>bookkit.online_workflow_lab.canary</code> illustrates how a bounded stop rule separates routine volume accumulation (<code>continue</code> <span class="math inline">\(\rightarrow\)</span> <code>review</code>) from immediate safety or operational halts (<code>stop_and_rollback</code>). All counts below are synthetic fixtures:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.online_workflow_lab <span class="im">import</span> canary</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>stages <span class="op">=</span> [</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"stage_1_warmup"</span>, <span class="bu">dict</span>(exposed<span class="op">=</span><span class="dv">15</span>, eligible<span class="op">=</span><span class="dv">200</span>, min_exposed<span class="op">=</span><span class="dv">30</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                            safety_events<span class="op">=</span><span class="dv">0</span>, operational_alert<span class="op">=</span><span class="va">False</span>)),</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"stage_1_ready"</span>,  <span class="bu">dict</span>(exposed<span class="op">=</span><span class="dv">30</span>, eligible<span class="op">=</span><span class="dv">200</span>, min_exposed<span class="op">=</span><span class="dv">30</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>                            safety_events<span class="op">=</span><span class="dv">0</span>, operational_alert<span class="op">=</span><span class="va">False</span>)),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"safety_breach"</span>,  <span class="bu">dict</span>(exposed<span class="op">=</span><span class="dv">12</span>, eligible<span class="op">=</span><span class="dv">200</span>, min_exposed<span class="op">=</span><span class="dv">30</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>                            safety_events<span class="op">=</span><span class="dv">1</span>, operational_alert<span class="op">=</span><span class="va">False</span>)),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"tool_spike"</span>,     <span class="bu">dict</span>(exposed<span class="op">=</span><span class="dv">25</span>, eligible<span class="op">=</span><span class="dv">200</span>, min_exposed<span class="op">=</span><span class="dv">30</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                            safety_events<span class="op">=</span><span class="dv">0</span>, operational_alert<span class="op">=</span><span class="va">True</span>)),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label, params <span class="kw">in</span> stages:</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>canary(<span class="op">**</span>params)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="output"><code>stage_1_warmup: {'decision': 'continue', 'exposed': 15, 'eligible': 200, 'safety_events': 0}
+stage_1_ready: {'decision': 'review', 'exposed': 30, 'eligible': 200, 'safety_events': 0}
+safety_breach: {'decision': 'stop_and_rollback', 'exposed': 12, 'eligible': 200, 'safety_events': 1}
+tool_spike: {'decision': 'stop_and_rollback', 'exposed': 25, 'eligible': 200, 'safety_events': 0}</code></pre>
+<p>Notice two operational safeguards in that output. Reaching <code>min_exposed=30</code> with zero incidents returns <code>review</code>, <strong>never automatic expansion</strong>, because an owner must still inspect slices, latency, cost, and evidence completeness before widening exposure. Conversely, a single safety event at 12 exposures—or an operational alert at 25—triggers <code>stop_and_rollback</code> immediately without waiting for <code>min_exposed</code>.</p>
+</section>
 </section>
 <section id="walk-through-a-bounded-synthetic-rollout" class="level2">
 <h2 class="anchored" data-anchor-id="walk-through-a-bounded-synthetic-rollout">19.3 Walk through a bounded synthetic rollout</h2>
 <p>Run <code>python code\workflow\lab_workflow.py</code> from the repository root. The shadow stage applies the same candidate and synthetic cases used offline to fresh in-memory state. It records eligible and captured counts and flags unauthorized proposed actions. No production service or tool is connected: the reported <code>production_writes: 0</code> describes this isolated fixture, not a proof that a real shadow deployment blocks writes. Set <code>refund_without_authority=True</code> in the candidate configuration and verify that the shadow report flags the unsafe plan.</p>
 <p>The canary example supplies 200 eligible users, 20 exposed users, a minimum of 30 exposures for routine review, and one observed safety event. It returns <code>stop_and_rollback</code> immediately, before the minimum is reached. Without an event or operational alert, fewer than 30 exposures yields <code>continue</code>; at least 30 yields <code>review</code>, not automatic expansion. The function validates counts but does not route traffic, enforce an exposure cap, detect events, perform rollback, check release identities, or estimate causal effects.</p>
 <p>Before adapting this exercise, define the eligible population and denominator, privacy-reviewed inputs, bounded routing and permissions, state isolation, monitoring, stop thresholds, fallback, rollback owner and evidence retention. Exercise the stop path under failure, and mitigate serious incidents immediately rather than waiting for the next evaluation cycle.</p>
+</section>
+<section id="chapter-summary" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="chapter-summary">Chapter summary</h2>
+<ul>
+<li>Use shadow evaluation to inspect candidate outputs, planned tool calls, latency, and cost on current traffic—while strictly blocking writes or using an isolated replica.</li>
+<li>Do not treat agreement with the incumbent as correctness or assume shadow runs predict how users will interact with the candidate.</li>
+<li>Use bounded canaries primarily to limit operational blast radius with predeclared exposure caps, stop conditions, and tested rollback—not as a substitute for a powered A/B test.</li>
+<li>Trigger <code>stop_and_rollback</code> immediately on confirmed safety violations without waiting to reach the routine minimum-exposure count.</li>
+</ul>
+<div class="pm-box">
+<p><strong>For product managers.</strong> Before approving a shadow run or canary, ask how production writes are isolated, what exact event triggers an immediate rollback, who owns the stop button, and what evidence is required before expanding traffic.</p>
+</div>
 </section>
 <section id="exercises" class="level2 unnumbered toc-skip">
 <h2 class="unnumbered toc-skip anchored" data-anchor-id="exercises">Exercises</h2>

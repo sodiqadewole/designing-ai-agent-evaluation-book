@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1592a9e24d40329db63677fbbc3ddcb8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-8594a57216d281fd92cc4230239e9b7d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -131,9 +131,6 @@ div.csl-indent {
     "search-label": "Search"
   }
 }</script>
-<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -551,6 +548,12 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../70-appendices/j-worked-solutions-and-self-check-rubrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendix J. Selected Worked Solutions and Self-Check Rubrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../80-back-matter/01-glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Glossary</span></a>
   </div>
@@ -812,31 +815,47 @@ unit: one task; runs: 10; successful runs: 7</code></pre>
 <section id="system-boundary-and-evaluation-flow" class="level4">
 <h4 class="anchored" data-anchor-id="system-boundary-and-evaluation-flow">System boundary and evaluation flow</h4>
 <p>Evaluate one complete task episode, including orchestration, workers, shared state, tools, and the final state visible to the user. The trace connects those components to the evidence used for scoring, while running the same cases through the multi-agent candidate and simpler baselines makes comparison possible. Score the outcome with authoritative checks and qualified human or model review where judgment is needed.</p>
-<div class="cell" data-fig-width="6" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart TB
-    subgraph S["Multi-agent system under test"]
-        T[Task and initial state] --&gt; O[Orchestrator]
-        O --&gt; A[Specialist agents]
-        A &lt;--&gt; M[Shared memory and messages]
-        A --&gt; X[Tools and environment]
-        X --&gt; F[Final response and state]
-    end
-    S -. events, versions, cost .-&gt; TR[Episode trace]
-    C[Fixed task cases] --&gt; R[Run candidate and simpler baselines]
-    R --&gt; TR
-    TR --&gt; D[Deterministic outcome and policy checks]
-    TR --&gt; H[Qualified human or calibrated judge]
-    D --&gt; G[Compare task success, safety, reliability, and cost]
-    H --&gt; G
-    G --&gt; Q[Release decision and verified regression cases]
-</pre>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Multi-agent evaluation architecture comparing orchestrated specialist agents against simpler baselines via traces, deterministic checks, and calibrated review">
+<div class="diagram-title">
+<p>Multi-Agent System &amp; Evaluation Flow</p>
 </div>
-<p></p></figure><p></p>
+<div class="flow-lanes">
+<div class="flow-lane lane-purple">
+<div class="lane-title">
+<p>Multi-Agent System Under Test</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>Task &amp; initial state → Orchestrator → Specialist agents</strong></p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Specialist agents ↔︎ Shared memory &amp; messages</strong> Coordinates handoffs, tool calls, and environment state → <strong>Final response &amp; state</strong>.</p>
+</div>
+</div>
+<div class="flow-lane lane-blue">
+<div class="lane-title">
+<p>Controlled Harness &amp; Trace Capture</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Fixed task cases → Run candidate &amp; simpler baselines</strong> Single-agent and multi-agent baselines run under identical budgets and sandboxes.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Episode trace</strong> Captures events, handoffs, versions, latency, and token/tool cost.</p>
+</div>
+</div>
+<div class="flow-lane lane-green">
+<div class="lane-title">
+<p>Grading &amp; Release Decision</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Dual evaluation</strong></p>
+<ul>
+<li>Deterministic outcome, state, and policy checks</li>
+<li>Qualified human or calibrated model judge</li>
+</ul>
+</div>
+<div class="flow-node node-slate">
+<p><strong>Compare &amp; decide</strong> Weigh task success, safety, repeated-run reliability, and cost → <strong>Release decision &amp; verified regression cases</strong>.</p>
+</div>
 </div>
 </div>
 </div>
