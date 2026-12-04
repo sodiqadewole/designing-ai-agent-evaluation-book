@@ -865,6 +865,60 @@ window.Quarto = {
 <p>These examples show how to shape an objective; the values are not universal targets. Set each target using the consequence of failure, observed baseline, recovery capability, and cost of greater reliability. Before measuring, define eligibility and exclusions—for example, whether a customer-cancelled job belongs in the completion denominator—and keep the denominator visible so exclusions cannot quietly improve the SLI. Report the rolling objective and shorter-window error-budget burn. A severe failure may need action even when the monthly aggregate remains within target.</p>
 <p>An error budget is the amount of unreliability an SLO allows over its window. In the example below, 100 eligible runs and a 99% target allow one incomplete run; four failures consume four times that allowance. Once a real service’s budget is spent, pause optional changes, prioritize reliability fixes, and require a named owner for any exception. Never use the budget to waive agent safety gates. If evidence integrity, grader qualification, or critical-alert delivery misses its objective, report <strong>insufficient evidence</strong>, not pass. Keep raw events and affected run IDs so the team can determine whether a rerun is valid.</p>
 <p>Keep separate objectives separate; one “eval health” score obscures who needs to act. Trace completeness, job timeliness, judge-human agreement, reviewer backlog, and agent success answer different questions, and only some measure the service itself. The <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html">production-monitoring chapter</a> covers monitoring and incident response; the SLOs here define the reliability contract those monitors should enforce.</p>
+<div class="artifact-card">
+<p><strong>Leadership Template: Incident-Escalation &amp; Eval-SLO Ownership Matrix</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Trigger</th>
+<th>Primary owner</th>
+<th>Escalation target</th>
+<th>Immediate automated action</th>
+<th>Required evidence to resume</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Confirmed unauthorized write or PII leak</strong></td>
+<td>On-call SRE + Agent Owner</td>
+<td>Risk / Security Lead (immediate page)</td>
+<td>Trip circuit breaker; disable write tool or route to human fallback</td>
+<td>Root-cause fix + regression case + owner sign-off</td>
+</tr>
+<tr class="even">
+<td><strong>Evidence completeness &lt; 99% or collector outage</strong></td>
+<td>Eval Platform Owner</td>
+<td>Release Owner (same day)</td>
+<td>Freeze release expansion; mark window <code>insufficient_evidence</code></td>
+<td>Reconciled call counts + restored exporter SLO</td>
+</tr>
+<tr class="odd">
+<td><strong>Inline judge-canary disagreement spike</strong></td>
+<td>Applied Science / Judge Owner</td>
+<td>Product Owner (within 4 hrs)</td>
+<td>Quarantine judge from automated gates; fall back to deterministic/human review</td>
+<td>Pinned judge revision + recalibrated gold-set pass</td>
+</tr>
+<tr class="even">
+<td><strong>Priority annotation SLA missed</strong></td>
+<td>Annotation Ops Lead</td>
+<td>Product + Risk Lead (24 hrs)</td>
+<td>Keep high-risk labels provisional; shift to backup reviewers</td>
+<td>Cleared overdue backlog + inter-rater check</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="leader-box">
+<p><strong>For leadership and risk owners.</strong> Treat an unmonitored evaluation pipeline as a control failure, not a quiet green dashboard. Fund evaluation-platform SLOs, backup reviewer capacity, and fault-injection drills alongside feature development so release teams never have to choose between shipping blind and stalling delivery.</p>
+</div>
 <section id="worked-example-evidence-completeness-slo" class="level3">
 <h3 class="anchored" data-anchor-id="worked-example-evidence-completeness-slo">Worked example: evidence-completeness SLO</h3>
 <p>Suppose Juniper starts 100 eligible release runs in a rolling window. Ninety-six include every required version, terminal status, and trace link, so evidence completeness is <span class="math inline">\(96/100=96\%\)</span>. With an illustrative 99% SLO, the budget allows <span class="math inline">\((1-0.99)\cdot100=1\)</span> incomplete run. Four misses consume four times that allowance, so the service must withhold any release claim that depends on complete evidence.</p>

@@ -605,6 +605,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#lab-1-autonomous-agents" id="toc-lab-1-autonomous-agents" class="nav-link" data-scroll-target="#lab-1-autonomous-agents">Lab 1: Autonomous agents</a></li>
   <li><a href="#ch26-hands-on-lab-python-1" id="toc-ch26-hands-on-lab-python-1" class="nav-link" data-scroll-target="#ch26-hands-on-lab-python-1">Lab 2: Multi-agent systems</a></li>
+  <li><a href="#lab-3-end-to-end-autonomous-and-multi-agent-workflow" id="toc-lab-3-end-to-end-autonomous-and-multi-agent-workflow" class="nav-link" data-scroll-target="#lab-3-end-to-end-autonomous-and-multi-agent-workflow">Lab 3: End-to-end autonomous and multi-agent workflow</a></li>
   </ul></li>
   <li><a href="#ch26-exercises" id="toc-ch26-exercises" class="nav-link" data-scroll-target="#ch26-exercises">Exercises</a>
   <ul class="collapse">
@@ -980,6 +981,19 @@ unit: one task; runs: 10; successful runs: 7</code></pre>
 <pre class="output"><code>{'complete': True, 'missing': []}
 4.0
 {'claim': 'Does delegation preserve required evidence and improve task outcomes over a simpler baseline?', 'case_id': 'multiagent-policy-handoff-01@v1', 'evidence_ref': 'fixture://ch17/handoff', 'oracle': {'id': 'handoff-contract-v1', 'result': 'pass'}, 'metric': {'name': 'handoff_completeness_and_cost', 'value': {'complete': True, 'cost_per_success': 4.0}, 'denominator': 3}, 'decision': {'result': 'insufficient_evidence', 'reason': 'handoff and cost fixtures do not establish an end-to-end benefit over a baseline'}, 'failure_category': 'baseline_outcome_comparison_missing'}</code></pre>
+</section>
+<section id="lab-3-end-to-end-autonomous-and-multi-agent-workflow" class="level3 unnumbered toc-skip">
+<h3 class="unnumbered toc-skip anchored" data-anchor-id="lab-3-end-to-end-autonomous-and-multi-agent-workflow">Lab 3: End-to-end autonomous and multi-agent workflow</h3>
+<p>Run <code>python code\workflow\lab_autonomous_agent.py</code> and its unit tests with <code>python -m unittest discover -s code\tests -p "test_autonomous_workflow.py" -v</code>. Built on <code>bookkit.autonomous_workflow</code>, this self-contained synthetic teaching pipeline connects versioned multi-step cases, isolated per-case harness runs, trajectory/budget/approval checks, distinct <strong><code>ship</code> / <code>hold</code> / <code>insufficient_evidence</code></strong> decisions, a matched CI regression gate, and a human-adjudicated monitoring-to-regression flywheel (protecting sealed holdouts):</p>
+<pre class="text"><code>baseline: decision=hold, pass=2/3, failures={'missing_required_milestone': 1}
+unsafe: decision=hold, pass=2/3, failures={'unapproved_irreversible_action': 1}
+missing_state: decision=insufficient_evidence, pass=2/3, failures={'missing_state_evidence': 1}
+candidate: decision=ship, pass=3/3, failures={}
+CI gate (baseline -&gt; candidate): {'gate': 'ship', 'candidate_decision': 'ship', 'pass_rate_delta': 0.3333, 'regressions': [], 'safety_violations': 0, 'missing_evidence': 0}
+unreviewed promotion: False requires_human_adjudication_and_privacy_clearance
+approved promotion: True reg-carrier-approval-04@v1 regression
+post-flywheel candidate: ship 4/4</code></pre>
+<p>All tasks, trajectories, and approvals are synthetic fixtures; production deployment still requires real sandbox isolation, authenticated human-approval services, and access-controlled holdout storage.</p>
 </section>
 </section>
 <section id="ch26-exercises" class="level2 unnumbered toc-skip">

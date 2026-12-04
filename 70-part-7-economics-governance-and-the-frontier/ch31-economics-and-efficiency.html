@@ -667,6 +667,54 @@ window.Quarto = {
 <div class="pm-box">
 <p><strong>For product managers.</strong> What is the acceptable cost and latency per successful task? Which quality or safety constraints are non-negotiable? Ask for the frontier, task slices, and assumptions—not a single ROI number.</p>
 </div>
+<div class="artifact-card">
+<p><strong>Leadership Template: Quarterly Evaluation Investment Rubric</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Investment area</th>
+<th>Under-invested warning sign</th>
+<th>Target quarterly commitment</th>
+<th>Measurable return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Dataset &amp; holdout refresh</strong></td>
+<td>Passing offline scores while customer complaints rise on new intents</td>
+<td>Refresh representative dev slices; keep sealed holdout independent</td>
+<td>Restores predictive validity (<span class="math inline">\(I(E; R)\)</span>) and prevents silent regressions</td>
+</tr>
+<tr class="even">
+<td><strong>Deterministic oracles &amp; sandboxes</strong></td>
+<td>Relying on LLM judges to verify transactional state changes</td>
+<td>Automate state, schema, and authorization checks for top workflows</td>
+<td>Lower eval cost per run + zero-ambiguity hard safety gates</td>
+</tr>
+<tr class="odd">
+<td><strong>Human annotation &amp; adjudication</strong></td>
+<td>Unreviewed disagreement queues or stale judge calibration</td>
+<td>Fund probability audit sample + high-risk adjudication SLA</td>
+<td>Calibrated judges and defensible population error estimates</td>
+</tr>
+<tr class="even">
+<td><strong>Monitoring &amp; EaaS reliability</strong></td>
+<td>Missing traces, unverified configs, or alert fatigue</td>
+<td>Maintain <span class="math inline">\(\ge 99\%\)</span> evidence completeness + quarterly rollback drills</td>
+<td>Faster containment and fewer unverified rollouts</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="leader-box">
+<p><strong>For leadership and risk owners.</strong> Budget evaluation as a persistent operating line—not a one-time pre-launch sprint. Track cost per <em>verified</em> success (including failed attempts, retries, and human escalations) so model swaps that look cheaper per token do not quietly raise total operational cost.</p>
+</div>
 </section>
 <section id="hands-on-lab-python" class="level2 unnumbered toc-skip">
 <h2 class="unnumbered toc-skip anchored" data-anchor-id="hands-on-lab-python">Hands-on lab (Python)</h2>

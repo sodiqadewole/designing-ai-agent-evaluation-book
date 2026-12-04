@@ -582,6 +582,7 @@ window.Quarto = {
   <li><a href="#preference-data-collection-for-eval" id="toc-preference-data-collection-for-eval" class="nav-link" data-scroll-target="#preference-data-collection-for-eval">12.4 Preference Data Collection for Eval</a></li>
   <li><a href="#connecting-eval-to-fine-tuning-and-rl" id="toc-connecting-eval-to-fine-tuning-and-rl" class="nav-link" data-scroll-target="#connecting-eval-to-fine-tuning-and-rl">12.5 Connecting Eval to Fine-Tuning and RL</a></li>
   <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
+  <li><a href="#hands-on-lab-python" id="toc-hands-on-lab-python" class="nav-link" data-scroll-target="#hands-on-lab-python">Hands-on lab (Python)</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">12.6 Exercises</a></li>
   <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">12.7 Further Reading</a></li>
   </ul>
@@ -770,6 +771,10 @@ p=0.95: entropy=0.286 bits</code></pre>
 <div class="pm-box">
 <p><strong>For product managers.</strong> When a team reports higher reward-model or leaderboard scores, ask what preferences trained the scorer, whether length or style bias was tested, and whether an independent human-reviewed holdout confirms the same gain.</p>
 </div>
+</section>
+<section id="hands-on-lab-python" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="hands-on-lab-python">Hands-on lab (Python)</h2>
+<p>Run <code>python code\ch12\lab_preferences.py</code> from the repository root to execute a self-contained synthetic workflow computing Bradley–Terry preference probabilities, multi-agent Elo trajectories, binary-entropy uncertainty sampling, and holdout reward-hacking gaps (<code>Bradley-Terry P(1.2 &gt; 0.8): 0.599</code>, <code>holdout mean hacking gap: +0.256; max single-case gap: +0.720</code>).</p>
 </section>
 <section id="exercises" class="level2">
 <h2 class="anchored" data-anchor-id="exercises">12.6 Exercises</h2>

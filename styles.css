@@ -458,6 +458,44 @@ main a:not(.anchorjs-link),
   margin: 1rem 0;
 }
 
+.leader-box {
+  border-left: 0.25rem solid #70538d;
+  background: #f6f2fa;
+  border-radius: 0.3rem;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0;
+}
+
+.study-tracks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.9rem;
+  margin: 1.2rem 0 1.5rem;
+}
+
+.study-track-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-top: 0.28rem solid #28668e;
+  border-radius: 0.5rem;
+  padding: 0.85rem 1rem;
+  font-size: 0.93rem;
+}
+
+.study-track-card.track-science { border-top-color: #36787a; }
+.study-track-card.track-pm { border-top-color: #a25a16; }
+.study-track-card.track-leader { border-top-color: #70538d; }
+
+.study-track-card > p:first-child {
+  color: #17364b;
+  font-weight: 700;
+  margin-top: 0;
+}
+
+.study-track-card > p:last-child {
+  margin-bottom: 0;
+}
+
 .artifact-card {
   background: #ffffff;
   border: 1px solid #cbd5e1;
@@ -499,14 +537,14 @@ main a:not(.anchorjs-link),
 }
 
 .flow-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(10.5rem, 1fr);
   align-items: stretch;
-  gap: 0.65rem 1.8rem;
+  gap: 1.85rem;
 }
 
 .flow-row > .flow-node {
-  flex: 1 1 10.5rem;
   position: relative;
 }
 
@@ -559,6 +597,12 @@ main a:not(.anchorjs-link),
 
 .flow-node p:first-child {
   margin-top: 0;
+}
+
+.flow-node > p:first-child > strong:first-child {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #17364b;
 }
 
 .flow-node p:last-child {
@@ -697,8 +741,9 @@ main a:not(.anchorjs-link),
 
 @media (max-width: 720px) {
   .flow-row {
-    flex-direction: column;
-    gap: 1.4rem;
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    gap: 1.45rem;
   }
 
   .flow-row > .flow-node:not(:last-child)::after {

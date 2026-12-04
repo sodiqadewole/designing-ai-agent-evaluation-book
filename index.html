@@ -528,7 +528,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#what-youll-learn" id="toc-what-youll-learn" class="nav-link active" data-scroll-target="#what-youll-learn">What you’ll learn</a></li>
-  <li><a href="#who-this-study-guide-is-for" id="toc-who-this-study-guide-is-for" class="nav-link" data-scroll-target="#who-this-study-guide-is-for">Who this study guide is for</a></li>
+  <li><a href="#role-based-study-tracks" id="toc-role-based-study-tracks" class="nav-link" data-scroll-target="#role-based-study-tracks">Role-based study tracks</a></li>
   <li><a href="#content-and-structure" id="toc-content-and-structure" class="nav-link" data-scroll-target="#content-and-structure">Content and structure</a></li>
   <li><a href="#find-your-starting-point" id="toc-find-your-starting-point" class="nav-link" data-scroll-target="#find-your-starting-point">Find your starting point</a></li>
   <li><a href="#citation" id="toc-citation" class="nav-link" data-scroll-target="#citation">Citation</a></li>
@@ -578,15 +578,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Lead reliable releases:</strong> Plan shadow deployments, bounded canaries, cost-quality trade-offs, and auditable <strong>ship / hold / insufficient evidence</strong> decisions across engineering, science, product, and risk teams.</li>
 </ul>
 </section>
-<section id="who-this-study-guide-is-for" class="level2">
-<h2 class="anchored" data-anchor-id="who-this-study-guide-is-for">Who this study guide is for</h2>
-<ul>
-<li><strong>AI engineers</strong> building evaluation harnesses, graders, CI gates, and production telemetry.</li>
-<li><strong>Applied scientists</strong> designing metrics, uncertainty intervals, judge calibration, preference learning, and causal/online experiments.</li>
-<li><strong>Product managers</strong> defining task contracts, rubrics, safety boundaries, and release criteria.</li>
-<li><strong>Engineering and risk leaders</strong> establishing evaluation maturity, economics, audit trails, and accountable release governance.</li>
-</ul>
-<p>Read it front-to-back as a structured curriculum, or jump straight to the workflow your team needs today. <em>(All case studies and Python lab fixtures are synthetic and illustrate methods rather than real-world model performance.)</em></p>
+<section id="role-based-study-tracks" class="level2">
+<h2 class="anchored" data-anchor-id="role-based-study-tracks">Role-based study tracks</h2>
+<p>Choose a curated reading path matched to your role, or read front-to-back as a complete curriculum. <em>(All case studies and Python lab fixtures are synthetic and illustrate methods rather than real-world model performance.)</em></p>
+<div class="study-tracks">
+<div class="study-track-card">
+<p><strong>AI &amp; Applied Engineers</strong> <em>(~8–10 hrs)</em> Build harnesses, deterministic graders, CI gates, and production telemetry. <strong>Core path:</strong> <a href="./10-part-1-foundations-what-are-we-evaluating/ch01-agent-systems-and-evaluation-fundamentals.html">Ch 1</a> → <a href="./20-part-2-build-an-offline-evaluation-system/ch03-test-cases-and-cold-start-data.html">Ch 3–5</a> → <a href="./20-part-2-build-an-offline-evaluation-system/ch08-offline-evaluation-end-to-end-implementation.html">Ch 8</a> → <a href="./40-part-4-online-evaluation-and-evaluation-as-a-service/ch14-production-trace-evaluation-collection-privacy-and-decisions.html">Ch 14–16</a> → <a href="./50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html">Ch 18–19</a> → <a href="./60-part-6-apply-the-system-to-agent-capabilities/ch22-tool-using-coding-and-computer-use-agents.html">Ch 22–26</a> → <a href="./60-capstone/ch35-end-to-end-case-study-evaluating-a-support-agent.html">Ch 35</a>.</p>
+</div>
+<div class="study-track-card track-science">
+<p><strong>Applied Scientists</strong> <em>(~8–10 hrs)</em> Master statistical uncertainty, judge calibration, preference learning, causal inference, and online experiments. <strong>Core path:</strong> <a href="./10-part-1-foundations-what-are-we-evaluating/ch02-quality-metrics-and-statistical-reasoning.html">Ch 2</a> → <a href="./20-part-2-build-an-offline-evaluation-system/ch06-human-labels-and-annotation-operations.html">Ch 6–7</a> → <a href="./30-part-3-run-offline-experiments/ch10-comparing-prompts-models-and-agent-configurations-offline.html">Ch 10–13</a> → <a href="./40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html">Ch 15</a> → <a href="./50-part-5-run-online-experiments-and-safe-rollouts/ch20-randomized-online-a-b-experiments.html">Ch 20–21</a> → <a href="./60-part-6-apply-the-system-to-agent-capabilities/ch30-scientific-agent-evaluation.html">Ch 30</a> → <a href="./70-part-7-economics-governance-and-the-frontier/ch33-evaluation-integrity-and-publication-bias.html">Ch 33</a> + Appendices G–J.</p>
+</div>
+<div class="study-track-card track-pm">
+<p><strong>Product Managers</strong> <em>(~4–5 hrs)</em> Define task contracts, rubrics, safety boundaries, human feedback, and release gates. <strong>Core path:</strong> <a href="./10-part-1-foundations-what-are-we-evaluating/ch01-agent-systems-and-evaluation-fundamentals.html">Ch 1</a> → <a href="./20-part-2-build-an-offline-evaluation-system/ch03-test-cases-and-cold-start-data.html">Ch 3</a> → <a href="./20-part-2-build-an-offline-evaluation-system/ch05-outcome-trajectory-and-process-metrics.html">Ch 5–7</a> → <a href="./30-part-3-run-offline-experiments/ch11-offline-experiment-design-and-release-decisions.html">Ch 11</a> → <a href="./40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html">Ch 15</a> → <a href="./40-part-4-online-evaluation-and-evaluation-as-a-service/ch17-production-failures-and-the-evaluation-data-flywheel.html">Ch 17</a> → <a href="./50-part-5-run-online-experiments-and-safe-rollouts/ch19-shadow-evaluation-and-canary-deployment.html">Ch 19–20</a> → <a href="./60-part-6-apply-the-system-to-agent-capabilities/ch28-human-ai-collaboration-metrics.html">Ch 28</a> → <a href="./70-part-7-economics-governance-and-the-frontier/ch32-governance-reporting-and-team-practices.html">Ch 32</a> → <a href="./60-capstone/ch35-end-to-end-case-study-evaluating-a-support-agent.html">Ch 35</a>.</p>
+</div>
+<div class="study-track-card track-leader">
+<p><strong>Engineering &amp; Risk Leaders</strong> <em>(~3–4 hrs)</em> Establish evaluation maturity, build-vs.-buy boundaries, economics, RACI governance, and audit trails. <strong>Core path:</strong> <a href="./00-front-matter/01-foreword.html">Introduction</a> → <a href="./10-part-1-foundations-what-are-we-evaluating/ch01-agent-systems-and-evaluation-fundamentals.html">Ch 1</a> → <a href="./30-part-3-run-offline-experiments/ch11-offline-experiment-design-and-release-decisions.html">Ch 11</a> → <a href="./40-part-4-online-evaluation-and-evaluation-as-a-service/ch16-evaluation-as-a-service-architecture-and-operations.html">Ch 16</a> → <a href="./50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html">Ch 18–19</a> → <a href="./60-part-6-apply-the-system-to-agent-capabilities/ch27-safety-security-and-compliance.html">Ch 27</a> → <a href="./70-part-7-economics-governance-and-the-frontier/ch31-economics-and-efficiency.html">Ch 31–33</a> → <a href="./70-appendices/d-eval-system-design-checklist-and-maturity.html">Appendix D</a>.</p>
+</div>
+</div>
 </section>
 <section id="content-and-structure" class="level2">
 <h2 class="anchored" data-anchor-id="content-and-structure">Content and structure</h2>

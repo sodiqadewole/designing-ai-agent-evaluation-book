@@ -529,6 +529,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#sec-19-config-integrity" id="toc-sec-19-config-integrity" class="nav-link active" data-scroll-target="#sec-19-config-integrity">Implementation guide: detect configuration changes and monitor production consistency</a></li>
   <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
+  <li><a href="#hands-on-lab-python" id="toc-hands-on-lab-python" class="nav-link" data-scroll-target="#hands-on-lab-python">Hands-on lab (Python)</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
   </ul>
 </nav>
@@ -1057,6 +1058,10 @@ else:
 <div class="pm-box">
 <p><strong>For product managers.</strong> Before signing off on a rollout, ask how the team proves that production is actually running the exact prompt, model, and policy that passed evaluation—and what happens automatically if a configuration mismatch or telemetry outage occurs.</p>
 </div>
+</section>
+<section id="hands-on-lab-python" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="hands-on-lab-python">Hands-on lab (Python)</h2>
+<p>Run <code>python code\ch18\lab_release_integrity.py</code> from the repository root to test call-boundary prompt-digest verification (<code>MATCH</code>, <code>MISMATCH</code>, <code>UNVERIFIED</code> on expired policy cache or dropped telemetry) and an independent gateway completeness SLO check (<code>9985/10000 = 0.9985</code>, <code>INSUFFICIENT_EVIDENCE_MISSING_CALLS</code>).</p>
 </section>
 <section id="exercises" class="level2 unnumbered toc-skip">
 <h2 class="unnumbered toc-skip anchored" data-anchor-id="exercises">Exercises</h2>

@@ -777,6 +777,9 @@ tool_spike: {'decision': 'stop_and_rollback', 'exposed': 25, 'eligible': 200, 's
 <div class="pm-box">
 <p><strong>For product managers.</strong> Before approving a shadow run or canary, ask how production writes are isolated, what exact event triggers an immediate rollback, who owns the stop button, and what evidence is required before expanding traffic.</p>
 </div>
+<div class="leader-box">
+<p><strong>For leadership and risk owners.</strong> Separate <em>rollout execution</em> from <em>risk sign-off</em>: confirm before launch who holds unilateral stop-and-rollback authority, verify that the rollback path was fault-tested under load, and require an explicit expiry date on any temporary canary exception.</p>
+</div>
 </section>
 <section id="exercises" class="level2 unnumbered toc-skip">
 <h2 class="unnumbered toc-skip anchored" data-anchor-id="exercises">Exercises</h2>

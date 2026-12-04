@@ -602,6 +602,91 @@ div.csl-indent {
 <h2 class="anchored" data-anchor-id="sec-24-1">32.1 Ownership and roles</h2>
 <p>Juniper’s dashboard cannot resolve its own ambiguity: someone must define “resolution,” someone else must be able to reproduce the result, and an authorized owner must decide whether the refund action is acceptable. To make those responsibilities visible, a responsibility map names the dataset steward, task and policy owner, grader maintainer, execution/platform owner, annotation lead, product decision-maker, and risk approver.</p>
 <p>One person may hold multiple roles in a small team, but evidence production and decision authority should remain explicit. Define who may change a rubric, waive an eligible release gate, accept residual risk, access sensitive traces, and declare an incident resolved. Record which gates cannot be waived, and where an exception is permitted, require its scope, rationale, approving authority, and expiry. A change log for definitions and thresholds helps preserve those decisions over time. NIST’s AI RMF emphasizes accountable governance across mapping, measurement, and management functions <span class="citation" data-cites="nist2023airmf"><a href="#ref-nist2023airmf" role="doc-biblioref">[1]</a></span>.</p>
+<div class="artifact-card">
+<p><strong>Leadership Template: Evaluation Lifecycle RACI Matrix</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Lifecycle decision</th>
+<th>AI Eng</th>
+<th>Applied Science</th>
+<th>Product Mgr</th>
+<th>Risk / Legal</th>
+<th>Eval Platform / SRE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Task contract &amp; success thresholds</strong></td>
+<td>C</td>
+<td>C</td>
+<td><strong>A / R</strong></td>
+<td>C</td>
+<td>I</td>
+</tr>
+<tr class="even">
+<td><strong>Dataset curation &amp; holdout isolation</strong></td>
+<td>C</td>
+<td><strong>R</strong></td>
+<td>C</td>
+<td>C</td>
+<td><strong>A</strong> (access control)</td>
+</tr>
+<tr class="odd">
+<td><strong>Deterministic graders &amp; harness CI</strong></td>
+<td><strong>A / R</strong></td>
+<td>C</td>
+<td>I</td>
+<td>I</td>
+<td>C</td>
+</tr>
+<tr class="even">
+<td><strong>Judge calibration &amp; A/B experimental design</strong></td>
+<td>C</td>
+<td><strong>A / R</strong></td>
+<td>C</td>
+<td>I</td>
+<td>I</td>
+</tr>
+<tr class="odd">
+<td><strong>Privacy, retention &amp; safety-gate waivers</strong></td>
+<td>C</td>
+<td>I</td>
+<td>C</td>
+<td><strong>A / R</strong></td>
+<td>R (enforcement)</td>
+</tr>
+<tr class="even">
+<td><strong>Production rollback &amp; circuit-breaker ops</strong></td>
+<td>R</td>
+<td>I</td>
+<td>C</td>
+<td>I</td>
+<td><strong>A / R</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>Final Ship / Hold / Invest release sign-off</strong></td>
+<td>C</td>
+<td>C</td>
+<td><strong>A / R</strong></td>
+<td><strong>A</strong> (high-risk)</td>
+<td>C</td>
+</tr>
+</tbody>
+</table>
+<p><em>(<strong>R</strong> = Responsible, <strong>A</strong> = Accountable, <strong>C</strong> = Consulted, <strong>I</strong> = Informed. In small teams, one person may hold multiple rows, but the same role should not both tune the agent and silently waive safety gates.)</em></p>
+</div>
+<div class="leader-box">
+<p><strong>For leadership and risk owners.</strong> Review incentives alongside metrics: if teams are rewarded only for raising a single headline benchmark, they will optimize the proxy rather than user reliability. Reward teams for catching regressions early, reporting null results honestly, and keeping sealed holdouts uncontaminated.</p>
+</div>
 </section>
 <section id="sec-24-2" class="level2">
 <h2 class="anchored" data-anchor-id="sec-24-2">32.2 Know your audience</h2>

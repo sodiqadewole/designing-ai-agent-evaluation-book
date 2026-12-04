@@ -596,6 +596,7 @@ window.Quarto = {
   <li><a href="#identification-assumptions" id="toc-identification-assumptions" class="nav-link" data-scroll-target="#identification-assumptions">13.5 Identification Assumptions</a></li>
   <li><a href="#practical-evaluation-protocol" id="toc-practical-evaluation-protocol" class="nav-link" data-scroll-target="#practical-evaluation-protocol">13.6 Practical Evaluation Protocol</a></li>
   <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
+  <li><a href="#hands-on-lab-python" id="toc-hands-on-lab-python" class="nav-link" data-scroll-target="#hands-on-lab-python">Hands-on lab (Python)</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">13.7 Exercises</a></li>
   <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">13.8 Further Reading</a></li>
   </ul>
@@ -883,6 +884,10 @@ Y &amp;:= g(S_0, A_0, \dots, S_T, A_T, U_Y)
 <div class="pm-box">
 <p><strong>For product managers.</strong> Before accepting an offline “counterfactual ROI” estimate from production logs, ask whether the current system ever took the actions the new agent proposes, what unlogged factors could explain past outcomes, and what uncertainty remains.</p>
 </div>
+</section>
+<section id="hands-on-lab-python" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="hands-on-lab-python">Hands-on lab (Python)</h2>
+<p>Run <code>python code\ch13\lab_causal_ope.py</code> from the repository root to compare Direct Method (<code>0.725</code>), Importance Sampling (<code>1.333</code>), Doubly Robust (<code>0.875</code>), Effective Sample Size (<code>3.57 / 6</code>), and positivity-violation detection (<code>insufficient_identification_overlap_failed</code>) on synthetic logged trajectories.</p>
 </section>
 <section id="exercises" class="level2">
 <h2 class="anchored" data-anchor-id="exercises">13.7 Exercises</h2>

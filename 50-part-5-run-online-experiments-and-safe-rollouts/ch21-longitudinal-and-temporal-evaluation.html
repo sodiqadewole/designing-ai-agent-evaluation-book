@@ -603,6 +603,7 @@ window.Quarto = {
   </ul></li>
   <li><a href="#monitoring-framework" id="toc-monitoring-framework" class="nav-link" data-scroll-target="#monitoring-framework">21.6 Monitoring Framework</a></li>
   <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
+  <li><a href="#hands-on-lab-python" id="toc-hands-on-lab-python" class="nav-link" data-scroll-target="#hands-on-lab-python">Hands-on lab (Python)</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">21.7 Exercises</a></li>
   <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">21.8 Further Reading</a></li>
   </ul>
@@ -887,6 +888,10 @@ PSI with alpha=0.5: 1.384</code></pre>
 <div class="pm-box">
 <p><strong>For product managers.</strong> When last quarter’s passing benchmark no longer matches customer complaints, ask whether traffic shifted, the judge drifted, or the evaluation dataset grew stale—and require reports on both the stable baseline set and the refreshed traffic set.</p>
 </div>
+</section>
+<section id="hands-on-lab-python" class="level2 unnumbered toc-skip">
+<h2 class="unnumbered toc-skip anchored" data-anchor-id="hands-on-lab-python">Hands-on lab (Python)</h2>
+<p>Run <code>python code\ch21\lab_longitudinal.py</code> from the repository root to compute message-length PSI (<code>0.376</code>) and empty-bin smoothed PSI (<code>1.384</code>), run the fixed-cut ADWIN-style drift check (<code>signal=True</code>), and evaluate judge retest disagreement (<code>0.30</code>) and Cohen’s <span class="math inline">\(\kappa\)</span> (<code>0.400</code>, <code>investigate_judge_drift</code>).</p>
 </section>
 <section id="exercises" class="level2">
 <h2 class="anchored" data-anchor-id="exercises">21.7 Exercises</h2>
