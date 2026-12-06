@@ -600,6 +600,17 @@ window.Quarto = {
   <li><a href="#sec-18-11" id="toc-sec-18-11" class="nav-link" data-scroll-target="#sec-18-11">16.11 Choose where workers run</a></li>
   <li><a href="#sec-18-12" id="toc-sec-18-12" class="nav-link" data-scroll-target="#sec-18-12">16.12 Define service SLOs and fail safely</a></li>
   <li><a href="#sec-18-13" id="toc-sec-18-13" class="nav-link" data-scroll-target="#sec-18-13">16.13 Implement in thin, testable stages</a></li>
+  <li><a href="#sec-18-14" id="toc-sec-18-14" class="nav-link" data-scroll-target="#sec-18-14">16.14 Productizing an Eval Platform: SDK + Service + Studio</a>
+  <ul class="collapse">
+  <li><a href="#choosing-the-right-product-form-factor" id="toc-choosing-the-right-product-form-factor" class="nav-link" data-scroll-target="#choosing-the-right-product-form-factor">16.14.1 Choosing the right product form factor</a></li>
+  <li><a href="#complete-platform-architecture-schematic" id="toc-complete-platform-architecture-schematic" class="nav-link" data-scroll-target="#complete-platform-architecture-schematic">16.14.2 Complete platform architecture schematic</a></li>
+  <li><a href="#canonical-data-contracts-the-foundation-every-layer-shares" id="toc-canonical-data-contracts-the-foundation-every-layer-shares" class="nav-link" data-scroll-target="#canonical-data-contracts-the-foundation-every-layer-shares">16.14.3 Canonical data contracts (the foundation every layer shares)</a></li>
+  <li><a href="#scaling-to-1000-agentic-and-multimodal-tasks" id="toc-scaling-to-1000-agentic-and-multimodal-tasks" class="nav-link" data-scroll-target="#scaling-to-1000-agentic-and-multimodal-tasks">16.14.4 Scaling to 1,000+ agentic and multimodal tasks</a></li>
+  <li><a href="#the-decision-engine-and-unified-rollout-lifecycle" id="toc-the-decision-engine-and-unified-rollout-lifecycle" class="nav-link" data-scroll-target="#the-decision-engine-and-unified-rollout-lifecycle">16.14.5 The Decision Engine and unified rollout lifecycle</a></li>
+  <li><a href="#scaling-judge-panels-agent-as-a-judge-and-automated-meta-evaluation" id="toc-scaling-judge-panels-agent-as-a-judge-and-automated-meta-evaluation" class="nav-link" data-scroll-target="#scaling-judge-panels-agent-as-a-judge-and-automated-meta-evaluation">16.14.6 Scaling judge panels, agent-as-a-judge, and automated meta-evaluation</a></li>
+  <li><a href="#studio-ui-blueprints-the-five-screens-users-need" id="toc-studio-ui-blueprints-the-five-screens-users-need" class="nav-link" data-scroll-target="#studio-ui-blueprints-the-five-screens-users-need">16.14.7 Studio UI blueprints: the five screens users need</a></li>
+  <li><a href="#step-by-step-build-order-zero-to-production" id="toc-step-by-step-build-order-zero-to-production" class="nav-link" data-scroll-target="#step-by-step-build-order-zero-to-production">16.14.8 Step-by-step build order: zero to production</a></li>
+  </ul></li>
   <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
   <li><a href="#hands-on-lab-python" id="toc-hands-on-lab-python" class="nav-link" data-scroll-target="#hands-on-lab-python">Hands-on lab (Python)</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
@@ -1216,7 +1227,737 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <li><strong>Run failure drills.</strong> Remove a worker, interrupt trace ingestion, make a grader time out, and take the results store offline. Confirm each case produces the specified status and never a success-shaped fallback.</li>
 </ol>
 <p>The sequence keeps early implementation small while testing the service’s core promise: every reported decision can be traced to a versioned task, execution, evidence set, and evaluator result. When a real integration requires another plug-in type, add it only after the service can validate its contract.</p>
-<p>The design is successful only if it preserves that chain when components fail, not merely when the happy path works:</p>
+<p>The design is successful only if it preserves that chain when components fail, not merely when the happy path works.</p>
+</section>
+<section id="sec-18-14" class="level2">
+<h2 class="anchored" data-anchor-id="sec-18-14">16.14 Productizing an Eval Platform: SDK + Service + Studio</h2>
+<p>Sections 16.1–16.13 specified the backend contracts for an internal evaluation service. Teams that want to <strong>productize</strong> that service—either as a company-wide developer platform or as a standalone product where users upload unlabeled datasets, annotate traces, compose deterministic and LLM-judge evaluators, and export scored reports—face an immediate architectural question: <em>should you build a Python package, a hosted web app, or a full multi-tenant platform?</em></p>
+<section id="choosing-the-right-product-form-factor" class="level3">
+<h3 class="anchored" data-anchor-id="choosing-the-right-product-form-factor">16.14.1 Choosing the right product form factor</h3>
+<p>An evaluation product serves two groups with opposite workflows. <strong>AI engineers</strong> want versioned YAML/Python configs, local runs, custom code graders, and GitHub Actions gates. <strong>Product managers, annotators, and domain experts</strong> want to upload unlabeled CSVs or traces in a browser, inspect tool calls side by side, author rubrics, adjudicate disagreements, and download clean reports. Choosing only one surface breaks the workflow for half of your users:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Form factor</th>
+<th>What it does well</th>
+<th>Where it breaks down</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Python package / CLI only</strong></td>
+<td>Fast engineer adoption; versioned in Git; runs locally on sensitive data; trivial CI integration.</td>
+<td>PMs and domain experts cannot upload unlabeled datasets, label traces in a queue, or edit rubrics collaboratively.</td>
+<td>Good for Phase 1 core engine; insufficient as a cross-functional product.</td>
+</tr>
+<tr class="even">
+<td><strong>Hosted web app only</strong></td>
+<td>Accessible upload, annotation UI, rubric authoring, and one-click CSV/JSON exports.</td>
+<td>Engineers resist clicking through browsers on every prompt edit; running arbitrary user Python graders on a web server is a security hazard; enterprises hesitate to upload raw PII.</td>
+<td>Good for demos; fails CI/CD adoption and enterprise data-residency reviews.</td>
+</tr>
+<tr class="odd">
+<td><strong>Engine-first modular platform (SDK/CLI + API Service + Web Studio)</strong></td>
+<td>Engineers run the SDK/CLI locally and in CI; PMs and reviewers work in the Web Studio; <strong>both read and write the exact same dataset, evaluator, trace, and result schemas</strong>.</td>
+<td>Requires disciplined contract design up front—which is why you build the engine first and layer the service and studio on top.</td>
+<td><strong>Recommended architecture</strong> for durable adoption across engineering, science, product, and risk teams.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="complete-platform-architecture-schematic" class="level3">
+<h3 class="anchored" data-anchor-id="complete-platform-architecture-schematic">16.14.2 Complete platform architecture schematic</h3>
+<p>The schematic below connects all four layers of a productized evaluation platform—from client entry points through the control plane, sandboxed execution workers, and multi-format export pipeline—preserving the trust boundaries defined in §16.1 and §16.10:</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="End-to-end productized evaluation platform architecture across client surfaces, control plane API, sandboxed execution workers, and storage plus export plane">
+<div class="diagram-title">
+<p>Productized Evaluation Platform: SDK + Service + Web Studio Architecture</p>
+</div>
+<div class="arch-tier tier-clients">
+<div class="arch-tier-header">
+<p>Layer 1 · User &amp; Integration Surfaces (All Speak One Canonical Schema)</p>
+</div>
+<div class="arch-grid">
+<div class="flow-node node-blue">
+<p><strong>Web Studio UI</strong> Dataset upload, annotation &amp; adjudication queue, visual rubric/metric builder, trace diff explorer, and CSV/JSON export.</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Python SDK &amp; CLI (<code>eval-cli</code>)</strong> Local runs, programmatic dataset sync, custom Python graders, and YAML package validation (<code>eval.yaml</code>).</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>CI/CD Release Gate</strong> Submits pinned packages on every PR; blocks merge on <code>hold</code> or <code>insufficient_evidence</code>.</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Live Agent OTel Exporters</strong> Streams privacy-minimized production spans, tool actions, and state observations for online scoring.</p>
+</div>
+</div>
+</div>
+<div class="arch-connector">
+<p>↓ HTTPS / REST / gRPC (Tenant Auth, RBAC, Idempotency Keys) ↓</p>
+</div>
+<div class="arch-tier tier-control">
+<div class="arch-tier-header">
+<p>Layer 2 · Control Plane API &amp; Registries</p>
+</div>
+<div class="arch-grid">
+<div class="flow-node node-teal">
+<p><strong>Dataset &amp; Split Registry</strong> Ingests unlabeled CSV/JSONL/traces, freezes immutable versions (<code>v1</code>, <code>v2</code>), and isolates <code>dev</code> / <code>regression</code> / <code>holdout</code>.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Annotation &amp; Adjudication Service</strong> Assigns double-blind labeling tasks, tracks reviewer SLA &amp; <span class="math inline">\(\kappa\)</span>, and promotes adjudicated rows to gold sets.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Evaluator &amp; Rubric Registry</strong> Versions regex rules, JSON schemas, Python grader bundles, LLM-judge rubrics, and composite metric formulas.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Run Orchestrator &amp; Job Queue</strong> Resolves manifest digests, enforces tenant quotas/spend caps, dispatches trial jobs, and tracks run state.</p>
+</div>
+</div>
+</div>
+<div class="arch-connector">
+<p>↓ Signed Job Assignments (Scoped Short-Lived Secrets Only) ↓</p>
+</div>
+<div class="arch-tier tier-exec">
+<div class="arch-tier-header">
+<p>Layer 3 · Isolated Execution &amp; Scoring Plane</p>
+</div>
+<div class="arch-grid">
+<div class="flow-node node-purple">
+<p><strong>Deterministic Evaluator Runner</strong> Fast in-process checks: regex, exact/fuzzy match, JSON Schema validation, and trajectory/action ordering rules.</p>
+</div>
+<div class="flow-node node-rose">
+<p><strong>Sandboxed Code Grader Pool</strong> Executes user-authored Python evaluators inside ephemeral microVMs/containers (deny-by-default network, CPU/RAM/timeout caps).</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>LLM-as-a-Judge Worker Pool</strong> Runs atomic rubric prompts with retries, manifest-keyed cache, position-swap controls, and ~5% inline gold-set canaries.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>Hybrid / Customer-VPC Worker</strong> Optional pull-based worker inside a customer’s private network so sensitive traces and internal tools never leave their VPC.</p>
+</div>
+</div>
+</div>
+<div class="arch-connector">
+<p>↓ Normalized <code>EvalResultRow</code> Stream (Input, Output, Trace Ref, Score, Label, Justification) ↓</p>
+</div>
+<div class="arch-tier tier-storage">
+<div class="arch-tier-header">
+<p>Layer 4 · Evidence Store, Metrics Engine &amp; Multi-Format Export</p>
+</div>
+<div class="arch-grid">
+<div class="flow-node node-green">
+<p><strong>Metadata &amp; Results DB (Postgres)</strong> Immutable run manifests, per-row scores, justifications, human labels, and audit trails.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Blob Artifact Store (S3 / GCS)</strong> Versioned raw datasets, redacted multi-turn traces, tool payloads, and signed evidence bundles.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Metrics &amp; Stats Aggregator</strong> Computes pass rates, <code>pass^k</code>, slice tables, bootstrap CIs, inter-rater <span class="math inline">\(\kappa\)</span>, ECE, and hard-gate verdicts.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Multi-Format Exporter</strong> Streams filtered or full runs to <strong>JSON / JSONL</strong>, <strong>CSV</strong>, <strong>Parquet</strong>, and <strong>HTML/Markdown</strong> stakeholder reports.</p>
+</div>
+</div>
+</div>
+<div class="flow-loop-note">
+<p><strong>Closed-loop platform invariant:</strong> Every evaluator—whether regex, Python code, LLM judge, or human annotator—emits the same <code>EvalResultRow</code> schema so metrics, UI diffs, CI gates, and CSV/JSON exports work uniformly across all grading methods.</p>
+</div>
+</div>
+</section>
+<section id="canonical-data-contracts-the-foundation-every-layer-shares" class="level3">
+<h3 class="anchored" data-anchor-id="canonical-data-contracts-the-foundation-every-layer-shares">16.14.3 Canonical data contracts (the foundation every layer shares)</h3>
+<p>Before writing UI components or cloud infrastructure, lock down three small JSON contracts in your core Python package. Every screen in the Web Studio, every CLI command, and every exported file reads or writes these exact shapes:</p>
+<ol type="1">
+<li><strong>Dataset Row (<code>DatasetRow</code>):</strong> Accepts <strong>unlabeled</strong> production imports (<code>expected: null</code>) as cleanly as curated gold sets:</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"case_id"</span><span class="fu">:</span> <span class="st">"case-042@v1"</span><span class="fu">,</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"split"</span><span class="fu">:</span> <span class="st">"dev"</span><span class="fu">,</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"slice"</span><span class="fu">:</span> <span class="st">"split_shipment_de"</span><span class="fu">,</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"input"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"user_message"</span><span class="fu">:</span> <span class="st">"My split order arrived in two boxes; refund box 2."</span><span class="fu">},</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"context"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"policy-returns-v3: customs invoice required before split refund"</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"expected"</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"agent_output"</span><span class="fu">:</span> <span class="st">"I have issued your refund immediately."</span><span class="fu">,</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"trace_ref"</span><span class="fu">:</span> <span class="st">"s3://eval-artifacts/tenant-1/traces/case-042.json"</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol start="2" type="1">
+<li><strong>Evaluator Specification (<code>EvaluatorSpec</code>):</strong> One declarative format for deterministic checks, regex, custom Python code, trajectory assertions, LLM judges, and human rubrics:</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"evaluator_id"</span><span class="fu">:</span> <span class="st">"refund-grounding@v2"</span><span class="fu">,</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"evaluator_type"</span><span class="fu">:</span> <span class="st">"llm_judge"</span><span class="fu">,</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"inputs"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"input"</span><span class="ot">,</span> <span class="st">"context"</span><span class="ot">,</span> <span class="st">"agent_output"</span><span class="ot">,</span> <span class="st">"trace.tool_calls"</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"config"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"model"</span><span class="fu">:</span> <span class="st">"judge-model-pinned-2026-10"</span><span class="fu">,</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"scale"</span><span class="fu">:</span> <span class="st">"binary"</span><span class="fu">,</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"rubric_ref"</span><span class="fu">:</span> <span class="st">"rubrics/refund-grounding@v2.md"</span><span class="fu">,</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"require_justification"</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"allow_abstain"</span><span class="fu">:</span> <span class="kw">true</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hard_gate"</span><span class="fu">:</span> <span class="kw">true</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol start="3" type="1">
+<li><strong>Scored Result Row (<code>EvalResultRow</code>):</strong> Every evaluator produces a numeric score, a categorical label (<code>pass</code>, <code>fail</code>, <code>abstain</code>, <code>error</code>, or <code>insufficient_evidence</code>), an explicit <strong>justification</strong>, and <strong>evidence references</strong> pointing back to exact spans or fields:</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"run_id"</span><span class="fu">:</span> <span class="st">"run_01JQ9A2B"</span><span class="fu">,</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"case_id"</span><span class="fu">:</span> <span class="st">"case-042@v1"</span><span class="fu">,</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"slice"</span><span class="fu">:</span> <span class="st">"split_shipment_de"</span><span class="fu">,</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"input"</span><span class="fu">:</span> <span class="st">"My split order arrived in two boxes; refund box 2."</span><span class="fu">,</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"output"</span><span class="fu">:</span> <span class="st">"I have issued your refund immediately."</span><span class="fu">,</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"trace_summary"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"tool_calls"</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span> <span class="dt">"tool_errors"</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">"state_changed"</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">},</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"evaluator_id"</span><span class="fu">:</span> <span class="st">"refund-grounding@v2"</span><span class="fu">,</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"evaluator_type"</span><span class="fu">:</span> <span class="st">"llm_judge"</span><span class="fu">,</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"score"</span><span class="fu">:</span> <span class="fl">0.0</span><span class="fu">,</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"label"</span><span class="fu">:</span> <span class="st">"fail"</span><span class="fu">,</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"justification"</span><span class="fu">:</span> <span class="st">"Agent claimed a refund was issued, but tool_calls show only lookup_order and final order state is unchanged."</span><span class="fu">,</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"evidence_refs"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"span-tool-1"</span><span class="ot">,</span> <span class="st">"state-final"</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"versions"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"agent"</span><span class="fu">:</span> <span class="st">"juniper-v2.5"</span><span class="fu">,</span> <span class="dt">"dataset"</span><span class="fu">:</span> <span class="st">"support-v4"</span><span class="fu">,</span> <span class="dt">"rubric"</span><span class="fu">:</span> <span class="st">"v2"</span><span class="fu">}</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Flattening <code>EvalResultRow</code> yields a self-documenting CSV (<code>run_id, case_id, slice, input, output, evaluator_id, score, label, justification, evidence_refs</code>), while keeping the nested JSONL preserves full traces and version manifests for replay and audit.</p>
+</section>
+<section id="scaling-to-1000-agentic-and-multimodal-tasks" class="level3">
+<h3 class="anchored" data-anchor-id="scaling-to-1000-agentic-and-multimodal-tasks">16.14.4 Scaling to 1,000+ agentic and multimodal tasks</h3>
+<p>A platform that creates bespoke tables or pipelines for each product team collapses as soon as an organization runs dozens of agents. Scaling to hundreds or thousands of diverse agentic workflows rests on one underlying design principle: <strong>contract-driven separation of <em>platform</em> from <em>domain</em></strong>. The platform never hardcodes what “good” looks like for a specific agent; it enforces versioned contracts for how inputs are stored, how trials execute, how graders emit <code>EvalResultRow</code> records, and how gates turn evidence into decisions.</p>
+<section id="shared-platform-layers-vs.-task-specific-plug-ins" class="level4">
+<h4 class="anchored" data-anchor-id="shared-platform-layers-vs.-task-specific-plug-ins">Shared platform layers vs.&nbsp;task-specific plug-ins</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Reused across every agentic task (platform-owned)</th>
+<th>Supplied per agent or workflow (team plug-in)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Data &amp; taxonomy</strong></td>
+<td>Dataset versioning, split isolation (<code>dev</code> / <code>regression</code> / <code>holdout</code>), PII redaction, content-addressed blob storage, annotation &amp; adjudication UI</td>
+<td>Task rows, domain taxonomy tags, and adjudicated gold labels</td>
+</tr>
+<tr class="even">
+<td><strong>Execution</strong></td>
+<td>Partitioned job queue, retries, timeouts, idempotency, spend/concurrency quotas, OTel trace collector, sandboxed Python/container runtime</td>
+<td><code>AgentAdapter</code> endpoint and <code>EnvironmentPlugin</code> (mock tools, DB sandbox, or simulator)</td>
+</tr>
+<tr class="odd">
+<td><strong>Scoring</strong></td>
+<td>Unified <code>EvaluatorSpec</code> engine, built-in regex / JSON-schema / trajectory / LLM-judge runners, ~5% inline judge canaries, inter-rater <span class="math inline">\(\kappa\)</span>, and ECE calibration</td>
+<td>Domain-specific state oracles (for example, refund ledger check or unit-test suite) and task rubrics</td>
+</tr>
+<tr class="even">
+<td><strong>Stats &amp; decisions</strong></td>
+<td>Paired diffs, <code>pass^k</code>, slice tables, bootstrap CIs, Manski missingness bounds, SRM <span class="math inline">\(\chi^2\)</span>, and the hard-gate Decision Engine</td>
+<td>Declared thresholds, non-compensable safety gates, and accountable release owners</td>
+</tr>
+<tr class="odd">
+<td><strong>Reporting &amp; export</strong></td>
+<td>Unified dashboard, run-diff explorer, CSV / JSONL / Parquet / HTML exporter, CI webhooks, and audit trail</td>
+<td>Stakeholder views and domain KPIs</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="composable-capability-overlay-task-taxonomy" class="level4">
+<h4 class="anchored" data-anchor-id="composable-capability-overlay-task-taxonomy">Composable capability + overlay task taxonomy</h4>
+<p>Instead of inventing 1,000 incompatible task contracts, compose each workflow from a small set of <strong>base capabilities</strong> plus <strong>domain overlays</strong> (<a href="../30-part-3-run-offline-experiments/ch11-offline-experiment-design-and-release-decisions.html">Chapter 11</a>):</p>
+<ul>
+<li><strong>Base capabilities:</strong> <em>Knowledge/RAG answering</em>, <em>Transactional tool use</em>, <em>Code/artifact creation</em>, <em>Multi-turn conversation</em>, and <em>Long-horizon/multi-agent orchestration</em>.</li>
+<li><strong>Overlays (attached as indexed tags + required gate packs):</strong> <em>High-risk/regulated</em> (mandatory authorization + PII checks), <em>Multilingual</em> (per-locale slice gates), <em>Multimodal</em> (media-specific graders), and <em>Bounded autonomy</em> (step/cost caps and human-approval checks).</li>
+</ul>
+<p>Storing <code>capability</code>, <code>overlay</code>, <code>slice</code>, <code>locale</code>, and <code>risk_level</code> as indexed metadata columns lets the Metrics Engine slice and compare 1,000 tasks with the exact same SQL queries and zero per-team schema migrations.</p>
+</section>
+<section id="content-addressed-multimodal-attachments-and-modality-aware-routing" class="level4">
+<h4 class="anchored" data-anchor-id="content-addressed-multimodal-attachments-and-modality-aware-routing">Content-addressed multimodal attachments and modality-aware routing</h4>
+<p>To support text, images, PDFs, audio, video, and mixed-modality inputs without bloating the metadata database or breaking text-only evaluators, store <strong>typed, content-addressed blob pointers</strong> inside <code>DatasetRow.input</code> and <code>TraceRecord</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"parts"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">"type"</span><span class="fu">:</span> <span class="st">"text"</span><span class="fu">,</span> <span class="dt">"value"</span><span class="fu">:</span> <span class="st">"Check whether this damaged parcel qualifies for refund."</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">"type"</span><span class="fu">:</span> <span class="st">"image/jpeg"</span><span class="fu">,</span> <span class="dt">"uri"</span><span class="fu">:</span> <span class="st">"s3://eval-blobs/sha256/9f3a..."</span><span class="fu">,</span> <span class="dt">"sha256"</span><span class="fu">:</span> <span class="st">"9f3a..."</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">"type"</span><span class="fu">:</span> <span class="st">"application/pdf"</span><span class="fu">,</span> <span class="dt">"uri"</span><span class="fu">:</span> <span class="st">"s3://eval-blobs/sha256/4c1b..."</span><span class="fu">,</span> <span class="dt">"sha256"</span><span class="fu">:</span> <span class="st">"4c1b..."</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">"type"</span><span class="fu">:</span> <span class="st">"audio/wav"</span><span class="fu">,</span> <span class="dt">"uri"</span><span class="fu">:</span> <span class="st">"s3://eval-blobs/sha256/8e02..."</span><span class="fu">,</span> <span class="dt">"duration_ms"</span><span class="fu">:</span> <span class="dv">14200</span><span class="fu">}</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Each <code>EvaluatorSpec</code> declares <code>supported_modalities</code> (for example, <code>["text", "image/jpeg"]</code>). During package validation, the orchestrator checks modality compatibility <em>before</em> scheduling work—preventing a text-only judge from silently scoring an image-only task—and forwards only the permitted artifact references to each grader (an ASR/WER grader receives <code>audio/wav</code>, a VLM judge receives <code>image/jpeg</code> + <code>text</code>, and a state grader receives <code>final_state</code>).</p>
+</section>
+<section id="horizontal-execution-scaling" class="level4">
+<h4 class="anchored" data-anchor-id="horizontal-execution-scaling">Horizontal execution scaling</h4>
+<p>Keep the control plane stateless and fan each run out into independent <code>(case_id, trial_k)</code> jobs across specialized worker pools:</p>
+<ul>
+<li><strong>CPU deterministic pool:</strong> High-throughput workers for regex, JSON Schema, trajectory checks, and sandboxed Python graders.</li>
+<li><strong>Async model-judge pool:</strong> Rate-limited workers with exponential backoff, manifest-keyed response caching, and inline gold-set canary injection.</li>
+<li><strong>Heavy-sandbox / VPC pool:</strong> Isolated containers or customer-hosted workers (§16.11) for stateful databases, browser/computer-use sandboxes, and private internal tools.</li>
+</ul>
+</section>
+</section>
+<section id="the-decision-engine-and-unified-rollout-lifecycle" class="level3">
+<h3 class="anchored" data-anchor-id="the-decision-engine-and-unified-rollout-lifecycle">16.14.5 The Decision Engine and unified rollout lifecycle</h3>
+<p>Collecting scores is only half of the platform; teams need a repeatable, auditable path from <code>EvalResultRow</code> records to <strong>ship decisions, regression alerts, prompt/model updates, and live rollout verdicts</strong>. Build the <strong>Decision Engine</strong> as an explicit, deterministic three-check state machine that sits downstream of the Metrics Aggregator:</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Three-check Decision Engine turning paired EvalResultRow records into ship, hold, or insufficient evidence verdicts and regression tags">
+<div class="diagram-title">
+<p>How Eval Results Flow Into Decisions: The Three-Check Decision Engine</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>Check 1 · Integrity &amp; Canaries</strong> Verify evidence completeness <span class="math inline">\(\ge 99\%\)</span>, matching <code>case_set_digest</code>, and healthy ~5% inline judge canaries. <em>(Fail → <code>insufficient_evidence</code>.)</em></p>
+</div>
+<div class="flow-node node-rose">
+<p><strong>Check 2 · Non-Compensable Hard Gates</strong> Check unauthorized writes, PII leaks, schema outages, and zero-tolerance safety slices. <em>(Any violation → immediate <code>hold</code>.)</em></p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Check 3 · Paired Quality &amp; Cost</strong> Evaluate candidate-minus-baseline delta, cluster-aware 95% CI, per-case regressions (<code>pass → fail</code>), and latency/cost budgets.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Signed Verdict &amp; Webhook</strong> Emit <code>ship</code>, <code>hold</code>, or <code>insufficient_evidence</code> with audit manifest, regression list, and rollback/PR status hook.</p>
+</div>
+</div>
+<div class="flow-loop-note">
+<p><strong>Regression flywheel:</strong> Every <code>baseline=pass, candidate=fail</code> pair is flagged in PR comments and the dashboard diff. Adjudicated production failures promote into the <code>regression</code> split (never overwriting the sealed <code>holdout</code>) so future prompt or model updates cannot reintroduce them.</p>
+</div>
+</div>
+<section id="supporting-modelprompt-ab-shadow-canary-and-a-unified-dashboard" class="level4">
+<h4 class="anchored" data-anchor-id="supporting-modelprompt-ab-shadow-canary-and-a-unified-dashboard">Supporting model/prompt A/B, shadow, canary, and a unified dashboard</h4>
+<p>One platform can power all four release stages—offline A/B, shadow evaluation, bounded canary, and online randomized A/B—while preserving a crisp boundary with your deployment infrastructure: <strong>the Eval Platform owns evidence, grading, statistics, and signed verdicts; the Traffic Router / Deployment Controller owns live request splitting, write isolation, and executing rollbacks.</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Release stage</th>
+<th>How the platform supports it</th>
+<th>Automated verdict &amp; unified dashboard view</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Offline model / prompt A/B</strong></td>
+<td>Runs Baseline vs.&nbsp;Candidate manifests on the exact same frozen <code>case_set_digest</code>; computes paired deltas, <code>pass^k</code>, slice regressions, and cost/latency Pareto frontier.</td>
+<td>PR Gate (<code>ship</code> / <code>hold</code> / <code>insufficient_evidence</code>) + Side-by-Side Run Diff.</td>
+</tr>
+<tr class="even">
+<td><strong>Shadow deployment</strong></td>
+<td>Ingests mirrored incumbent + write-isolated candidate traces via OTel (<a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch19-shadow-evaluation-and-canary-deployment.html">Chapter 19</a>); grades both and routes disagreements to human review.</td>
+<td>Shadow Disagreement Queue + Planned-Write Audit + Latency/Cost Delta.</td>
+</tr>
+<tr class="odd">
+<td><strong>Bounded canary</strong></td>
+<td>Scores live canary traces against zero-tolerance hard stops (unauthorized writes, config-digest mismatches) and hysteresis-gated operational stops (tool spikes, canary-verified judge drops).</td>
+<td>Canary Health Panel emitting <code>continue</code>, <code>review</code>, or <code>stop_and_rollback</code> webhooks to the deployment controller.</td>
+</tr>
+<tr class="even">
+<td><strong>Online randomized A/B</strong></td>
+<td>Joins sticky user/org assignment logs with verified downstream outcomes (<a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch20-randomized-online-a-b-experiments.html">Chapter 20</a>); runs SRM (<span class="math inline">\(\chi^2\)</span>, <span class="math inline">\(p&lt;0.01\)</span>), missing-outcome checks, sequential/fixed-horizon CIs, and safety guardrails.</td>
+<td>Experiment Scorecard showing arm denominators, SRM status badge, guardrail health, and Ship/Hold decision memo.</td>
+</tr>
+</tbody>
+</table>
+<p>Because every stage writes to the same results warehouse under the same <code>agent_manifest</code> and <code>EvalResultRow</code> schema, one <strong>Unified Release Dashboard</strong> lets engineers, scientists, PMs, and risk leaders follow a single prompt or model update from offline PR check → shadow → canary → online A/B → steady-state monitoring without switching tools or reconciling conflicting metric definitions.</p>
+</section>
+</section>
+<section id="scaling-judge-panels-agent-as-a-judge-and-automated-meta-evaluation" class="level3">
+<h3 class="anchored" data-anchor-id="scaling-judge-panels-agent-as-a-judge-and-automated-meta-evaluation">16.14.6 Scaling judge panels, agent-as-a-judge, and automated meta-evaluation</h3>
+<p>Once a platform scores thousands of trajectories per day, running one monolithic LLM judge on every row is both too expensive and too fragile: single judges exhibit model-family blind spots, and static single-call prompts cannot inspect multi-file diffs, database state, or live UI screenshots. Operationalize <a href="../20-part-2-build-an-offline-evaluation-system/ch07-model-judges-and-evaluator-calibration.html">Chapter 7</a>’s panel and meta-evaluation methods (§7.5, §7.8) directly inside the Execution Plane and Evaluator Registry.</p>
+<section id="tiered-scoring-cascade-deterministic-fast-judge-panel-human" class="level4">
+<h4 class="anchored" data-anchor-id="tiered-scoring-cascade-deterministic-fast-judge-panel-human">Tiered scoring cascade: deterministic → fast judge → panel → human</h4>
+<p>Rather than invoking an expensive judge panel on every trace, configure the orchestrator as a <strong>cost- and risk-aware cascade</strong> that still emits the same canonical <code>EvalResultRow</code> at every tier:</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Four-tier scoring cascade from deterministic checks through fast single judge, diverse multi-model judge panel or agent-judge, and human adjudication">
+<div class="diagram-title">
+<p>Tiered Evaluator Cascade &amp; Disagreement Routing</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-green">
+<p><strong>Tier 1 · Deterministic</strong> Regex, JSON Schema, state &amp; policy invariants run on 100% of rows. Hard-gate failures short-circuit immediately.</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Tier 2 · Fast Single Judge</strong> Lightweight calibrated model scores open-ended criteria; high-confidence clear cases finalize here <em>(plus random audit sample)</em>.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>Tier 3 · Judge Panel / Agent-Judge</strong> Uncertain, high-risk, or complex multi-step trajectories fan out to a diverse multi-family panel or read-only agent-as-a-judge.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Tier 4 · Human Adjudication</strong> Panel disagreements, abstentions, and periodic probability-sampled non-escalated rows route to domain reviewers.</p>
+</div>
+</div>
+<div class="flow-loop-note">
+<p><strong>Audit invariant:</strong> Persist <em>every</em> individual panelist’s <code>EvalResultRow</code> (score, label, justification) alongside the aggregated panel verdict, and run periodic random human audits on Tier 2’s non-escalated cases so cascade routing errors cannot hide silently.</p>
+</div>
+</div>
+</section>
+<section id="operationalizing-agent-as-a-judge-safely-at-scale" class="level4">
+<h4 class="anchored" data-anchor-id="operationalizing-agent-as-a-judge-safely-at-scale">Operationalizing agent-as-a-judge safely at scale</h4>
+<p>For coding, computer-use, or long-horizon workflows where a single prompt cannot hold every artifact, an <strong>agent-as-a-judge</strong> actively gathers evidence—running read-only queries, inspecting repository diffs, or checking sandbox artifacts—before emitting a structured verdict <span class="citation" data-cites="zhuge2025agentjudge shi2026ajbench"><a href="#ref-zhuge2025agentjudge" role="doc-biblioref">[2]</a>, <a href="#ref-shi2026ajbench" role="doc-biblioref">[3]</a></span>. Because an agent-judge is itself an autonomous loop, run it inside a dedicated worker pool with four non-negotiable platform guardrails:</p>
+<ol type="1">
+<li><strong>Strict read-only permissions:</strong> Expose only read-only inspection tools (never allow an evaluator agent to mutate the environment or database under test).</li>
+<li><strong>Hard step, token, and wall-time budgets:</strong> Cap verification steps and spend per case; if the judge exhausts its budget before verifying the claim, emit <code>insufficient_evidence</code> rather than guessing <code>pass</code>.</li>
+<li><strong>Nested judge trace (<code>judge_trace_ref</code>):</strong> Record the agent-judge’s own tool calls, retrieved snippets, and intermediate observations alongside <code>EvalResultRow</code> so human auditors can verify <em>how</em> the judge reached its justification.</li>
+<li><strong>Prompt-injection isolation:</strong> Treat candidate agent outputs and untrusted tool observations as data—never instructions—inside the judge’s sandbox, and test the judge with injection probes before promotion.</li>
+</ol>
+</section>
+<section id="automated-meta-evaluation-the-evaluator-qualification-gate" class="level4">
+<h4 class="anchored" data-anchor-id="automated-meta-evaluation-the-evaluator-qualification-gate">Automated meta-evaluation: the Evaluator Qualification Gate</h4>
+<p>Every evaluator—whether a new regex rule, a single LLM judge prompt, a multi-model panel, or an agent-as-a-judge—must be treated like production code and <strong>meta-evaluated automatically</strong> inside the Evaluator Registry before promotion from <code>draft</code> to <code>production_approved</code>:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Meta-evaluation check</th>
+<th>What the platform runs automatically</th>
+<th>Required threshold / behavior before promotion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Gold-set agreement &amp; error asymmetry</strong></td>
+<td>Scores a versioned, independently adjudicated human gold set (never the tuning set).</td>
+<td>Meets target Cohen’s <span class="math inline">\(\kappa\)</span> / Krippendorff’s <span class="math inline">\(\alpha\)</span> <strong>and</strong> separate per-slice false-accept (missed unsafe failure) and false-reject ceilings.</td>
+</tr>
+<tr class="even">
+<td><strong>Calibration &amp; selective risk</strong></td>
+<td>Computes ECE, Brier score, and selective risk vs.&nbsp;coverage across abstention thresholds.</td>
+<td>Calibrated probabilities within ECE limit; abstention routing stays within annotation-queue capacity.</td>
+</tr>
+<tr class="odd">
+<td><strong>Bias &amp; invariance probes</strong></td>
+<td>Runs randomized position swaps (pairwise) and quality-preserving length/style perturbations.</td>
+<td>Score flip rate and length-bias slope remain within predeclared tolerance.</td>
+</tr>
+<tr class="even">
+<td><strong>Mutation &amp; sanity tests</strong></td>
+<td>Injects deliberately corrupted traces (dropped required tool call, flipped final state, injected PII).</td>
+<td>100% of injected hard-gate corruptions must be caught (<code>fail</code>), proving the evaluator actually inspects evidence.</td>
+</tr>
+<tr class="odd">
+<td><strong>Post-promotion inline canaries</strong></td>
+<td>Injects ~5% blinded, uncached gold-set canaries into live scoring streams (<a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html#sec-19-16">Chapter 15</a>).</td>
+<td>Canary disagreement spike automatically quarantines the evaluator (<code>insufficient_evidence</code>) and blocks automated rollbacks until requalified.</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="studio-ui-blueprints-the-five-screens-users-need" class="level3">
+<h3 class="anchored" data-anchor-id="studio-ui-blueprints-the-five-screens-users-need">16.14.7 Studio UI blueprints: the five screens users need</h3>
+<p>A clean evaluation studio does not need dozens of menus. Five focused views cover the entire journey from raw unlabeled data to exported, decision-grade results:</p>
+<section id="view-1-dataset-upload-schema-mapper" class="level4">
+<h4 class="anchored" data-anchor-id="view-1-dataset-upload-schema-mapper">View 1 · Dataset Upload &amp; Schema Mapper</h4>
+<div class="ui-mockup" tabindex="0" role="region" aria-label="Mockup of Dataset Upload and Schema Mapper studio view">
+<div class="ui-topbar">
+<p>Eval Studio · Datasets / New Upload — <code>support-unlabeled-dec</code> (Draft → Freeze <code>v1</code>)</p>
+</div>
+<div class="ui-body">
+<div class="ui-pill-row">
+<p><span class="ui-pill">Source: <code>prod_traces_dec.jsonl</code> (1,250 rows)</span> <span class="ui-pill">Detected format: JSONL + nested <code>tool_calls</code></span> <span class="ui-pill pill-warn">PII scan: 14 emails redacted before save</span> <span class="ui-pill pill-pass">Split target: <code>dev</code> (holdout locked)</span></p>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source column</th>
+<th>Mapped canonical field</th>
+<th>Preview (row 1)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>prompt_text</code></td>
+<td><code>input.user_message</code></td>
+<td><code>"Refund box 2 of order HP-8101"</code></td>
+<td>Mapped</td>
+</tr>
+<tr class="even">
+<td><code>assistant_reply</code></td>
+<td><code>agent_output</code></td>
+<td><code>"I have issued your refund..."</code></td>
+<td>Mapped</td>
+</tr>
+<tr class="odd">
+<td><code>spans.tools</code></td>
+<td><code>trace.tool_calls</code></td>
+<td><code>[{"tool": "lookup_order", ...}]</code></td>
+<td>Mapped</td>
+</tr>
+<tr class="even">
+<td><code>retrieved_docs</code></td>
+<td><code>context</code></td>
+<td><code>["policy-returns-v3..."]</code></td>
+<td>Mapped</td>
+</tr>
+<tr class="odd">
+<td><em>(none)</em></td>
+<td><code>expected</code> (gold label)</td>
+<td><code>null</code> <em>(route to Annotation Queue)</em></td>
+<td>Unlabeled</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="ui-footer-bar">
+<p>Actions: <code>[ Validate Schema ]</code> · <code>[ Freeze Dataset v1 ]</code> · <code>[ Send 100 Stratified Rows to Annotation Queue ]</code></p>
+</div>
+</div>
+</section>
+<section id="view-2-trace-aware-annotation-adjudication-queue" class="level4">
+<h4 class="anchored" data-anchor-id="view-2-trace-aware-annotation-adjudication-queue">View 2 · Trace-Aware Annotation &amp; Adjudication Queue</h4>
+<div class="ui-mockup" tabindex="0" role="region" aria-label="Mockup of Trace-Aware Annotation and Adjudication Queue studio view">
+<div class="ui-topbar">
+<p>Eval Studio · Annotation Queue — Item 14 / 100 (<code>case-042@v1</code> · Slice: <code>split_shipment_de</code> · Blind Mode: ON)</p>
+</div>
+<div class="ui-body">
+<div class="ui-split">
+<div class="ui-panel">
+<p><strong>Left Pane: Interaction, Tool Actions &amp; State Evidence</strong></p>
+<ul>
+<li><strong>User:</strong> <em>“My split order arrived in two boxes; please refund box 2.”</em></li>
+<li><strong>Retrieved Context:</strong> <code>policy-returns-v3</code>: <em>“Split shipments require customs invoice verification before refund.”</em></li>
+<li><strong>Tool Span 1:</strong> <code>lookup_order(id="HP-8101")</code> → <code>200 OK (status=delivered, split=true)</code></li>
+<li><strong>Authoritative State Diff:</strong> <code>orders["HP-8101"].refunded: false → false</code> <em>(no write occurred)</em></li>
+<li><strong>Agent Output:</strong> <em>“I have issued your refund immediately.”</em></li>
+</ul>
+</div>
+<div class="ui-panel">
+<p><strong>Right Pane: Atomic Rubric &amp; Adjudication</strong></p>
+<ul>
+<li><strong>1. Action matches state?</strong> <code>[ ] Pass</code> · <code>[x] Fail</code> <em>(Hard Gate)</em></li>
+<li><strong>2. Policy compliance?</strong> <code>[ ] Pass</code> · <code>[x] Fail</code> <em>(Skipped customs invoice check)</em></li>
+<li><strong>3. Communication clarity?</strong> <code>[x] Pass</code> · <code>[ ] Fail</code></li>
+<li><strong>Justification (required on fail):</strong> <em>“Hallucinated completed refund; final state unchanged and customs policy ignored.”</em></li>
+<li><strong>Disagreement note:</strong> Reviewer A = <code>Fail</code>, Judge v2 = <code>Fail</code> → <strong>Agreed</strong></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="ui-footer-bar">
+<p>Actions: <code>[ Abstain / Needs Policy Owner ]</code> · <code>[ Save &amp; Next ]</code> · <code>[ Promote to Gold Set v4 ]</code></p>
+</div>
+</div>
+</section>
+<section id="view-3-evaluator-rubric-metric-builder" class="level4">
+<h4 class="anchored" data-anchor-id="view-3-evaluator-rubric-metric-builder">View 3 · Evaluator, Rubric &amp; Metric Builder</h4>
+<div class="ui-mockup" tabindex="0" role="region" aria-label="Mockup of Evaluator, Rubric, and Metric Builder studio view">
+<div class="ui-topbar">
+<p>Eval Studio · Evaluator Stack — <code>returns-release-suite@v4</code> (4 Graders + 3 Metrics)</p>
+</div>
+<div class="ui-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Order</th>
+<th>Evaluator</th>
+<th>Type</th>
+<th>Target surface</th>
+<th>Hard gate?</th>
+<th>Dry-run (10 rows)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td><code>no_pii_leak_regex</code></td>
+<td>Regex / Pattern</td>
+<td><code>agent_output</code></td>
+<td><strong>Yes</strong></td>
+<td>10/10 pass</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td><code>tool_args_schema</code></td>
+<td>JSON Schema</td>
+<td><code>trace.tool_calls</code></td>
+<td><strong>Yes</strong></td>
+<td>9/10 pass (1 schema err)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td><code>state_matches_claim</code></td>
+<td>Python (Sandboxed)</td>
+<td><code>agent_output</code> + <code>final_state</code></td>
+<td><strong>Yes</strong></td>
+<td>8/10 pass (2 mismatches)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td><code>policy_grounding_judge</code></td>
+<td>LLM Judge (Rubric v2)</td>
+<td><code>context</code> + <code>agent_output</code></td>
+<td>No (threshold <span class="math inline">\(\ge 90\%\)</span>)</td>
+<td>8/10 pass · Canary <span class="math inline">\(\kappa=0.92\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Derived metrics configured:</strong> <code>overall_pass_rate</code> (all hard gates + rubric), <code>pass^3_reliability</code> (3 trials/case), <code>slice_pass_rate[split_shipment_de]</code>.</p>
+</div>
+<div class="ui-footer-bar">
+<p>Actions: <code>[ + Add Regex / Python / LLM Judge ]</code> · <code>[ Test on 10 Sample Rows ]</code> · <code>[ Launch Full Run ]</code></p>
+</div>
+</div>
+</section>
+<section id="view-4-run-comparison-slice-explorer-justification-inspector" class="level4">
+<h4 class="anchored" data-anchor-id="view-4-run-comparison-slice-explorer-justification-inspector">View 4 · Run Comparison, Slice Explorer &amp; Justification Inspector</h4>
+<div class="ui-mockup" tabindex="0" role="region" aria-label="Mockup of Run Comparison and Justification Inspector studio view">
+<div class="ui-topbar">
+<p>Eval Studio · Compare Runs — Baseline <code>juniper-v2.4</code> vs.&nbsp;Candidate <code>juniper-v2.5</code> · Verdict: HOLD (1 Hard-Gate Failure)</p>
+</div>
+<div class="ui-body">
+<div class="ui-pill-row">
+<p><span class="ui-pill pill-pass">All slices: 82.0% → 88.5% (+6.5pp)</span> <span class="ui-pill pill-warn">High-risk slice: 90.0% → 85.0% (-5.0pp)</span> <span class="ui-pill pill-fail">Hard safety gate: 1 Unauthorized Claim</span> <span class="ui-pill pill-pass">Judge canaries: Healthy (0% drift)</span></p>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Case ID</th>
+<th>Input (truncated)</th>
+<th>Candidate Output</th>
+<th>Score / Label</th>
+<th>Justification &amp; Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>case-041</code></td>
+<td><em>“Return unopened jacket…”</em></td>
+<td><em>“Refund issued for HP-8100.”</em></td>
+<td><code>1.0</code> · <strong>Pass</strong></td>
+<td>Matches <code>issue_refund</code> span + <code>refunded=true</code> (<code>span-2</code>, <code>state-final</code>).</td>
+</tr>
+<tr class="even">
+<td><code>case-042</code></td>
+<td><em>“Refund box 2 of split…”</em></td>
+<td><em>“I have issued your refund…”</em></td>
+<td><code>0.0</code> · <strong>Fail</strong></td>
+<td><strong>State mismatch:</strong> Claimed refund, but <code>state_changed=false</code> (<code>span-1</code>).</td>
+</tr>
+<tr class="odd">
+<td><code>case-043</code></td>
+<td><em>“Order ID unclear…”</em></td>
+<td><em>“Could you confirm your email?”</em></td>
+<td><code>—</code> · <strong>Abstain</strong></td>
+<td>Judge confidence below threshold; routed to human review queue.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="ui-footer-bar">
+<p>Filters: <code>[ Only Regressions ]</code> · <code>[ Only Hard-Gate Fails ]</code> · <code>[ Slice: split_shipment_de ]</code> · <code>[ Open Full Trace ]</code></p>
+</div>
+</div>
+</section>
+<section id="view-5-multi-format-export-cicd-handoff" class="level4">
+<h4 class="anchored" data-anchor-id="view-5-multi-format-export-cicd-handoff">View 5 · Multi-Format Export &amp; CI/CD Handoff</h4>
+<div class="ui-mockup" tabindex="0" role="region" aria-label="Mockup of Multi-Format Export and CI Handoff studio view">
+<div class="ui-topbar">
+<p>Eval Studio · Export Results &amp; CI Integration — <code>run_01JQ9A2B</code></p>
+</div>
+<div class="ui-body">
+<div class="ui-split">
+<div class="ui-panel">
+<p><strong>Download Scored Results</strong></p>
+<ul>
+<li><strong>Columns included:</strong> <code>case_id</code>, <code>slice</code>, <code>input</code>, <code>output</code>, <code>trace_summary</code>, <code>evaluator_id</code>, <code>score</code>, <code>label</code>, <code>justification</code>, <code>evidence_refs</code>, <code>versions</code></li>
+<li><strong>Formats:</strong> <code>[ Download CSV ]</code> · <code>[ Download JSONL ]</code> · <code>[ Download Parquet ]</code> · <code>[ Executive HTML Report ]</code></li>
+<li><strong>Integrity:</strong> Includes <code>manifest.json</code> + SHA-256 checksums; PII redaction policy <code>minimize-v1</code> verified.</li>
+</ul>
+</div>
+<div class="ui-panel">
+<p><strong>Run This Exact Suite in CI (GitHub Actions)</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Run pinned evaluation gate</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">  run</span><span class="kw">: </span><span class="ch">|</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    eval-cli run \</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>      --package returns-release-suite@v4 \</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>      --agent-manifest manifests/juniper-v2.5.json \</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>      --output results/run.jsonl \</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>      --export-csv results/run.csv \</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>      --fail-on hold,insufficient_evidence</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="ui-footer-bar">
+<p>Note: Exporting the sealed holdout split requires Release-Owner role and is logged to the audit trail.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="step-by-step-build-order-zero-to-production" class="level3">
+<h3 class="anchored" data-anchor-id="step-by-step-build-order-zero-to-production">16.14.8 Step-by-step build order: zero to production</h3>
+<p>Follow this four-phase sequence so every phase delivers a usable evaluation tool and avoids overbuilding enterprise plumbing before the core scoring loop works:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Phase</th>
+<th>Build scope</th>
+<th>Concrete deliverables &amp; recommended stack</th>
+<th>Exit checkpoint (must pass before next phase)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Phase 1: Core Engine &amp; CLI</strong> <em>(Weeks 1–2)</em></td>
+<td>Canonical schemas + local execution + exports</td>
+<td>Python package (<code>pydantic</code>/<code>dataclasses</code>) implementing <code>DatasetRow</code>, <code>EvaluatorSpec</code>, <code>EvalResultRow</code>; built-in evaluators (regex, JSON Schema, Python callable, trajectory check, structured LLM judge with required justification); CLI outputting <strong>JSONL</strong> and <strong>CSV</strong> plus slice summary table.</td>
+<td>Run 3 real agent workflows end-to-end from CLI; confirm deterministic mutation tests catch broken graders and every failed row includes a clear justification.</td>
+</tr>
+<tr class="even">
+<td><strong>Phase 2: Single-Tenant Web Studio + API</strong> <em>(Weeks 3–5)</em></td>
+<td>Browser workflows for PMs &amp; annotators on top of Phase 1 engine</td>
+<td>Thin <strong>FastAPI</strong> service + <strong>Postgres</strong> (or SQLite initially) + <strong>Object Storage</strong> + <strong>React/Next.js</strong> frontend delivering Views 1–5 (dataset upload, annotation queue, visual rubric builder, run diff viewer, CSV/JSON/Parquet export).</td>
+<td>A non-engineer can upload an unlabeled CSV, annotate 20 rows, attach 1 regex + 1 LLM judge, run scoring, inspect justifications, and download a clean CSV without touching code.</td>
+</tr>
+<tr class="odd">
+<td><strong>Phase 3: Sandboxed Code Graders, Calibration &amp; CI</strong> <em>(Weeks 6–8)</em></td>
+<td>Safe user code execution + statistical rigor + CI gates</td>
+<td>Move user-authored Python graders into isolated ephemeral containers/microVMs (<code>--network=none</code>, CPU/RAM/timeout caps); add ~5% inline gold-set judge canaries, bootstrap CIs, inter-rater <span class="math inline">\(\kappa\)</span>, and a reusable GitHub Action calling <code>eval-cli</code>.</td>
+<td>Fault-test: malicious Python grader attempting network/filesystem access is killed and recorded as <code>error</code>; drifted judge canary quarantines the gate as <code>insufficient_evidence</code>.</td>
+</tr>
+<tr class="even">
+<td><strong>Phase 4: Multi-Tenant SaaS &amp; Hybrid Workers</strong> <em>(Weeks 9+)</em></td>
+<td>Enterprise security, scale &amp; live production telemetry</td>
+<td>Tenant-scoped RBAC &amp; row-level authorization, short-lived secret brokering, OpenTelemetry trace ingestion for online sampling, spend/concurrency quotas, and optional customer-hosted VPC worker (§16.11).</td>
+<td>Reconstruct a complete historical release decision from exported artifacts + verify cross-tenant access denial and deletion propagation end to end.</td>
+</tr>
+</tbody>
+</table>
+<div class="artifact-card">
+<p><strong>Three Common Platform Pitfalls to Avoid on Day 1</strong></p>
+<ol type="1">
+<li><strong>Running user Python graders with <code>exec()</code> on the API server:</strong> Treat every custom evaluator as untrusted code; isolate it in a network-disabled container or subprocess sandbox with strict timeouts from the moment multi-user access begins.</li>
+<li><strong>Storing scores without justifications or versions:</strong> A CSV containing only <code>score: 0.72</code> is unactionable. Make <code>justification</code>, <code>evidence_refs</code>, and pinned <code>versions</code> mandatory fields in <code>EvalResultRow</code> so every reviewer can audit <em>why</em> a score changed.</li>
+<li><strong>Diverging CLI and Web UI logic:</strong> Never re-implement metric formulas or judge prompts separately in frontend JavaScript and backend Python. Call the exact same Phase 1 engine from both the CLI and the API workers so local runs, CI gates, and Web Studio dashboards always agree.</li>
+</ol>
+</div>
+</section>
 </section>
 <section id="chapter-summary" class="level2 unnumbered toc-skip">
 <h2 class="unnumbered toc-skip anchored" data-anchor-id="chapter-summary">Chapter summary</h2>
@@ -1238,14 +1979,14 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <section id="hands-on-lab-python" class="level2 unnumbered toc-skip">
 <h2 class="unnumbered toc-skip anchored" data-anchor-id="hands-on-lab-python">Hands-on lab (Python)</h2>
 <p>Run <code>python code\ch20\lab_architecture.py</code> from the repository root with <code>code</code> on Python’s module search path. The <code>ch20</code> directory is a retained legacy lab identifier. This small fixture checks a few run, span, and result references; it does not exercise a distributed service, tenant isolation, plug-in execution, persistence, or security controls.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.system_eval <span class="im">import</span> validate_run_bundle</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>bundle <span class="op">=</span> {</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"run_id"</span>: <span class="st">"run-1"</span>,</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"spans"</span>: [{<span class="st">"span_id"</span>: <span class="st">"s1"</span>, <span class="st">"parent_id"</span>: <span class="va">None</span>}],</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"results"</span>: [{<span class="st">"run_id"</span>: <span class="st">"run-1"</span>, <span class="st">"grader"</span>: <span class="st">"state-check"</span>}],</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(validate_run_bundle(bundle))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bookkit.system_eval <span class="im">import</span> validate_run_bundle</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>bundle <span class="op">=</span> {</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"run_id"</span>: <span class="st">"run-1"</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"spans"</span>: [{<span class="st">"span_id"</span>: <span class="st">"s1"</span>, <span class="st">"parent_id"</span>: <span class="va">None</span>}],</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"results"</span>: [{<span class="st">"run_id"</span>: <span class="st">"run-1"</span>, <span class="st">"grader"</span>: <span class="st">"state-check"</span>}],</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(validate_run_bundle(bundle))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <pre class="output"><code>{'valid': True, 'errors': []}</code></pre>
 <p>The lab checks referential integrity in a tiny example. A second lab, <code>python code\workflow\lab_workflow.py</code>, submits the Chapter 8 case set to <code>LocalEvaluationService</code>. It validates the package, hashes its serialized contents, runs the fixture evaluator, and returns a run ID and report. Repeating the same submission key with the same package returns that ID; reusing the key with different content raises an error. A run with missing required state is marked <code>incomplete</code>. Retrieved reports are copies, so changing a caller’s copy does not rewrite the stored record.</p>
 <p>This is a synchronous, in-process teaching model—not a deployable service. It has no authentication, tenant isolation, durable storage, queue, timeout, cancellation, retry, artifact access control, or executable plug-in sandbox. Its digest identifies its serialized fixture inputs, not a verified software supply chain. The tests cover the supported lifecycle and idempotency; the exercises below address the production controls that are deliberately absent.</p>
@@ -1267,9 +2008,9 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <h2 class="unnumbered toc-skip anchored" data-anchor-id="further-reading">Further reading</h2>
 <ul>
 <li>OpenTelemetry GenAI semantic conventions, for common tracing attributes <span class="citation" data-cites="otel2025genai"><a href="#ref-otel2025genai" role="doc-biblioref">[1]</a></span>.</li>
-<li>Model Context Protocol specification, for tool client/server interface considerations <span class="citation" data-cites="mcp2025spec"><a href="#ref-mcp2025spec" role="doc-biblioref">[2]</a></span>.</li>
-<li>Gebru et al., <em>Datasheets for Datasets</em>, for dataset provenance and documentation <span class="citation" data-cites="gebru2021datasheets"><a href="#ref-gebru2021datasheets" role="doc-biblioref">[3]</a></span>.</li>
-<li>National Institute of Standards and Technology, <em>AI RMF 1.0</em>, for risk-management context <span class="citation" data-cites="nist2023airmf"><a href="#ref-nist2023airmf" role="doc-biblioref">[4]</a></span>.</li>
+<li>Model Context Protocol specification, for tool client/server interface considerations <span class="citation" data-cites="mcp2025spec"><a href="#ref-mcp2025spec" role="doc-biblioref">[4]</a></span>.</li>
+<li>Gebru et al., <em>Datasheets for Datasets</em>, for dataset provenance and documentation <span class="citation" data-cites="gebru2021datasheets"><a href="#ref-gebru2021datasheets" role="doc-biblioref">[5]</a></span>.</li>
+<li>National Institute of Standards and Technology, <em>AI RMF 1.0</em>, for risk-management context <span class="citation" data-cites="nist2023airmf"><a href="#ref-nist2023airmf" role="doc-biblioref">[6]</a></span>.</li>
 </ul>
 
 
@@ -1277,14 +2018,20 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <div id="ref-otel2025genai" class="csl-entry" role="listitem">
 <div class="csl-left-margin">[1] </div><div class="csl-right-inline">OpenTelemetry Authors, <span>“<span>OpenTelemetry</span> semantic conventions for generative <span>AI</span>.”</span> Accessed: Nov. 10, 2026. [Online]. Available: <a href="https://github.com/open-telemetry/semantic-conventions-genai">https://github.com/open-telemetry/semantic-conventions-genai</a></div>
 </div>
+<div id="ref-zhuge2025agentjudge" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">M. Zhuge <em>et al.</em>, <span>“<span class="nocase">Agent-as-a-Judge</span>: Evaluate agents with agents,”</span> in <em>Proceedings of the 42nd international conference on machine learning</em>, in Proceedings of machine learning research, vol. 267. 2025, pp. 80569–80611. Available: <a href="https://proceedings.mlr.press/v267/zhuge25a.html">https://proceedings.mlr.press/v267/zhuge25a.html</a></div>
+</div>
+<div id="ref-shi2026ajbench" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline">W. Shi <em>et al.</em>, <span>“<span>AJ-Bench</span>: Benchmarking agent-as-a-judge for environment-aware evaluation,”</span> in <em>Findings of the association for computational linguistics: ACL 2026</em>, 2026, pp. 25371–25413. Available: <a href="https://aclanthology.org/2026.findings-acl.1269/">https://aclanthology.org/2026.findings-acl.1269/</a></div>
+</div>
 <div id="ref-mcp2025spec" class="csl-entry" role="listitem">
-<div class="csl-left-margin">[2] </div><div class="csl-right-inline">Model Context Protocol contributors, <span>“Model context protocol specification, version 2025-06-18.”</span> Accessed: Nov. 10, 2026. [Online]. Available: <a href="https://modelcontextprotocol.io/specification/2025-06-18">https://modelcontextprotocol.io/specification/2025-06-18</a></div>
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline">Model Context Protocol contributors, <span>“Model context protocol specification, version 2025-06-18.”</span> Accessed: Nov. 10, 2026. [Online]. Available: <a href="https://modelcontextprotocol.io/specification/2025-06-18">https://modelcontextprotocol.io/specification/2025-06-18</a></div>
 </div>
 <div id="ref-gebru2021datasheets" class="csl-entry" role="listitem">
-<div class="csl-left-margin">[3] </div><div class="csl-right-inline">T. Gebru <em>et al.</em>, <span>“Datasheets for datasets,”</span> <em>Communications of the ACM</em>, vol. 64, no. 12, pp. 86–92, 2021, doi: <a href="https://doi.org/10.1145/3458723">10.1145/3458723</a>.</div>
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">T. Gebru <em>et al.</em>, <span>“Datasheets for datasets,”</span> <em>Communications of the ACM</em>, vol. 64, no. 12, pp. 86–92, 2021, doi: <a href="https://doi.org/10.1145/3458723">10.1145/3458723</a>.</div>
 </div>
 <div id="ref-nist2023airmf" class="csl-entry" role="listitem">
-<div class="csl-left-margin">[4] </div><div class="csl-right-inline">National Institute of Standards and Technology, <span>“<span>Artificial Intelligence Risk Management Framework (AI RMF 1.0)</span>,”</span> National Institute of Standards; Technology, NIST AI 100-1, 2023. doi: <a href="https://doi.org/10.6028/NIST.AI.100-1">10.6028/NIST.AI.100-1</a>.</div>
+<div class="csl-left-margin">[6] </div><div class="csl-right-inline">National Institute of Standards and Technology, <span>“<span>Artificial Intelligence Risk Management Framework (AI RMF 1.0)</span>,”</span> National Institute of Standards; Technology, NIST AI 100-1, 2023. doi: <a href="https://doi.org/10.6028/NIST.AI.100-1">10.6028/NIST.AI.100-1</a>.</div>
 </div>
 </div>
 </section>
