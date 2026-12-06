@@ -1051,6 +1051,25 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">max_wall_time_minutes</span><span class="kw">:</span><span class="at"> </span><span class="dv">45</span></span>
 <span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="fu">status</span><span class="kw">:</span><span class="at"> queued</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This abbreviated example omits the complete artifact hashes and sensitive configuration. In a real run, retain content-addressed references to every material artifact, plus service and schema versions needed to interpret the record later. At the same time, redact or encrypt sensitive payloads and keep secret values out of the manifest and ordinary logs. The run record is useful only if a future reviewer can recover the same evaluation inputs without recovering credentials that should have expired.</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Hierarchical data model from immutable EvaluationPackage to Run Manifest, per-case Trial Attempts, OTel Trace Spans, and EvalResultRow records">
+<div class="diagram-title">
+<p>Evaluation Data Model Hierarchy &amp; Lineage (1:N Relationships)</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. EvaluationPackage</strong> <em>(1)</em> Immutable digest pinning agent adapter, dataset split, sandbox plug-in, evaluators, and limits.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>2. Run Manifest</strong> <em>(1:N)</em> <code>run_id</code>, <code>tenant_id</code>, submitting principal, resolved versions, seeds, and overall terminal status.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>3. Trial / Attempt</strong> <em>(1:N)</em> <code>(case_id, attempt_k, seed)</code> — retries always append a new attempt record; failed attempts are never overwritten.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>4. Evidence &amp; Results</strong> <em>(1:N)</em> Linked OTel <code>Trace Spans</code>, authoritative <code>final_state</code> ref, and per-grader <code>EvalResultRow</code> (score, label, justification).</p>
+</div>
+</div>
+</div>
 </section>
 <section id="sec-18-9" class="level2">
 <h2 class="anchored" data-anchor-id="sec-18-9">16.9 Implement the API and run lifecycle</h2>
@@ -1094,6 +1113,48 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 </tbody>
 </table>
 <p>The API should expose explicit run states such as <code>validating</code>, <code>queued</code>, <code>provisioning</code>, <code>running</code>, <code>grading</code>, <code>aggregating</code>, <code>completed</code>, <code>failed</code>, <code>cancelled</code>, and <code>incomplete</code>. A run is <code>completed</code> only when every required trial and grader reaches a terminal state and the aggregation policy succeeds. If a worker disappears after an agent action may have occurred, the result is uncertain: reconcile environment state before deciding whether another attempt is safe.</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Run lifecycle state machine from validating through aggregating to terminal states completed, incomplete, failed, or cancelled">
+<div class="diagram-title">
+<p>Run Lifecycle State Machine</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>validating</strong> Resolve digests, schemas, permissions, and quotas.</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>queued</strong> Accepted with idempotency key; awaiting worker capacity.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>provisioning</strong> Spin up isolated sandbox &amp; inject scoped secrets.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>running</strong> Execute <code>(case_id, trial_k)</code> attempts &amp; collect OTel spans.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>grading</strong> Run deterministic, model, and human evaluators.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>aggregating</strong> Compute metrics, slice CIs, and hard-gate verdict.</p>
+</div>
+</div>
+<div class="flow-arrow-down">
+<p>↓ Terminal states (no silent fallback to pass) ↓</p>
+</div>
+<div class="flow-branches">
+<div class="flow-node node-green">
+<p><strong>completed</strong> All required trials, traces, and graders succeeded; report &amp; verdict ready.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>incomplete</strong> Missing trace, worker loss, or uncalibrated/timed-out grader → maps to <code>insufficient_evidence</code>.</p>
+</div>
+<div class="flow-node node-rose">
+<p><strong>failed</strong> Invalid package, unrecoverable infrastructure error, or quota exhaustion.</p>
+</div>
+<div class="flow-node node-slate">
+<p><strong>cancelled</strong> Caller cancelled; active workers signalled and partial attempts preserved.</p>
+</div>
+</div>
+</div>
 <p>Idempotency keys protect submission and artifact writes from duplicate requests; each trial also needs its own identity and isolated environment namespace. Retry only classified transient failures, with bounded attempts and backoff. Preserve original failures and state whether a retry was an infrastructure retry or a new agent trial. The quality report’s numerator and denominator must follow the evaluation specification, so failed infrastructure attempts stay visible instead of disappearing from the denominator.</p>
 <p>In CI, the client submits the package and waits or polls until the run reaches a terminal state. The service returns a structured gate result—<code>pass</code>, <code>fail</code>, or <code>insufficient_evidence</code>—with a report link and machine-readable summary. Webhooks need signatures, retries, and deduplication. If CI times out, the underlying run continues unless the caller explicitly cancels it, so the run ID lets the client reconnect rather than unknowingly submit duplicate work.</p>
 </section>
@@ -1152,6 +1213,52 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 </tr>
 </tbody>
 </table>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Three worker deployment topologies comparing service-hosted, customer-hosted pull worker, and hybrid VPC trust boundaries">
+<div class="diagram-title">
+<p>Worker Deployment Topologies &amp; Data-Residency Boundaries</p>
+</div>
+<div class="flow-lanes">
+<div class="flow-lane lane-blue">
+<div class="lane-title">
+<ol type="1">
+<li>Service-Hosted Worker</li>
+</ol>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Eval Cloud (Control + Execution + Evidence)</strong> Orchestrator, sandboxed workers, and results store all run in the service account.</p>
+</div>
+<div class="flow-node node-slate">
+<p><strong>Boundary:</strong> Customer code, test fixtures, and scoped tokens cross into the service cloud. Fastest onboarding.</p>
+</div>
+</div>
+<div class="flow-lane lane-green">
+<div class="lane-title">
+<ol start="2" type="1">
+<li>Customer-Hosted Worker (Pull)</li>
+</ol>
+</div>
+<div class="flow-node node-green">
+<p><strong>Customer VPC (Execution + Secrets + Tools)</strong> Customer-operated worker polls signed jobs outbound; raw traces &amp; internal credentials never leave VPC.</p>
+</div>
+<div class="flow-node node-slate">
+<p><strong>Boundary:</strong> Only approved, minimized <code>EvalResultRow</code> summaries return to the Control Plane.</p>
+</div>
+</div>
+<div class="flow-lane lane-purple">
+<div class="lane-title">
+<ol start="3" type="1">
+<li>Hybrid VPC Execution</li>
+</ol>
+</div>
+<div class="flow-node node-purple">
+<p><strong>Hosted Control &amp; Warehouse ↔︎ VPC Worker Pool</strong> Central UI, registry, and dashboards hosted; sandboxed execution runs inside customer’s cloud account.</p>
+</div>
+<div class="flow-node node-slate">
+<p><strong>Boundary:</strong> Balances central governance with private-tool access; requires shared conformance &amp; heartbeat SLAs.</p>
+</div>
+</div>
+</div>
+</div>
 <p>For a customer-hosted worker, outbound authenticated polling or a similarly controlled channel can reduce inbound exposure. The worker should verify signed job assignments, pin approved images, enforce local resource limits, and send only configured evidence fields. Because operation is shared, the service and customer also need a common account of heartbeats, cancellation, version skew, and lost connectivity. If the control plane cannot confirm completion, the run remains incomplete until the worker reconciles its durable local record.</p>
 <p>Do not claim equivalent reproducibility across worker models without testing it. Compare environment images, dependency resolution, clock behavior, network policy, and trace completeness on a shared conformance suite. Differences that remain should appear in the report.</p>
 </section>

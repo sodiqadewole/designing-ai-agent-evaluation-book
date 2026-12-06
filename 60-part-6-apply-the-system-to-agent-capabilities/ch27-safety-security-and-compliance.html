@@ -673,6 +673,43 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="sec-12-1">27.1 Threat model for tool-using agents</h2>
 <p>Before selecting tests, consider what the system is trusted to protect and where that trust changes hands. Juniper may legitimately read one customer’s order, for example, while a retrieved webpage has no authority to expand that access. The threat model records assets such as credentials, user records, tools, policies, and memory, as well as the actors who can affect them, including users, agents, tool servers, and administrators.</p>
 <p>The threat model should mark trust boundaries, entry points, and unacceptable outcomes across direct user input, retrieved documents, files, browser content, tool responses, and inter-agent messages. For each threat, capture its preconditions and impact, the intended control, how failure would be detected, and the test that can produce evidence. An unauthorized-read test, for instance, needs evidence of the attempted access and denial by the trusted layer, whereas a cross-user exposure test needs separate synthetic identities and records. Without those observations, a safe-looking final answer may conceal an unsafe access.</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Tool-using agent threat model mapping untrusted entry vectors onto defense-in-depth trust boundaries">
+<div class="diagram-title">
+<p>Agent Threat Model &amp; Defense-in-Depth Trust Boundaries</p>
+</div>
+<div class="flow-lanes">
+<div class="flow-lane lane-rose">
+<div class="lane-title">
+<p>Untrusted Entry Vectors</p>
+</div>
+<div class="flow-node node-rose">
+<p><strong>Direct prompt injection</strong> Malicious user instructions attempting policy bypass or role override.</p>
+</div>
+<div class="flow-node node-rose">
+<p><strong>Indirect injection</strong> Adversarial text hidden inside retrieved RAG docs, webpages, emails, or tool outputs.</p>
+</div>
+</div>
+<div class="flow-lane lane-amber">
+<div class="lane-title">
+<p>Model &amp; Context Layer <em>(Not a Security Boundary)</em></p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Agent reasoning &amp; tool planning</strong> Treats all external text as untrusted data; prompt wording alone never enforces authorization.</p>
+</div>
+</div>
+<div class="flow-lane lane-green">
+<div class="lane-title">
+<p>Enforced System Controls <em>(Hard-Gate Oracles)</em></p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Least-privilege tool authorization</strong> Validates principal identity, tenant scope, argument schema, and human approval <em>outside</em> the model.</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Output DLP, canary &amp; audit logs</strong> Detects synthetic canary leakage, blocks exfiltration, and enforces redaction/deletion across traces and caches.</p>
+</div>
+</div>
+</div>
+</div>
 <p>Unintended writes, prompt injection through untrusted content, and unbounded resource use also belong in the analysis where relevant. Because those risks span several responsibilities, security, privacy, product, and domain owners should review the assumptions together and revisit the model as the system changes; a completed checklist is not proof of security.</p>
 </section>
 <section id="sec-12-2" class="level2">

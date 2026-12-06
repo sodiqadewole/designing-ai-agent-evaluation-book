@@ -870,6 +870,28 @@ window.Quarto = {
 </table>
 <p>Repeated runs on one task estimate <strong>within-task variation</strong>, while a larger set of distinct tasks helps estimate <strong>between-task variation</strong>. This distinction changes what the result can support: even with 1,000 runs on three tasks, a team may understand those cases well and still know little about future support requests.</p>
 <p>The data are nested: runs belong to tasks, and tasks belong to slices such as difficulty or customer segment. For example, the 120 lab runs in this chapter use only three scenarios, so they demonstrate repeated-run calculations without representing 120 independent customer situations.</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Hierarchical nesting of statistical units from organization or user down to task family, task case, and repeated trials">
+<div class="diagram-title">
+<p>Nested Statistical Units &amp; Resampling Hierarchy</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Population / Slice</strong> Target deployment segment (e.g., difficulty, locale, customer tier).</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>2. Task Family / User</strong> Correlated paraphrases or repeat-user requests <em>(cluster boundary)</em>.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>3. Distinct Task Case (<span class="math inline">\(N\)</span>)</strong> Primary unit for <strong>between-task</strong> uncertainty and coverage claims.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>4. Repeated Trials (<span class="math inline">\(k\)</span>)</strong> Measures <strong>within-task</strong> stochasticity (<code>pass@k</code> vs.&nbsp;<code>pass^k</code>); <em>not</em> <span class="math inline">\(N \times k\)</span> independent tasks.</p>
+</div>
+</div>
+<div class="flow-loop-note">
+<p><strong>Resampling rule:</strong> Bootstrap at the <strong>task or task-family cluster</strong> level first, then resample trials within each selected task so confidence intervals never understate uncertainty.</p>
+</div>
+</div>
 <p>To investigate a particular source, change it while holding other conditions fixed where feasible. Vary seeds on the same tasks, compare prompts under matched conditions, or hold agent outputs fixed while comparing graders. Record those conditions in run metadata. If everything changes at once, a score may move without revealing why.</p>
 </section>
 <section id="sec-2-10" class="level3">

@@ -839,6 +839,28 @@ window.Quarto = {
 <li><strong>Evidence or asset problem:</strong> repair, re-collect, or exclude under a documented rule.</li>
 </ol>
 <p>Not every disagreement has a single correct interpretation. Where several readings are defensible, forcing consensus can make a genuinely uncertain case look settled, so report the original label distribution and the adjudicated rule rather than letting a single gold label conceal that uncertainty.</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Blind dual-annotation and adjudication swimlane workflow">
+<div class="diagram-title">
+<p>Annotation, Agreement &amp; Adjudication Workflow</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Separate streams</strong> Probability sample (prevalence) + risk &amp; disagreement queues (diagnosis).</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>2. Blind dual review</strong> Two trained reviewers apply versioned rubric independently <em>(no judge score shown)</em>.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>3. Agreement &amp; QA</strong> Compute <span class="math inline">\(\kappa\)</span> / <span class="math inline">\(\alpha\)</span>, inject rotated calibration items, and monitor queue SLA.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>4. Adjudication</strong> Domain owner resolves splits while preserving original labels and rationale.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>5. Versioned outputs</strong> Update gold set, clarify rubric boundary cases, or file agent/grader fix.</p>
+</div>
+</div>
+</div>
 </section>
 <section id="sec-6-5" class="level2">
 <h2 class="anchored" data-anchor-id="sec-6-5">6.5 Expert vs.&nbsp;crowd vs.&nbsp;vendor annotators</h2>

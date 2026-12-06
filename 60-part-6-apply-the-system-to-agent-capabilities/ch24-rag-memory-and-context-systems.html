@@ -683,6 +683,28 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="sec-9-1">24.1 RAG anatomy and failure taxonomy</h2>
 <p>A wrong answer is the beginning of an investigation, not a diagnosis. If the current warranty policy never entered the index, changing the answer prompt will not restore the missing source; if the correct passage was retrieved but omitted from the assembled context, the search component and the context builder present different questions for the team to investigate.</p>
 <p>The pipeline commonly includes query construction, retrieval, reranking, context selection, generation, and citation rendering. Classify failures at the earliest <em>observable</em> boundary: query formulation, retrieval miss, poor chunk, stale index, access-control leak, context truncation, ignored evidence, unsupported claim, or citation mismatch. That qualification matters because a trace can show what happened without always proving why it happened.</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="RAG pipeline failure-attribution schematic and cross-session memory lifecycle">
+<div class="diagram-title">
+<p>RAG Pipeline Failure-Attribution Boundaries &amp; Memory Lifecycle</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Query &amp; ACL filter</strong> Rewrite query + enforce user/tenant permissions <em>before</em> retrieval.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>2. Corpus &amp; retriever</strong> Chunking, freshness, embedding index → <code>Recall@k</code>, <code>Precision@k</code>, <code>nDCG@k</code>.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>3. Context assembly</strong> Rerank, budget, and compact passages <em>(watch truncation &amp; lost-in-the-middle)</em>.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>4. Generator &amp; citations</strong> Verify claim-level faithfulness, answer relevance, and valid citation IDs.</p>
+</div>
+</div>
+<div class="flow-loop-note">
+<p><strong>Cross-session memory layer (read / write / correct / delete):</strong> Evaluate write precision &amp; recall, grounded read provenance, correction compliance, checkpoint resume without duplicate actions, and <strong>zero deletion or cross-user leaks</strong> as hard gates (§24.9–24.10).</p>
+</div>
+</div>
 <p>To make the investigation reproducible, retain enough lineage to reconstruct the query and filters, corpus/index version, retrieved document IDs and ranks, chunk versions, prompt/context references, generated answer, citations, and grader version. That evidence still needs privacy controls, so minimize retained raw user data and enforce access boundaries in retrieval, not only in the model prompt.</p>
 </section>
 <section id="sec-9-2" class="level2">

@@ -112,6 +112,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../styles.css">
 </head>
@@ -618,6 +647,46 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="run-matched-cases-and-retain-every-attempt" class="level2">
 <h2 class="anchored" data-anchor-id="run-matched-cases-and-retain-every-attempt">10.3 Run matched cases and retain every attempt</h2>
 <p>For each planned case, create isolated state for baseline and candidate, then capture the same required evidence for each: case and attempt IDs, configuration and evaluator versions, status, response, tool events, state checks, latency, cost, and any safety findings. A run envelope and result record can reference access-controlled evidence rather than embedding unnecessary sensitive content.</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Matched paired offline comparison envelope comparing baseline and candidate manifests on identical versioned cases">
+<div class="diagram-title">
+<p>Matched Paired Comparison Envelope (Baseline vs.&nbsp;Candidate)</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Frozen Evaluation Envelope</strong> — Same versioned <code>case_set_digest</code>, isolated per-attempt state reset, pinned environment &amp; graders <em>(sealed holdout excluded from tuning)</em>.</p>
+</div>
+<div class="flow-lanes">
+<div class="flow-lane lane-slate">
+<div class="lane-title">
+<p>Baseline Arm</p>
+</div>
+<div class="flow-node node-slate">
+<p><strong>Pinned Baseline Manifest</strong> Runs every planned case <span class="math inline">\(i = 1 \dots N\)</span>; preserves timeouts, retries, and tool/state evidence.</p>
+</div>
+</div>
+<div class="flow-lane lane-purple">
+<div class="lane-title">
+<p>Candidate Arm</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>Pinned Candidate Manifest</strong> Runs exact same cases <span class="math inline">\(i = 1 \dots N\)</span> under identical budgets, retry policy, and graders.</p>
+</div>
+</div>
+</div>
+<div class="flow-arrow-down">
+<p>↓ Align per-case pairs <span class="math inline">\((y_{i,\text{cand}} - y_{i,\text{base}})\)</span> ↓</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-amber">
+<p><strong>Paired Delta &amp; Slices</strong> Mean gain, cluster-aware CI, per-slice regressions, and Manski bounds for missing pairs.</p>
+</div>
+<div class="flow-node node-rose">
+<p><strong>Non-Compensable Safety Gate</strong> Any unauthorized write or hard-gate violation forces <code>hold</code> regardless of mean gain.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Eligibility Verdict</strong> <code>eligible</code> (to proceed to holdout/shadow), <code>hold</code>, or <code>insufficient_evidence</code>.</p>
+</div>
+</div>
+</div>
 <p>When stochastic behavior warrants repetitions, specify how many attempts each variant receives and how they are aggregated. Attempts from the same case or family are not automatically independent observations. Analyze at the declared unit and use uncertainty methods that respect clustering; plan sample size or power for the intended effect and analysis rather than counting paraphrases as independent users.</p>
 <p>Keep timeouts, evaluator abstentions, budget exhaustion, infrastructure errors, and retries in the record. Apply the same predeclared retry policy to both variants. If a required side of a pair is missing, report the missing pair and investigate its reason; complete-case differences alone can be biased when missingness depends on the variant or task. Do not silently drop the missing row, select the first favorable retry, or fill it with a passing score.</p>
 </section>

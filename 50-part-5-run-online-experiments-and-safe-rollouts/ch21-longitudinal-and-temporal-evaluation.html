@@ -803,6 +803,52 @@ PSI with alpha=0.5: 1.384</code></pre>
 </section>
 <section id="temporal-validation" class="level2">
 <h2 class="anchored" data-anchor-id="temporal-validation">21.5 Temporal Validation</h2>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Comparison of three temporal validation protocols: time-based split with leakage gap, rolling window evaluation, and prequential evaluation">
+<div class="diagram-title">
+<p>Three Temporal Validation Protocols (Preventing Future-Label Leakage)</p>
+</div>
+<div class="flow-lanes">
+<div class="flow-lane lane-blue">
+<div class="lane-title">
+<ol type="1">
+<li>Time-Based Split</li>
+</ol>
+</div>
+<div class="flow-node node-blue">
+<p><code>Train (≤ t1)</code> → <code>Dev (t1..t2)</code> → <code>[Gap]</code> → <code>Test (&gt; t2)</code></p>
+</div>
+<div class="flow-node node-slate">
+<p>Prevents future labels, repeat users, and task families from leaking across evaluation periods.</p>
+</div>
+</div>
+<div class="flow-lane lane-teal">
+<div class="lane-title">
+<ol start="2" type="1">
+<li>Rolling Window</li>
+</ol>
+</div>
+<div class="flow-node node-teal">
+<p>Sliding window of last <span class="math inline">\(W\)</span> eligible cases → plots metric <span class="math inline">\(M(t)\)</span> with timestamped denominators.</p>
+</div>
+<div class="flow-node node-slate">
+<p>Short <span class="math inline">\(W\)</span> reacts fast but is noisy; overlapping windows are dependent and need time-aware CIs.</p>
+</div>
+</div>
+<div class="flow-lane lane-purple">
+<div class="lane-title">
+<ol start="3" type="1">
+<li>Prequential (Test-Then-Train)</li>
+</ol>
+</div>
+<div class="flow-node node-purple">
+<p>Score <span class="math inline">\(\tau_t\)</span> with frozen <span class="math inline">\(J_{t-1}\)</span> → await delayed authoritative label <span class="math inline">\(y_t\)</span> → log error → update to <span class="math inline">\(J_t\)</span>.</p>
+</div>
+<div class="flow-node node-slate">
+<p>Never score retrospectively with a model or judge that has already seen the case.</p>
+</div>
+</div>
+</div>
+</div>
 <section id="time-based-split" class="level3">
 <h3 class="anchored" data-anchor-id="time-based-split">Time-based split</h3>
 <p>The next question is whether an evaluation built from past data performs on cases that arrive later. A time-based split approximates that use: train before <span class="math inline">\(t_{\text{train\_end}}\)</span>, develop in the middle period, and test after <span class="math inline">\(t_{\text{dev\_end}}\)</span>. Use information available at each prediction time, and prevent repeated users, related cases, and future labels from leaking across splits. Recording any gap between periods and the population each split represents makes the resulting comparison easier to interpret.</p>

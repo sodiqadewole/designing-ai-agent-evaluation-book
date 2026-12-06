@@ -631,6 +631,28 @@ window.Quarto = {
 <section id="sec-3-12" class="level3">
 <h3 class="anchored" data-anchor-id="sec-3-12">4.1 Sandboxing: containers, VMs, browsers</h3>
 <p>Before selecting tools, the team needs a boundary around what Juniper can reach. A <strong>sandbox</strong> is an isolated execution environment intended to limit what an agent or its tools can access or change. It is especially important when an agent can execute code, browse websites, write files, install packages or call services with side effects.</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Isolated evaluation harness architecture from per-trial state reset through sandboxed execution and state-diff verification">
+<div class="diagram-title">
+<p>Isolated Evaluation Harness &amp; Ephemeral Sandbox Architecture</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Harness runner</strong> Loads pinned case, initial state snapshot, and step/time/cost caps.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>2. Ephemeral sandbox</strong> Isolated container/VM (<code>deny-by-default</code> network, no prod secrets).</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>3. Agent ↔︎ Tools / Simulator</strong> Calls mock, replay, or sandboxed tools while trace collector logs every step.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>4. State-diff &amp; reset check</strong> Captures pre/post authoritative state diff, destroys namespace, and verifies clean reset.</p>
+</div>
+</div>
+<div class="flow-loop-note">
+<p><strong>Isolation invariant:</strong> If reset verification fails or a worker crashes after a possible side effect, quarantine the worker and mark affected attempts <code>incomplete</code>—never reuse dirty state across trials.</p>
+</div>
+</div>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">

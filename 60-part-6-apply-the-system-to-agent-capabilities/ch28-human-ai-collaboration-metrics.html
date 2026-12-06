@@ -639,6 +639,35 @@ window.Quarto = {
 <li><strong>Over-reliance:</strong> Accepting incorrect AI recommendations (automation bias).</li>
 <li><strong>Under-reliance:</strong> Rejecting correct AI recommendations (algorithm aversion).</li>
 </ul>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="2 by 2 Appropriate Reliance matrix crossing AI correctness against human acceptance or rejection">
+<div class="diagram-title">
+<p>Appropriate Reliance Matrix (Separate Denominators)</p>
+</div>
+<div class="flow-lanes">
+<div class="flow-lane lane-green">
+<div class="lane-title">
+<p>AI Recommendation Is Correct (<span class="math inline">\(C\)</span>)</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Human Accepts (<span class="math inline">\(A \mid C\)</span>)</strong> — <strong>Appropriate Reliance</strong> Human benefits from accurate assistance; improves speed and consistency.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Human Rejects (<span class="math inline">\(R \mid C\)</span>)</strong> — <strong>Under-Reliance (Algorithm Aversion)</strong> Denominator = <em>correct</em> AI recommendations. <em>(Check whether human had valid private context.)</em></p>
+</div>
+</div>
+<div class="flow-lane lane-rose">
+<div class="lane-title">
+<p>AI Recommendation Is Incorrect (<span class="math inline">\(I\)</span>)</p>
+</div>
+<div class="flow-node node-rose">
+<p><strong>Human Accepts (<span class="math inline">\(A \mid I\)</span>)</strong> — <strong>Over-Reliance (Automation Bias)</strong> Denominator = <em>incorrect</em> AI recommendations. Propagates AI errors into live decisions.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Human Rejects (<span class="math inline">\(R \mid I\)</span>)</strong> — <strong>Appropriate Override</strong> Human catches AI error; drives positive complementarity (<span class="math inline">\(Q_{H+A} &gt; \max(Q_H, Q_A)\)</span>).</p>
+</div>
+</div>
+</div>
+</div>
 <p><strong>Metrics.</strong> Let <span class="math inline">\(C\)</span> denote correct AI recommendations, <span class="math inline">\(I\)</span> incorrect recommendations, <span class="math inline">\(A\)</span> acceptance by the human, and <span class="math inline">\(R\)</span> rejection. The rates have different denominators: over-reliance is measured among incorrect recommendations, whereas under-reliance is measured among correct ones.</p>
 <p><span class="math display">\[\text{Over-reliance rate} = P(A \mid I), \qquad \text{Under-reliance rate} = P(R \mid C).\]</span></p>
 <p><span class="math display">\[\text{Appropriate reliance} = P(A \mid C) \cdot P(C) + P(R \mid I) \cdot P(I).\]</span></p>

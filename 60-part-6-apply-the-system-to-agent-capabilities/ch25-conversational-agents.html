@@ -679,6 +679,28 @@ window.Quarto = {
 <section id="sec-10-2" class="level2">
 <h2 class="anchored" data-anchor-id="sec-10-2">25.2 Simulated users and scripted dialogs</h2>
 <p>A fixed script can reproduce the gift-return failure reliably: give the order number, introduce the gift detail, and check whether Juniper retains both. That makes scripted dialogs useful for regression tests, although they can be brittle when phrasing or turn order changes. A simulated user, by contrast, can vary those details, reveal information gradually, and respond to the agent’s questions.</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Multi-turn simulated-user evaluation loop separating hidden scenario state, agent-tool harness, and turn plus whole-conversation oracles">
+<div class="diagram-title">
+<p>Multi-Turn Simulated-User Evaluation Loop</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Scenario &amp; Persona</strong> Hidden user goal, constraints (e.g., gift return), seed, and stop rule.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>2. Simulated User</strong> Reveals details naturally across turns; never executes tools or acts as oracle.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>3. Agent + Isolated Harness</strong> Tracks slots &amp; policy across turns; calls sandboxed tools until resolved or max turns.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>4. Dual-Level Oracles</strong> <strong>Per-turn:</strong> slot accuracy, policy, tone. <strong>Whole-dialog:</strong> state outcome, persistence, safe escalation.</p>
+</div>
+</div>
+<div class="flow-loop-note">
+<p><strong>Anti-drift check:</strong> Periodically compare simulated conversations against human-reviewed real dialogues so the agent does not overfit to simulator quirks.</p>
+</div>
+</div>
 <p>That flexibility introduces another source of uncertainty: if the simulator’s objectives, memory, and stop conditions are poorly defined, an agent may learn to satisfy the simulator at the expense of the real user. Compare simulator behavior with reviewed real or expert-authored conversations, including turn distributions, clarification behavior, completion, and the kinds of misunderstandings that arise. Fixed seeds support regression, while varied seeds explore robustness. A human-reviewed set also helps detect simulator drift before it silently redefines success.</p>
 <section id="reusable-prompt-simulate-one-bounded-user" class="level3">
 <h3 class="anchored" data-anchor-id="reusable-prompt-simulate-one-bounded-user">Reusable prompt: simulate one bounded user</h3>

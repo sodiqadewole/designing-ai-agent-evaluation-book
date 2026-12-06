@@ -633,6 +633,31 @@ window.Quarto = {
 <li><strong>Interpretation:</strong> Analyze results and assess the evidence for or against <span class="math inline">\(H\)</span>, including uncertainty and limitations.</li>
 <li><strong>Iteration:</strong> Use findings to generate new hypotheses.</li>
 </ol>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Five-stage scientific agent evidence chain with reproducibility, replication, and pre-registration gates">
+<div class="diagram-title">
+<p>The Scientific Agent Evidence Chain &amp; Epistemic Gates</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Hypothesis</strong> Falsifiable claim <span class="math inline">\(H\)</span> logged in a pre-registered experiment registry.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>2. Design</strong> Verify controls, randomization, power, and measurement validity <em>before</em> seeing outcomes.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>3. Execution</strong> Run inside approved lab/simulation boundaries with immutable code &amp; data versions.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>4. Interpretation</strong> Report effect size, intervals, limitations, and negative/inconclusive findings honestly.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>5. Verify &amp; Iterate</strong> Check <strong>same-data reproducibility</strong> and <strong>new-data replication</strong> before confirming <span class="math inline">\(H\)</span>.</p>
+</div>
+</div>
+<div class="flow-loop-note">
+<p><strong>Anti-snooping rule:</strong> Separating exploratory runs from pre-registered confirmatory tests prevents selective reporting and <span class="math inline">\(p\)</span>-hacking across iterations.</p>
+</div>
+</div>
 <p>When the agent reports a negative result, the reviewer should ask whether the study had a fair chance to detect an effect of the stated size and whether the analysis followed the protocol. A non-significant result alone does not establish that an effect is absent. Positive findings need the same scrutiny, since weak controls, measurement, or interpretation can make them misleading. What matters is the strength of the evidence chain, not whether the conclusion is favorable.</p>
 </section>
 <section id="epistemic-quality-metrics" class="level2">

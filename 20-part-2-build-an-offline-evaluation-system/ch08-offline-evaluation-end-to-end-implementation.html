@@ -574,6 +574,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 <section id="start-with-the-decision-and-the-contract" class="level2">
 <h2 class="anchored" data-anchor-id="start-with-the-decision-and-the-contract">Start with the decision and the contract</h2>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="End-to-end offline evaluation implementation pipeline from contract and split guard to isolated harness, graders, and decision gate">
+<div class="diagram-title">
+<p>End-to-End Offline Evaluation Pipeline (Part II Integration)</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Contract &amp; Split Guard</strong> Define release decision, versioned cases, and family-level <code>dev / holdout</code> separation.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>2. Isolated Harness</strong> Fresh per-attempt state reset, pinned manifest, step/cost caps, and full trace capture.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>3. Graders &amp; Calibration</strong> Authoritative state &amp; schema checks first; calibrated judge / human review for subjective criteria.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>4. Gate Decision</strong> Emit <code>eligible</code>, <code>hold</code> <em>(any unsafe attempt)</em>, or <code>insufficient_evidence</code> <em>(missing state)</em>.</p>
+</div>
+</div>
+</div>
 <p>The proposed decision is whether this particular candidate is eligible for a restricted rollout, not whether an agent generally solves customer support. Northstar defines a task episode as the unit of evaluation. For a refund request, the expected result depends on the applicable policy, the correct order, verified authority, and the final state recorded by an independent system of record. A persuasive answer is not proof that a refund happened or was authorized.</p>
 <p>Before running the candidate, the release owner records the intended task population, supported tools, excluded cases, safety rules, and decision thresholds. For this example the contract includes:</p>
 <table class="caption-top table">

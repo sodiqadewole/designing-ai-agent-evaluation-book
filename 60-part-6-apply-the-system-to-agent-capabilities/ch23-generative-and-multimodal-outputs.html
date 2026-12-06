@@ -700,6 +700,57 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="sec-8-1">23.1 What changes outside agents: task families, output types, and choosing metrics</h2>
 <p>The museum’s opening date and the pronunciation of a street name are both quality questions, but they do not have the same unit of evidence. Begin with the unit—a claim, sentence, audio segment, image region, video interval, complete artifact, or user interaction—then name the quality that matters, who depends on it, and which failure blocks release. A scorecard can distinguish non-negotiable constraints, such as no invented dates, from graded qualities, such as readability, while leaving room for uncertainty or abstention.</p>
 <p>Match the metric to that task contract. Lexical overlap can help with constrained translation or transcription, but a correct paraphrase may share few words with its reference, while a learned similarity score may align with human judgments on one distribution and fail on another. Preference results also depend on sampling, rubric, context, and who reviewed the outputs, so put subgroup results and representative cases beside the aggregate.</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Multimodal evaluation routing schematic mapping text, image, video, audio, and cross-modal outputs to modality-specific metrics and qualified judges">
+<div class="diagram-title">
+<p>Multimodal Evaluation Routing: Output Modality → Signals → Qualified Oracles</p>
+</div>
+<div class="flow-lanes">
+<div class="flow-lane lane-blue">
+<div class="lane-title">
+<p>Text &amp; Multilingual</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Signals:</strong> Claim faithfulness, coverage, JSON Schema, ROUGE / BLEU / chrF, transfer gap.</p>
+</div>
+<div class="flow-node node-slate">
+<p><strong>Watch out:</strong> Overlap scores miss wrong numbers, dates, and negations; slice by worst language.</p>
+</div>
+</div>
+<div class="flow-lane lane-purple">
+<div class="lane-title">
+<p>Image (Understanding &amp; Gen)</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>Signals:</strong> Grounding IoU, OCR CER, counting, CLIPScore, gated prompt adherence, FID/KID.</p>
+</div>
+<div class="flow-node node-slate">
+<p><strong>Watch out:</strong> Never grade an image via a text-only caption; run media-ablation checks on VLM judges.</p>
+</div>
+</div>
+<div class="flow-lane lane-teal">
+<div class="lane-title">
+<p>Audio &amp; Speech</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Signals:</strong> WER (S/D/I split), sentence error rate, real-time factor, turn latency, MOS + interval.</p>
+</div>
+<div class="flow-node node-slate">
+<p><strong>Watch out:</strong> Transcripts hide prosody, interruptions, speaker overlap, and acoustic artifacts.</p>
+</div>
+</div>
+<div class="flow-lane lane-amber">
+<div class="lane-title">
+<p>Video &amp; Cross-Modal</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Signals:</strong> Event recall/order fidelity, temporal IoU, frame-sampling coverage, FVD, cross-modal safety.</p>
+</div>
+<div class="flow-node node-slate">
+<p><strong>Watch out:</strong> Separate factual/safety hard gates from subjective aesthetic or preference ratings.</p>
+</div>
+</div>
+</div>
+</div>
 </section>
 <section id="sec-8-2" class="level2">
 <h2 class="anchored" data-anchor-id="sec-8-2">23.2 Text generation tasks: summarization, translation, creative and structured output</h2>

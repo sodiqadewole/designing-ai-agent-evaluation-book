@@ -643,6 +643,28 @@ window.Quarto = {
 <section id="reward-hacking-in-evaluation" class="level2">
 <h2 class="anchored" data-anchor-id="reward-hacking-in-evaluation">12.3 Reward Hacking in Evaluation</h2>
 <p>A ranking tells us which candidates the evaluation prefers, but it does not establish that the preference remains trustworthy once agents are trained or selected to maximize it. The length-biased support answer illustrates the risk: a feature correlated with a favorable label in the training data can become an easy target for optimization.</p>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Preference-to-reward optimization loop guarded by an independent sealed holdout hacking-gap check">
+<div class="diagram-title">
+<p>Preference-to-Reward Optimization Loop &amp; Hacking-Gap Guard</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Pairwise Preferences</strong> Adjudicated comparisons <span class="math inline">\((x, y_w \succ y_l)\)</span> from representative, risk, and uncertainty streams.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>2. Reward / Ranking Model</strong> Fit Bradley–Terry <span class="math inline">\(\hat{R}_\theta(x, y)\)</span> or Elo/TrueSkill ratings on training pairs.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>3. Selection or RL Tuning</strong> Candidate reranking, best-of-<span class="math inline">\(N\)</span>, or RL policy optimization against <span class="math inline">\(\hat{R}_\theta\)</span>.</p>
+</div>
+<div class="flow-node node-rose">
+<p><strong>4. Holdout Hacking-Gap Check</strong> Compare <span class="math inline">\(\hat{R} - \hat{Q}_{\text{holdout}}\)</span> on a sealed, human-reviewed set + length/style invariance probes.</p>
+</div>
+</div>
+<div class="flow-loop-note">
+<p><strong>Guardrail invariant:</strong> Rising <span class="math inline">\(\hat{R}\)</span> with flat or falling <span class="math inline">\(\hat{Q}_{\text{holdout}}\)</span> signals proxy exploitation (such as verbosity bias), not true quality improvement.</p>
+</div>
+</div>
 <p><strong>Definition 13.2 (Reward hacking).</strong> An agent or grader exploits the reward model’s blind spots to achieve a high score without improving true quality. Formally, the agent optimizes <span class="math inline">\(\hat{R}(x, y)\)</span> rather than the true quality <span class="math inline">\(Q(x, y)\)</span>, and <span class="math inline">\(\hat{R} \neq Q\)</span> in regions the agent discovers.</p>
 <p><strong>Example.</strong> A summarization agent rewarded for length may produce verbose summaries that score high on <span class="math inline">\(\hat{R}\)</span> but are judged lower by humans. Similarly, a coding agent rewarded for passing a fixed set of unit tests may hardcode outputs for those particular cases. In each example, the measurable proxy improves while the broader quality it was intended to represent does not.</p>
 <p><strong>Detecting reward hacking.</strong> One diagnostic compares the reward model’s scores with an independently produced quality signal on a held-out set. The subtraction below is interpretable only if the two signals measure a comparable quantity on a meaningful common scale. Even then, an independent judge can share the reward model’s errors, so independence of the scoring process alone does not establish validity.</p>

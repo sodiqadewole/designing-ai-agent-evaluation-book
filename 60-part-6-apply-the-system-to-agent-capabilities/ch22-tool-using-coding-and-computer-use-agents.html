@@ -822,6 +822,46 @@ disclosures_complete=True; opt_out_respected=True; send_allowed=False</code></pr
 </section>
 <section id="sec-7-6" class="level3">
 <h3 class="anchored" data-anchor-id="sec-7-6">22.6 Test-based grading for code agents</h3>
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Comparison of execution sandboxes and authoritative oracles across function-calling, coding, and computer-use agents">
+<div class="diagram-title">
+<p>Execution Sandboxes &amp; Oracles Across Action-Taking Agents</p>
+</div>
+<div class="flow-lanes">
+<div class="flow-lane lane-blue">
+<div class="lane-title">
+<p>Function-Calling / MCP Agents</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Sandbox:</strong> Mock/stubbed APIs or ephemeral service replica with least-privilege tool schemas.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Oracle:</strong> Argument JSON Schema + authorization policy + authoritative post-call state invariants.</p>
+</div>
+</div>
+<div class="flow-lane lane-purple">
+<div class="lane-title">
+<p>Coding Agents</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>Sandbox:</strong> Disposable container with pinned repo commit, toolchain, and deny-by-default network.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Oracle:</strong> Visible + hidden unit/regression tests, static/security checks, and patch-scope audit <em>(not diff match)</em>.</p>
+</div>
+</div>
+<div class="flow-lane lane-amber">
+<div class="lane-title">
+<p>Computer-Use &amp; Web Agents</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Sandbox:</strong> Isolated browser profile or desktop VM with fixed viewport, synthetic accounts, and resettable app state.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Oracle:</strong> Resulting DOM/database state + screenshot/action trace + zero destructive side effects <em>(not click count)</em>.</p>
+</div>
+</div>
+</div>
+</div>
 <p>For a code agent, the task outcome is often a patch, which should be graded against the task contract rather than similarity to a reference diff. Existing tests, tests for the requested behavior, static checks, and relevant regression suites provide complementary evidence. A pass establishes only that the tested checks passed in the tested environment; it does not establish correctness for untested behavior.</p>
 <p>Protect against test gaming: include hidden tests where feasible, verify that tests remain present and meaningful, inspect changed files, and check security or API invariants. Report task success, regression rate, test coverage relevant to the change, build status, patch scope, and human review separately. SWE-bench illustrates repository-level issue resolution evaluated through task-specific tests <span class="citation" data-cites="jimenez2023swebench"><a href="#ref-jimenez2023swebench" role="doc-biblioref">[5]</a></span>.</p>
 </section>
