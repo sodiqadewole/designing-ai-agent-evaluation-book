@@ -202,6 +202,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -597,6 +603,9 @@ window.Quarto = {
 <section id="sec-19-7" class="level3">
 <h3 class="anchored" data-anchor-id="sec-19-7">19.1 Shadow traffic</h3>
 <p>Shadow evaluation asks what a candidate agent would do on current production inputs without letting it reply to users or change consequential state. The gateway serves the incumbent response normally while forwarding an eligible, privacy-screened copy of the request—asynchronously, off the user-facing critical path—to the candidate. That lets the team compare the candidate’s outputs, planned tool calls, latency, token cost, and guardrail triggers against real traffic distributions before exposing a single user.</p>
+<div id="fig-ch19-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch19-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Shadow mirroring and write-isolation architecture separating live incumbent serving from dry-run candidate evaluation">
 <div class="diagram-title">
 <p>Shadow Mirroring &amp; Write-Isolation Architecture</p>
@@ -636,9 +645,21 @@ window.Quarto = {
 <p><strong>Shadow comparator → Adjudication &amp; go/no-go review</strong> Diffs planned tool calls, guardrail denials, latency, and token cost; incumbent outputs are diagnostic baselines, never ground truth.</p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch19-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Shadow Mirroring &amp; Write-Isolation Architecture.
+</figcaption>
+</figure>
+</div>
 <section id="write-isolation-patterns-for-stateful-agents" class="level4">
 <h4 class="anchored" data-anchor-id="write-isolation-patterns-for-stateful-agents">Write-isolation patterns for stateful agents</h4>
 <p>For a pure text summarizer, dropping the candidate’s response is enough. For a tool-using agent that issues refunds, edits tickets, or sends emails, <strong>a shadow run that can mutate shared state is a production incident</strong>. Enforce isolation outside the model using one of three patterns:</p>
+<div id="tbl-ch19-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch19-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Write-isolation patterns for stateful agents (Pattern, How it works, When to use it, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch19-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -675,6 +696,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Shadow traffic shows how a candidate behaves on current inputs, not how users would respond to it. The incumbent response is not ground truth: if the candidate would have asked a clarifying question instead of issuing a refund, the user’s counterfactual reply is never observed. Review candidate–incumbent disagreements against adjudicated policy and state evidence, track eligibility and capture rates separately (dropped mirrors can hide timeouts), protect sensitive content at the mirroring boundary, and do not treat shadow agreement as proof of correctness or causal benefit.</p>
 </section>
 </section>
@@ -684,6 +708,12 @@ window.Quarto = {
 <section id="exposure-cap-sizing-and-staged-progression" class="level4">
 <h4 class="anchored" data-anchor-id="exposure-cap-sizing-and-staged-progression">Exposure-cap sizing and staged progression</h4>
 <p>Size each canary stage from the worst-case harm you can tolerate and the minimum exposure needed to observe operational health, rather than picking an arbitrary percentage:</p>
+<div id="tbl-ch19-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch19-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Exposure-cap sizing and staged progression (Stage, Typical exposure, Minimum dwell &amp; evidence, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch19-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -725,6 +755,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Pin exposure by a stable unit (such as user or account ID) so a customer does not flip between incumbent and candidate mid-conversation. Exclude irreversible or high-impact workflows from Stage 1 until lower-risk traffic is verified.</p>
 </section>
 <section id="automated-rollback-stop-rules-and-hysteresis" class="level4">

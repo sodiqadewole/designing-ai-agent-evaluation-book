@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -633,6 +639,9 @@ window.Quarto = {
 <li><strong>Interpretation:</strong> Analyze results and assess the evidence for or against <span class="math inline">\(H\)</span>, including uncertainty and limitations.</li>
 <li><strong>Iteration:</strong> Use findings to generate new hypotheses.</li>
 </ol>
+<div id="fig-ch30-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch30-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Five-stage scientific agent evidence chain with reproducibility, replication, and pre-registration gates">
 <div class="diagram-title">
 <p>The Scientific Agent Evidence Chain &amp; Epistemic Gates</p>
@@ -658,6 +667,12 @@ window.Quarto = {
 <p><strong>Anti-snooping rule:</strong> Separating exploratory runs from pre-registered confirmatory tests prevents selective reporting and <span class="math inline">\(p\)</span>-hacking across iterations.</p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch30-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: The Scientific Agent Evidence Chain &amp; Epistemic Gates.
+</figcaption>
+</figure>
+</div>
 <p>When the agent reports a negative result, the reviewer should ask whether the study had a fair chance to detect an effect of the stated size and whether the analysis followed the protocol. A non-significant result alone does not establish that an effect is absent. Positive findings need the same scrutiny, since weak controls, measurement, or interpretation can make them misleading. What matters is the strength of the evidence chain, not whether the conclusion is favorable.</p>
 </section>
 <section id="epistemic-quality-metrics" class="level2">
@@ -667,6 +682,12 @@ window.Quarto = {
 <p><span class="math display">\[\text{Novelty}(H) = 1 - \max_{H' \in \mathcal{L}} \text{sim}(H, H'),\]</span></p>
 <p>where <span class="math inline">\(\mathcal{L}\)</span> is the literature corpus and <span class="math inline">\(\text{sim}\)</span> is a semantic similarity measure. This is a similarity-based proxy, not a direct measure of scientific novelty, and its interpretation depends on the corpus, coverage, embedding model, and similarity scale. For example, cosine similarity can be negative, so the expression is not automatically bounded between zero and one. A semantically dissimilar hypothesis may nevertheless restate known work, while a similar formulation may contain a genuinely new contribution. Before making a novelty claim, document the search coverage and seek expert review.</p>
 <p><strong>Experimental design quality.</strong> Novelty alone cannot tell Compass whether a proposed experiment can answer its question. A review of the design can instead examine distinct dimensions such as:</p>
+<div id="tbl-ch30-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch30-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Epistemic Quality Metrics (Dimension, Metric).
+</figcaption>
+<div aria-describedby="tbl-ch30-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -693,6 +714,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p><strong>Interpretation validity:</strong> Does the conclusion follow from the evidence?</p>
 <p><span class="math display">\[\text{Interpretation score} = P(\text{conclusion warranted} \mid \text{data, design}).\]</span></p>
 <p>This expression names the intended quantity, but it does not supply a way to calculate a calibrated probability. A p-value, for example, is not the probability that a conclusion is warranted. A team using the score therefore needs an explicit model or expert-labeling procedure, a definition of “warranted,” and validation against independent assessments. In many settings, an anchored qualitative judgment with documented uncertainty is more defensible than an unsupported numerical probability.</p>
@@ -733,6 +757,12 @@ planned sample: 63 per arm; total=126</code></pre>
 <section id="process-level-evaluation-for-scientific-agents" class="level2">
 <h2 class="anchored" data-anchor-id="process-level-evaluation-for-scientific-agents">30.3 Process-Level Evaluation for Scientific Agents</h2>
 <p>Returning to Compass’s report, a final verdict of “unsupported” would be useful but incomplete. Was the relevant literature missed, the control omitted, or the analysis misinterpreted? Inspecting the observable work at each stage helps locate the break and decide what needs to change:</p>
+<div id="tbl-ch30-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch30-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Process-Level Evaluation for Scientific Agents (Surface, What to check).
+</figcaption>
+<div aria-describedby="tbl-ch30-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 37%">
@@ -771,6 +801,9 @@ planned sample: 63 per arm; total=126</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>These checks do not all have the same oracle. A protocol can be compared with the recorded execution, while a judgment about whether a control is adequate may need qualified domain review. In either case, preserving the artifacts and decisions behind the judgment lets another reviewer inspect it.</p>
 </section>
 <section id="reproducibility-and-replicability" class="level2">

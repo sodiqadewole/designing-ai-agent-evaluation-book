@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -699,6 +705,12 @@ window.Quarto = {
 <section id="sec-17-6" class="level3">
 <h3 class="anchored" data-anchor-id="sec-17-6">9.6 Categories of tools</h3>
 <p>Choosing a tool begins with the role it will play in the evaluation lifecycle:</p>
+<div id="tbl-ch09-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch09-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Categories of tools (Category, Examples of responsibility, Questions to ask).
+</figcaption>
+<div aria-describedby="tbl-ch09-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -740,6 +752,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Inspect AI and DeepEval serve different workflows, and both can use shared Python task data and deterministic product oracles <span class="citation" data-cites="aisi2025inspect confidentai2025deepeval"><a href="#ref-aisi2025inspect" role="doc-biblioref">[7]</a>, <a href="#ref-confidentai2025deepeval" role="doc-biblioref">[8]</a></span>. Their availability does not remove the team’s measurement responsibilities: neither tool, by itself, validates a judge or makes a task set representative.</p>
 </section>
 <section id="sec-17-7" class="level3">
@@ -765,6 +780,31 @@ window.Quarto = {
 <section id="sec-17-9" class="level3">
 <h3 class="anchored" data-anchor-id="sec-17-9">9.9 Integrating with your agent framework</h3>
 <p>Portability matters not only when storing a score, but also when collecting the events behind it. Capture evidence at stable boundaries: model request, tool request and result, state change, and final response. A provider-neutral agent interface makes model adapters replaceable without rewriting task data, while framework callbacks can capture events when they do so consistently. Otherwise, add a small wrapper.</p>
+<div id="fig-ch09-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch09-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Portable adapter envelope decoupling canonical tasks and oracles from vendor evaluation frameworks">
+<div class="diagram-title">
+<p>Portable Adapter Envelope (Avoiding Framework Lock-In)</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>Canonical Assets (Owned)</strong> Versioned task cases, policy oracles, deterministic checks, and <code>EvalResultRow</code> schema.</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>Thin Integration Edge</strong> Maps canonical inputs/outputs into framework adapters without embedding business logic.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Pluggable Runners &amp; Platforms</strong> Inspect AI, DeepEval, custom CI runner, or hosted EaaS—swappable without rewriting tasks.</p>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch09-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Portable Adapter Envelope (Avoiding Framework Lock-In).
+</figcaption>
+</figure>
+</div>
 <p>Go beyond the framework’s demo path. Verify that evaluation and production exercise the same critical authorization and validation logic. Run tests in isolated environments using synthetic data, pin dependencies, and save the adapter version with each run.</p>
 </section>
 </section>

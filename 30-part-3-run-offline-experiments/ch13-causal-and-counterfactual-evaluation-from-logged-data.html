@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -678,6 +684,12 @@ window.Quarto = {
 <section id="worked-example-logged-bandit-actions" class="level4">
 <h4 class="anchored" data-anchor-id="worked-example-logged-bandit-actions">Worked example: logged bandit actions</h4>
 <p>Consider four independent fictional requests. The target policy always chooses action <span class="math inline">\(A\)</span>; the logging policy chose <span class="math inline">\(A\)</span> or <span class="math inline">\(B\)</span> with probability 0.5 each. The observed rewards and outcome-model predictions are:</p>
+<div id="tbl-ch13-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch13-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Worked example: logged bandit actions (Request, Logged action, Reward <span class="math inline">\(r_i\)</span>, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch13-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 16%">
@@ -726,6 +738,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>The unit is one request, and each estimator averages over <span class="math inline">\(N=4\)</span> logged requests. For deterministic target action <span class="math inline">\(A\)</span>, the importance weight is <span class="math inline">\(w_i=\mathbb{I}\{a_i=A\}/0.5\)</span>, giving <span class="math inline">\((2,2,2,0)\)</span>.</p>
 <p><span class="math display">\[
 \hat V_{\mathrm{IS}}=(2\cdot1+2\cdot1+2\cdot0+0\cdot1)/4=1.00,\qquad
@@ -824,6 +839,9 @@ Y &amp;:= g(S_0, A_0, \dots, S_T, A_T, U_Y)
 </section>
 <section id="practical-evaluation-protocol" class="level2">
 <h2 class="anchored" data-anchor-id="practical-evaluation-protocol">13.6 Practical Evaluation Protocol</h2>
+<div id="fig-ch13-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch13-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Off-policy estimator selection decision diagram">
 <div class="diagram-title">
 <p>Off-Policy Estimator Selection</p>
@@ -865,6 +883,12 @@ Y &amp;:= g(S_0, A_0, \dots, S_T, A_T, U_Y)
 </div>
 </div>
 </div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch13-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Off-Policy Estimator Selection.
+</figcaption>
+</figure>
 </div>
 <p>The choice is not just between estimators: first decide whether the evidence can identify the claim. For Juniper’s deployment decision, define the target population, comparison workflow, outcome, and time window; then examine whether the logs cover the users, contexts, and decisions the target policy will encounter.</p>
 <p><strong>Step 1 — Record decision evidence responsibly.</strong> Capture the relevant pre-action history, actions, observations, outcomes, and behavior-policy probabilities, together with policy and environment versions. Minimize sensitive data and apply appropriate purpose, access, retention, and deletion controls; “more logging” is not a substitute for valid evidence.</p>

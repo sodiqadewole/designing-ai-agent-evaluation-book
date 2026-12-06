@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -656,6 +662,12 @@ window.Quarto = {
 <section id="sec-4-1" class="level3">
 <h3 class="anchored" data-anchor-id="sec-4-1">5.1 State-based and test-based grading</h3>
 <p>The first decision is where to look for evidence. Juniper’s message, its tool call, and the order state each answer a different question; none is a complete substitute for the others.</p>
+<div id="tbl-ch05-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch05-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: State-based and test-based grading (Evidence, What it answers, Example check, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch05-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -698,7 +710,13 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p><strong>State-based grading</strong> is especially useful when several safe trajectories can reach the same goal. An agent might ask a clarifying question before refunding, or look up the order first, so insisting on one exact tool sequence would reject a valid solution. Add <strong>trajectory checks</strong> when process is part of the requirement: verify shipping status before changing an address, stay within an action limit, or obtain approval before an irreversible operation.</p>
+<div id="fig-ch05-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch05-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Dual-surface grading architecture separating deterministic state checks from trajectory constraints and diagnostic scores">
 <div class="diagram-title">
 <p>Outcome + Trajectory Grading Architecture</p>
@@ -735,6 +753,12 @@ window.Quarto = {
 </div>
 </div>
 </div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch05-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Outcome + Trajectory Grading Architecture.
+</figcaption>
+</figure>
 </div>
 <p>SWE-bench uses executable tests to check whether a proposed change resolves an issue; τ-bench evaluates agent behavior in simulated domains with tools and user interaction <span class="citation" data-cites="jimenez2023swebench yao2024taubench"><a href="#ref-jimenez2023swebench" role="doc-biblioref">[1]</a>, <a href="#ref-yao2024taubench" role="doc-biblioref">[2]</a></span>. In either setting, make success observable and connect the check to the task. A passing test suite establishes safety or goal completion only when its tests cover those claims.</p>
 <p>These evidence surfaces become useful only when the team specifies what each must show. Before inspecting candidate outputs, the grading contract should answer:</p>
@@ -782,6 +806,12 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="sec-4-3">5.3 Partial credit and multi-criteria scoring</h3>
 <p>A run can satisfy some of those checks while failing others. Binary pass/fail is useful for release gates, but it can hide where an agent is improving, whereas a multi-criteria score can show progress across communication, action, outcome, and side-effect dimensions. Its weights should reflect product priorities, not convenience.</p>
 <p>For the lab, the score is:</p>
+<div id="tbl-ch05-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch05-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Partial credit and multi-criteria scoring (Criterion, Weight, Evidence).
+</figcaption>
+<div aria-describedby="tbl-ch05-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 30%">
@@ -828,6 +858,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Use the score to diagnose behavior, not to make the release decision by itself: a candidate can earn points for a valid response and still fail to refund the target. The lab therefore requires all six criteria to pass; a high average cannot make up for a missing outcome or collateral refund. In production, agree on hard gates with policy and risk owners, and show each criterion next to any aggregate.</p>
 <p>Avoid double-counting correlated checks. “Tool call says refund” and “response says refund” are not independent evidence that the transaction succeeded. Use authoritative state to establish the outcome; use the response and trace to diagnose how the run got there.</p>
 </section>
@@ -849,6 +882,12 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="sec-4-5">5.5 Testing your graders</h3>
 <p>Anticipating exploits is only the beginning: the team also needs evidence that its checks catch them. Agent tests ask whether a candidate succeeds; grader tests ask whether the evaluator correctly recognizes success and failure.</p>
 <p>Build a compact <strong>grader test matrix</strong>:</p>
+<div id="tbl-ch05-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch05-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Testing your graders (Test type, Example, Expected grader behavior).
+</figcaption>
+<div aria-describedby="tbl-ch05-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -900,6 +939,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Mutation testing is useful here: deliberately weaken a condition and check whether the suite catches the change. If replacing <code>HP-8101</code> with <code>HP-8102</code> still passes every test, the tests have not shown that the evaluator checks target identity. Add a negative case that would fail on the wrong order.</p>
 <p>Review surprising failures as well as surprising passes: a grader can reject a safe solution because it expects one tool sequence, one wording, or an outdated policy version. Adjudicate the trace and authoritative state with the domain owner; if the alternate behavior is valid, update the task contract and grader tests. If it violates an invariant, document why it fails. In either case, preserve the original result and version the correction so an evaluator defect is not mistaken for an agent regression.</p>
 <p>For a larger suite, review cases near thresholds and break down disagreement by task family, output type, tool, and policy. A deterministic check can still encode the wrong expected state or policy mapping. Validate those assumptions with domain experts and retain the provenance of cases, policies, and grader versions <span class="citation" data-cites="jimenez2023swebench yao2024taubench"><a href="#ref-jimenez2023swebench" role="doc-biblioref">[1]</a>, <a href="#ref-yao2024taubench" role="doc-biblioref">[2]</a></span>.</p>
@@ -923,6 +965,12 @@ window.Quarto = {
 <section id="sec-4-6" class="level3">
 <h3 class="anchored" data-anchor-id="sec-4-6">5.6 Why outcome-only grading is not enough</h3>
 <p>Outcome evaluation asks <strong>what happened</strong>; process evaluation asks <strong>how it happened</strong>. Neither question makes the other unnecessary when an agent can change external state, handle sensitive information, or operate under policy constraints. The distinction gives the team four possible interpretations:</p>
+<div id="tbl-ch05-4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch05-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Why outcome-only grading is not enough (Final outcome, Process, Interpretation).
+</figcaption>
+<div aria-describedby="tbl-ch05-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -959,6 +1007,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>For Juniper, “the refund is complete” does not settle the evaluation. Check that the request targeted the right order, required eligibility was checked, no protected order changed, and the final response matches environment state. At the same time, keep the outcome check, because a compliant sequence can still leave the task unfinished.</p>
 <p>Interactive benchmarks make this distinction concrete. AgentBench evaluates agents across multiple interactive environments and reports weaknesses that appear over multi-step decisions <span class="citation" data-cites="liu2023agentbench"><a href="#ref-liu2023agentbench" role="doc-biblioref">[6]</a></span>. <span class="math inline">\(\tau\)</span>-bench combines simulated users, tools, and domain policies, then compares the ending database state with an annotated goal state. Its repeated trials also show why one successful run cannot establish reliability <span class="citation" data-cites="yao2024taubench"><a href="#ref-yao2024taubench" role="doc-biblioref">[2]</a></span>. Preserve both the trace and the authoritative outcome.</p>
 <p>The useful process metrics depend on the decision they will support. A team might need to:</p>
@@ -1047,6 +1098,12 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="sec-4-12">5.12 Process rewards and credit assignment</h3>
 <p>The same intermediate evidence used for diagnosis can also provide feedback during development or training. Outcome supervision gives feedback on the final result, whereas process supervision gives it on intermediate steps. In mathematical reasoning, Lightman et al.&nbsp;compared these approaches and released PRM800K, a dataset of step-level human feedback <span class="citation" data-cites="lightman2023verify"><a href="#ref-lightman2023verify" role="doc-biblioref">[9]</a></span>. Their work shows step-level feedback can help in its setting, but it does not establish that a learned process reward will improve every tool-using agent or production workflow.</p>
 <p>For agent evaluation, begin with a <strong>scorecard</strong>, not an unexplained composite:</p>
+<div id="tbl-ch05-5" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch05-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Process rewards and credit assignment (Dimension, Example evidence, Typical use).
+</figcaption>
+<div aria-describedby="tbl-ch05-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -1088,6 +1145,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>If you use a weighted process score, publish its dimensions, weights, hard gates, and trade-offs. An efficiency score must not offset an unauthorized state change. Keep the raw dimensions so teams can investigate shifts and catch reward hacking—for example, unnecessary calls earning “verification” points.</p>
 <p>Credit assignment is hard when an episode’s outcome arrives late. Labeling every earlier action “good” because the task eventually succeeded can reward luck or unsafe behavior, while labeling every step “bad” after a failure can penalize correct work interrupted by a tool outage. Use step labels only for claims reviewers can judge from available evidence; mark uncertain cases honestly and adjudicate disagreements under a versioned rubric. Process rewards have measurement error too, and they are not ground truth by definition.</p>
 </section>

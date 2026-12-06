@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -658,6 +664,9 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="sec-18-1">16.1 Reference architecture</h2>
 <p>Juniper’s repeated write exposes the first architecture decision: where does trusted service code end and agent-supplied execution begin? To make that boundary explicit, the control plane accepts and validates evaluation definitions, the execution plane runs the agent, tools, and environment, and the evidence plane validates and stores traces and results under tenant-scoped access controls. Those are logical responsibilities, not necessarily separate products or machines.</p>
 <p>The boundaries also divide accountability. A product team owns its agent and business policies, while the service operator owns the runner, isolation, trace integrity, evaluator execution, and result delivery. Neither side automatically owns every external dependency, so the contract needs to assign responsibility for failures at their interfaces.</p>
+<div id="fig-ch16-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch16-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Evaluation as a Service reference architecture with control plane, execution plane, tenant agent boundary, and evidence plane">
 <div class="diagram-title">
 <p>Evaluation as a Service: Trust Boundaries &amp; Planes</p>
@@ -708,7 +717,19 @@ window.Quarto = {
 </div>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch16-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Evaluation as a Service: Trust Boundaries &amp; Planes.
+</figcaption>
+</figure>
+</div>
 <p>The diagram makes the boundaries concrete. Each crossing needs an explicit contract, because an invalid request, an unsafe side effect, and a missing trace require different responses:</p>
+<div id="tbl-ch16-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch16-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Reference architecture (Boundary, Inside, Crossing contract, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch16-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -757,10 +778,19 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>This separation matters in Juniper’s refund case. The service may check whether a refund was authorized, but it does not grant the agent refund authority. Likewise, a passing evaluation does not authorize deployment unless the customer’s release policy explicitly maps that result to an action.</p>
 <section id="sec-evaluation-service-workflows" class="level3">
 <h3 class="anchored" data-anchor-id="sec-evaluation-service-workflows">Connecting the four workflows</h3>
 <p>The same service boundaries can support more than one evaluation workflow, but the inputs and responsibilities differ. The following is an integration design, not a claim that the accompanying fixture implements these interfaces:</p>
+<div id="tbl-ch16-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch16-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Connecting the four workflows (Workflow, Inputs and service contribution, Separate responsibility).
+</figcaption>
+<div aria-describedby="tbl-ch16-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -797,6 +827,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>These workflows form a loop: reviewed production findings can become approved regression cases or evaluator updates for later offline runs. Keep independent holdouts separate from tuning and calibration, and do not interpret a targeted incident-review sample as a population estimate. A serious incident can require an immediate response without waiting for the evaluation cycle.</p>
 <p>For production, the <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html#ch-18-release-readiness">configuration-integrity guide</a> connects an approved release manifest to rollout-scoped authorization and observed model-call configuration. Keep that production release manifest distinct from the evaluation run manifest: approval must bind the tested artifacts to the deployment, while missing runtime evidence remains unverified.</p>
 <p>Juniper may eventually run workers in customer networks while keeping scheduling in its own account. Although physical placement can change, the logical contracts still apply. For each deployment, establish where data is decrypted, where plug-in code executes, who controls credentials, and which records the service operator can inspect.</p>
@@ -837,6 +870,12 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="sec-18-6">16.6 Reliability objectives for the evaluation system</h2>
 <p>Juniper’s team has now mapped the components and compared deployment models. The remaining question is what teams can rely on when the evaluation service itself is unhealthy. A missing trace, stale grader, dropped annotation, or delayed alert can make an unhealthy agent look fine—or hide a real regression. Reliability therefore applies to the <strong>measurement pipeline</strong>, too: define service-level indicators (SLIs) from observable events, set service-level objectives (SLOs) that protect specific decisions, and agree on the response before an objective is missed.</p>
 <p>An SLI is a measured ratio or distribution over a stated window, while the SLO sets the target for that measure and window. Neither says by itself whether the agent meets its quality target.</p>
+<div id="tbl-ch16-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch16-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Reliability objectives for the evaluation system (Evaluation-system SLI, Example objective for a release-evaluation service, When it misses).
+</figcaption>
+<div aria-describedby="tbl-ch16-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -873,11 +912,20 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>These examples show how to shape an objective; the values are not universal targets. Set each target using the consequence of failure, observed baseline, recovery capability, and cost of greater reliability. Before measuring, define eligibility and exclusions—for example, whether a customer-cancelled job belongs in the completion denominator—and keep the denominator visible so exclusions cannot quietly improve the SLI. Report the rolling objective and shorter-window error-budget burn. A severe failure may need action even when the monthly aggregate remains within target.</p>
 <p>An error budget is the amount of unreliability an SLO allows over its window. In the example below, 100 eligible runs and a 99% target allow one incomplete run; four failures consume four times that allowance. Once a real service’s budget is spent, pause optional changes, prioritize reliability fixes, and require a named owner for any exception. Never use the budget to waive agent safety gates. If evidence integrity, grader qualification, or critical-alert delivery misses its objective, report <strong>insufficient evidence</strong>, not pass. Keep raw events and affected run IDs so the team can determine whether a rerun is valid.</p>
 <p>Keep separate objectives separate; one “eval health” score obscures who needs to act. Trace completeness, job timeliness, judge-human agreement, reviewer backlog, and agent success answer different questions, and only some measure the service itself. The <a href="../40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html">production-monitoring chapter</a> covers monitoring and incident response; the SLOs here define the reliability contract those monitors should enforce.</p>
 <div class="artifact-card">
 <p><strong>Leadership Template: Incident-Escalation &amp; Eval-SLO Ownership Matrix</strong></p>
+<div id="tbl-ch16-4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch16-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Leadership Template: Incident-Escalation &amp; Eval-SLO Ownership Matrix.
+</figcaption>
+<div aria-describedby="tbl-ch16-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 20%">
@@ -926,6 +974,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </div>
 <div class="leader-box">
 <p><strong>For leadership and risk owners.</strong> Treat an unmonitored evaluation pipeline as a control failure, not a quiet green dashboard. Fund evaluation-platform SLOs, backup reviewer capacity, and fault-injection drills alongside feature development so release teams never have to choose between shipping blind and stalling delivery.</p>
@@ -1051,6 +1102,9 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">max_wall_time_minutes</span><span class="kw">:</span><span class="at"> </span><span class="dv">45</span></span>
 <span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="fu">status</span><span class="kw">:</span><span class="at"> queued</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This abbreviated example omits the complete artifact hashes and sensitive configuration. In a real run, retain content-addressed references to every material artifact, plus service and schema versions needed to interpret the record later. At the same time, redact or encrypt sensitive payloads and keep secret values out of the manifest and ordinary logs. The run record is useful only if a future reviewer can recover the same evaluation inputs without recovering credentials that should have expired.</p>
+<div id="fig-ch16-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch16-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Hierarchical data model from immutable EvaluationPackage to Run Manifest, per-case Trial Attempts, OTel Trace Spans, and EvalResultRow records">
 <div class="diagram-title">
 <p>Evaluation Data Model Hierarchy &amp; Lineage (1:N Relationships)</p>
@@ -1070,10 +1124,22 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 </div>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch16-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Evaluation Data Model Hierarchy &amp; Lineage (1:N Relationships).
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="sec-18-9" class="level2">
 <h2 class="anchored" data-anchor-id="sec-18-9">16.9 Implement the API and run lifecycle</h2>
 <p>Once the package is pinned, the API can expose a deliberately small run lifecycle. A client validates and submits an evaluation, retrieves status by run ID, requests cancellation, fetches a report, or exports authorized artifacts. REST, gRPC, and queue-backed workflows can all support this; stable semantics, scoped authorization, idempotency, and observable status matter more than the transport choice.</p>
+<div id="tbl-ch16-5" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch16-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Implement the API and run lifecycle (Operation, Required behavior).
+</figcaption>
+<div aria-describedby="tbl-ch16-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -1112,7 +1178,13 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>The API should expose explicit run states such as <code>validating</code>, <code>queued</code>, <code>provisioning</code>, <code>running</code>, <code>grading</code>, <code>aggregating</code>, <code>completed</code>, <code>failed</code>, <code>cancelled</code>, and <code>incomplete</code>. A run is <code>completed</code> only when every required trial and grader reaches a terminal state and the aggregation policy succeeds. If a worker disappears after an agent action may have occurred, the result is uncertain: reconcile environment state before deciding whether another attempt is safe.</p>
+<div id="fig-ch16-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch16-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Run lifecycle state machine from validating through aggregating to terminal states completed, incomplete, failed, or cancelled">
 <div class="diagram-title">
 <p>Run Lifecycle State Machine</p>
@@ -1155,6 +1227,12 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 </div>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch16-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Run Lifecycle State Machine.
+</figcaption>
+</figure>
+</div>
 <p>Idempotency keys protect submission and artifact writes from duplicate requests; each trial also needs its own identity and isolated environment namespace. Retry only classified transient failures, with bounded attempts and backoff. Preserve original failures and state whether a retry was an infrastructure retry or a new agent trial. The quality report’s numerator and denominator must follow the evaluation specification, so failed infrastructure attempts stay visible instead of disappearing from the denominator.</p>
 <p>In CI, the client submits the package and waits or polls until the run reaches a terminal state. The service returns a structured gate result—<code>pass</code>, <code>fail</code>, or <code>insufficient_evidence</code>—with a report link and machine-readable summary. Webhooks need signatures, retries, and deduplication. If CI times out, the underlying run continues unless the caller explicitly cancels it, so the run ID lets the client reconnect rather than unknowingly submit duplicate work.</p>
 </section>
@@ -1177,6 +1255,12 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <section id="sec-18-11" class="level2">
 <h2 class="anchored" data-anchor-id="sec-18-11">16.11 Choose where workers run</h2>
 <p>Security boundaries also shape where workers run. Execution location determines data exposure, operational burden, and integration fidelity; no model eliminates all three costs. Choose per customer and workload, then record the decision in the run manifest.</p>
+<div id="tbl-ch16-6" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch16-6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6: Choose where workers run (Model, What runs where, Strengths, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch16-6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -1213,6 +1297,12 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
+<div id="fig-ch16-4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch16-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Three worker deployment topologies comparing service-hosted, customer-hosted pull worker, and hybrid VPC trust boundaries">
 <div class="diagram-title">
 <p>Worker Deployment Topologies &amp; Data-Residency Boundaries</p>
@@ -1259,12 +1349,24 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 </div>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch16-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Worker Deployment Topologies &amp; Data-Residency Boundaries.
+</figcaption>
+</figure>
+</div>
 <p>For a customer-hosted worker, outbound authenticated polling or a similarly controlled channel can reduce inbound exposure. The worker should verify signed job assignments, pin approved images, enforce local resource limits, and send only configured evidence fields. Because operation is shared, the service and customer also need a common account of heartbeats, cancellation, version skew, and lost connectivity. If the control plane cannot confirm completion, the run remains incomplete until the worker reconciles its durable local record.</p>
 <p>Do not claim equivalent reproducibility across worker models without testing it. Compare environment images, dependency resolution, clock behavior, network policy, and trace completeness on a shared conformance suite. Differences that remain should appear in the report.</p>
 </section>
 <section id="sec-18-12" class="level2">
 <h2 class="anchored" data-anchor-id="sec-18-12">16.12 Define service SLOs and fail safely</h2>
 <p>Section 16.6 defined how often the service should meet its reliability objectives. This section answers the next question: what does one failure mean for a run that is already in progress? Availability is not evaluation validity. A platform can accept every request and still return an unsafe release signal if it loses traces or skips graders. Keep technical SLOs separate from evidence-quality gates and customer agent-quality thresholds.</p>
+<div id="tbl-ch16-7" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch16-7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7: Define service SLOs and fail safely (Failure, Detection evidence, Required behavior).
+</figcaption>
+<div aria-describedby="tbl-ch16-7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -1316,6 +1418,9 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>For each SLI, define the eligible event, numerator, denominator, measurement window, and exclusions. Useful measures include accepted runs completed by deadline / accepted runs; runs with all required evidence / runs requiring that evidence; evaluator jobs with valid terminal outputs / evaluator jobs started; and cancellation requests acknowledged within the target / valid cancellation requests. These do not replace the earlier objectives; they make their measurement and failure response observable. Stratify by execution model and workload size so aggregate success does not hide a weak customer-hosted path.</p>
 <p>Set SLOs from risk and capacity, not borrowed round numbers. A missed objective should constrain claims: if a required grader is unavailable, the agent may be fine, but the service lacks evidence for that criterion. Return <code>insufficient_evidence</code>, identify affected run and trial IDs, and explain the recovery path. A green uptime dashboard cannot substitute for complete, valid measurement evidence.</p>
 </section>
@@ -1342,6 +1447,12 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <section id="choosing-the-right-product-form-factor" class="level3">
 <h3 class="anchored" data-anchor-id="choosing-the-right-product-form-factor">16.14.1 Choosing the right product form factor</h3>
 <p>An evaluation product serves two groups with opposite workflows. <strong>AI engineers</strong> want versioned YAML/Python configs, local runs, custom code graders, and GitHub Actions gates. <strong>Product managers, annotators, and domain experts</strong> want to upload unlabeled CSVs or traces in a browser, inspect tool calls side by side, author rubrics, adjudicate disagreements, and download clean reports. Choosing only one surface breaks the workflow for half of your users:</p>
+<div id="tbl-ch16-8" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch16-8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8: Choosing the right product form factor (Form factor, What it does well, Where it breaks down, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch16-8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -1378,10 +1489,16 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="complete-platform-architecture-schematic" class="level3">
 <h3 class="anchored" data-anchor-id="complete-platform-architecture-schematic">16.14.2 Complete platform architecture schematic</h3>
 <p>The schematic below connects all four layers of a productized evaluation platform—from client entry points through the control plane, sandboxed execution workers, and multi-format export pipeline—preserving the trust boundaries defined in §16.1 and §16.10:</p>
+<div id="fig-ch16-5" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch16-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="End-to-end productized evaluation platform architecture across client surfaces, control plane API, sandboxed execution workers, and storage plus export plane">
 <div class="diagram-title">
 <p>Productized Evaluation Platform: SDK + Service + Web Studio Architecture</p>
@@ -1475,6 +1592,12 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <p><strong>Closed-loop platform invariant:</strong> Every evaluator—whether regex, Python code, LLM judge, or human annotator—emits the same <code>EvalResultRow</code> schema so metrics, UI diffs, CI gates, and CSV/JSON exports work uniformly across all grading methods.</p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch16-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Productized Evaluation Platform: SDK + Service + Web Studio Architecture.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="canonical-data-contracts-the-foundation-every-layer-shares" class="level3">
 <h3 class="anchored" data-anchor-id="canonical-data-contracts-the-foundation-every-layer-shares">16.14.3 Canonical data contracts (the foundation every layer shares)</h3>
@@ -1533,6 +1656,12 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <p>A platform that creates bespoke tables or pipelines for each product team collapses as soon as an organization runs dozens of agents. Scaling to hundreds or thousands of diverse agentic workflows rests on one underlying design principle: <strong>contract-driven separation of <em>platform</em> from <em>domain</em></strong>. The platform never hardcodes what “good” looks like for a specific agent; it enforces versioned contracts for how inputs are stored, how trials execute, how graders emit <code>EvalResultRow</code> records, and how gates turn evidence into decisions.</p>
 <section id="shared-platform-layers-vs.-task-specific-plug-ins" class="level4">
 <h4 class="anchored" data-anchor-id="shared-platform-layers-vs.-task-specific-plug-ins">Shared platform layers vs.&nbsp;task-specific plug-ins</h4>
+<div id="tbl-ch16-9" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch16-9-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9: Shared platform layers vs.&nbsp;task-specific plug-ins (Layer, Reused across every agentic task (platform-owned), Supplied per agent or workflow (team plug-in)).
+</figcaption>
+<div aria-describedby="tbl-ch16-9-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -1574,6 +1703,9 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="composable-capability-overlay-task-taxonomy" class="level4">
 <h4 class="anchored" data-anchor-id="composable-capability-overlay-task-taxonomy">Composable capability + overlay task taxonomy</h4>
@@ -1610,6 +1742,9 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <section id="the-decision-engine-and-unified-rollout-lifecycle" class="level3">
 <h3 class="anchored" data-anchor-id="the-decision-engine-and-unified-rollout-lifecycle">16.14.5 The Decision Engine and unified rollout lifecycle</h3>
 <p>Collecting scores is only half of the platform; teams need a repeatable, auditable path from <code>EvalResultRow</code> records to <strong>ship decisions, regression alerts, prompt/model updates, and live rollout verdicts</strong>. Build the <strong>Decision Engine</strong> as an explicit, deterministic three-check state machine that sits downstream of the Metrics Aggregator:</p>
+<div id="fig-ch16-6" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch16-6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Three-check Decision Engine turning paired EvalResultRow records into ship, hold, or insufficient evidence verdicts and regression tags">
 <div class="diagram-title">
 <p>How Eval Results Flow Into Decisions: The Three-Check Decision Engine</p>
@@ -1632,9 +1767,21 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <p><strong>Regression flywheel:</strong> Every <code>baseline=pass, candidate=fail</code> pair is flagged in PR comments and the dashboard diff. Adjudicated production failures promote into the <code>regression</code> split (never overwriting the sealed <code>holdout</code>) so future prompt or model updates cannot reintroduce them.</p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch16-6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: How Eval Results Flow Into Decisions: The Three-Check Decision Engine.
+</figcaption>
+</figure>
+</div>
 <section id="supporting-modelprompt-ab-shadow-canary-and-a-unified-dashboard" class="level4">
 <h4 class="anchored" data-anchor-id="supporting-modelprompt-ab-shadow-canary-and-a-unified-dashboard">Supporting model/prompt A/B, shadow, canary, and a unified dashboard</h4>
 <p>One platform can power all four release stages—offline A/B, shadow evaluation, bounded canary, and online randomized A/B—while preserving a crisp boundary with your deployment infrastructure: <strong>the Eval Platform owns evidence, grading, statistics, and signed verdicts; the Traffic Router / Deployment Controller owns live request splitting, write isolation, and executing rollbacks.</strong></p>
+<div id="tbl-ch16-10" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch16-10-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10: Supporting model/prompt A/B, shadow, canary, and a unified dashboard (Release stage, How the platform supports it, Automated verdict &amp; unified dashboard view).
+</figcaption>
+<div aria-describedby="tbl-ch16-10-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -1666,6 +1813,9 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Because every stage writes to the same results warehouse under the same <code>agent_manifest</code> and <code>EvalResultRow</code> schema, one <strong>Unified Release Dashboard</strong> lets engineers, scientists, PMs, and risk leaders follow a single prompt or model update from offline PR check → shadow → canary → online A/B → steady-state monitoring without switching tools or reconciling conflicting metric definitions.</p>
 </section>
 </section>
@@ -1675,6 +1825,9 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <section id="tiered-scoring-cascade-deterministic-fast-judge-panel-human" class="level4">
 <h4 class="anchored" data-anchor-id="tiered-scoring-cascade-deterministic-fast-judge-panel-human">Tiered scoring cascade: deterministic → fast judge → panel → human</h4>
 <p>Rather than invoking an expensive judge panel on every trace, configure the orchestrator as a <strong>cost- and risk-aware cascade</strong> that still emits the same canonical <code>EvalResultRow</code> at every tier:</p>
+<div id="fig-ch16-7" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch16-7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Four-tier scoring cascade from deterministic checks through fast single judge, diverse multi-model judge panel or agent-judge, and human adjudication">
 <div class="diagram-title">
 <p>Tiered Evaluator Cascade &amp; Disagreement Routing</p>
@@ -1697,6 +1850,12 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <p><strong>Audit invariant:</strong> Persist <em>every</em> individual panelist’s <code>EvalResultRow</code> (score, label, justification) alongside the aggregated panel verdict, and run periodic random human audits on Tier 2’s non-escalated cases so cascade routing errors cannot hide silently.</p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch16-7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: Tiered Evaluator Cascade &amp; Disagreement Routing.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="operationalizing-agent-as-a-judge-safely-at-scale" class="level4">
 <h4 class="anchored" data-anchor-id="operationalizing-agent-as-a-judge-safely-at-scale">Operationalizing agent-as-a-judge safely at scale</h4>
@@ -1711,6 +1870,12 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <section id="automated-meta-evaluation-the-evaluator-qualification-gate" class="level4">
 <h4 class="anchored" data-anchor-id="automated-meta-evaluation-the-evaluator-qualification-gate">Automated meta-evaluation: the Evaluator Qualification Gate</h4>
 <p>Every evaluator—whether a new regex rule, a single LLM judge prompt, a multi-model panel, or an agent-as-a-judge—must be treated like production code and <strong>meta-evaluated automatically</strong> inside the Evaluator Registry before promotion from <code>draft</code> to <code>production_approved</code>:</p>
+<div id="tbl-ch16-11" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch16-11-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11: Automated meta-evaluation: the Evaluator Qualification Gate (Meta-evaluation check, What the platform runs automatically, Required threshold / behavior before promotion).
+</figcaption>
+<div aria-describedby="tbl-ch16-11-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -1747,6 +1912,9 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 </section>
 <section id="studio-ui-blueprints-the-five-screens-users-need" class="level3">
@@ -1754,6 +1922,9 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <p>A clean evaluation studio does not need dozens of menus. Five focused views cover the entire journey from raw unlabeled data to exported, decision-grade results:</p>
 <section id="view-1-dataset-upload-schema-mapper" class="level4">
 <h4 class="anchored" data-anchor-id="view-1-dataset-upload-schema-mapper">View 1 · Dataset Upload &amp; Schema Mapper</h4>
+<div id="fig-ch16-8" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch16-8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="ui-mockup" tabindex="0" role="region" aria-label="Mockup of Dataset Upload and Schema Mapper studio view">
 <div class="ui-topbar">
 <p>Eval Studio · Datasets / New Upload — <code>support-unlabeled-dec</code> (Draft → Freeze <code>v1</code>)</p>
@@ -1815,9 +1986,18 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <p>Actions: <code>[ Validate Schema ]</code> · <code>[ Freeze Dataset v1 ]</code> · <code>[ Send 100 Stratified Rows to Annotation Queue ]</code></p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch16-8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: Studio UI mockup: Eval Studio · Datasets / New Upload — <code>support-unlabeled-dec</code> (Draft → Freeze <code>v1</code>).
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="view-2-trace-aware-annotation-adjudication-queue" class="level4">
 <h4 class="anchored" data-anchor-id="view-2-trace-aware-annotation-adjudication-queue">View 2 · Trace-Aware Annotation &amp; Adjudication Queue</h4>
+<div id="fig-ch16-9" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch16-9-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="ui-mockup" tabindex="0" role="region" aria-label="Mockup of Trace-Aware Annotation and Adjudication Queue studio view">
 <div class="ui-topbar">
 <p>Eval Studio · Annotation Queue — Item 14 / 100 (<code>case-042@v1</code> · Slice: <code>split_shipment_de</code> · Blind Mode: ON)</p>
@@ -1850,9 +2030,18 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <p>Actions: <code>[ Abstain / Needs Policy Owner ]</code> · <code>[ Save &amp; Next ]</code> · <code>[ Promote to Gold Set v4 ]</code></p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch16-9-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: Studio UI mockup: Eval Studio · Annotation Queue — Item 14 / 100 (<code>case-042@v1</code> · Slice: <code>split_shipment_de</code> · Blind Mode: ON).
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="view-3-evaluator-rubric-metric-builder" class="level4">
 <h4 class="anchored" data-anchor-id="view-3-evaluator-rubric-metric-builder">View 3 · Evaluator, Rubric &amp; Metric Builder</h4>
+<div id="fig-ch16-10" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch16-10-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="ui-mockup" tabindex="0" role="region" aria-label="Mockup of Evaluator, Rubric, and Metric Builder studio view">
 <div class="ui-topbar">
 <p>Eval Studio · Evaluator Stack — <code>returns-release-suite@v4</code> (4 Graders + 3 Metrics)</p>
@@ -1918,9 +2107,18 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <p>Actions: <code>[ + Add Regex / Python / LLM Judge ]</code> · <code>[ Test on 10 Sample Rows ]</code> · <code>[ Launch Full Run ]</code></p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch16-10-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10: Studio UI mockup: Eval Studio · Evaluator Stack — <code>returns-release-suite@v4</code> (4 Graders + 3 Metrics).
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="view-4-run-comparison-slice-explorer-justification-inspector" class="level4">
 <h4 class="anchored" data-anchor-id="view-4-run-comparison-slice-explorer-justification-inspector">View 4 · Run Comparison, Slice Explorer &amp; Justification Inspector</h4>
+<div id="fig-ch16-11" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch16-11-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="ui-mockup" tabindex="0" role="region" aria-label="Mockup of Run Comparison and Justification Inspector studio view">
 <div class="ui-topbar">
 <p>Eval Studio · Compare Runs — Baseline <code>juniper-v2.4</code> vs.&nbsp;Candidate <code>juniper-v2.5</code> · Verdict: HOLD (1 Hard-Gate Failure)</p>
@@ -1975,9 +2173,18 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <p>Filters: <code>[ Only Regressions ]</code> · <code>[ Only Hard-Gate Fails ]</code> · <code>[ Slice: split_shipment_de ]</code> · <code>[ Open Full Trace ]</code></p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch16-11-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11: Studio UI mockup: Eval Studio · Compare Runs — Baseline <code>juniper-v2.4</code> vs.&nbsp;Candidate <code>juniper-v2.5</code> · Verdict: HOLD (1 Hard-Gate Failure).
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="view-5-multi-format-export-cicd-handoff" class="level4">
 <h4 class="anchored" data-anchor-id="view-5-multi-format-export-cicd-handoff">View 5 · Multi-Format Export &amp; CI/CD Handoff</h4>
+<div id="fig-ch16-12" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch16-12-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="ui-mockup" tabindex="0" role="region" aria-label="Mockup of Multi-Format Export and CI Handoff studio view">
 <div class="ui-topbar">
 <p>Eval Studio · Export Results &amp; CI Integration — <code>run_01JQ9A2B</code></p>
@@ -2009,11 +2216,23 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 <p>Note: Exporting the sealed holdout split requires Release-Owner role and is logged to the audit trail.</p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch16-12-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12: Studio UI mockup: Eval Studio · Export Results &amp; CI Integration — <code>run_01JQ9A2B</code>.
+</figcaption>
+</figure>
+</div>
 </section>
 </section>
 <section id="step-by-step-build-order-zero-to-production" class="level3">
 <h3 class="anchored" data-anchor-id="step-by-step-build-order-zero-to-production">16.14.8 Step-by-step build order: zero to production</h3>
 <p>Follow this four-phase sequence so every phase delivers a usable evaluation tool and avoids overbuilding enterprise plumbing before the core scoring loop works:</p>
+<div id="tbl-ch16-12" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch16-12-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;12: Step-by-step build order: zero to production (Phase, Build scope, Concrete deliverables &amp; recommended stack, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch16-12-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -2056,6 +2275,9 @@ error-budget burn: 4.0x; decision: insufficient evidence</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <div class="artifact-card">
 <p><strong>Three Common Platform Pitfalls to Avoid on Day 1</strong></p>
 <ol type="1">

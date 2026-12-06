@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -657,6 +663,12 @@ window.Quarto = {
 <p><em>Illustrative material.</em> Northstar Trips and its outputs are fictional teaching examples. The practical scenarios and numbers below are constructed for teaching, not observations from a deployed system; toy embeddings are identified as such. Treat each metric as evidence for one defined property, not as a universal quality score.</p>
 <section id="evaluation-contract" class="level3">
 <h3 class="anchored" data-anchor-id="evaluation-contract">Evaluation contract</h3>
+<div id="tbl-ch23-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch23-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Evaluation contract (Step, Multimodal-output example).
+</figcaption>
+<div aria-describedby="tbl-ch23-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -695,11 +707,17 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="sec-8-1" class="level2">
 <h2 class="anchored" data-anchor-id="sec-8-1">23.1 What changes outside agents: task families, output types, and choosing metrics</h2>
 <p>The museum’s opening date and the pronunciation of a street name are both quality questions, but they do not have the same unit of evidence. Begin with the unit—a claim, sentence, audio segment, image region, video interval, complete artifact, or user interaction—then name the quality that matters, who depends on it, and which failure blocks release. A scorecard can distinguish non-negotiable constraints, such as no invented dates, from graded qualities, such as readability, while leaving room for uncertainty or abstention.</p>
 <p>Match the metric to that task contract. Lexical overlap can help with constrained translation or transcription, but a correct paraphrase may share few words with its reference, while a learned similarity score may align with human judgments on one distribution and fail on another. Preference results also depend on sampling, rubric, context, and who reviewed the outputs, so put subgroup results and representative cases beside the aggregate.</p>
+<div id="fig-ch23-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch23-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Multimodal evaluation routing schematic mapping text, image, video, audio, and cross-modal outputs to modality-specific metrics and qualified judges">
 <div class="diagram-title">
 <p>Multimodal Evaluation Routing: Output Modality → Signals → Qualified Oracles</p>
@@ -751,6 +769,12 @@ window.Quarto = {
 </div>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch23-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Multimodal Evaluation Routing: Output Modality → Signals → Qualified Oracles.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="sec-8-2" class="level2">
 <h2 class="anchored" data-anchor-id="sec-8-2">23.2 Text generation tasks: summarization, translation, creative and structured output</h2>
@@ -785,6 +809,12 @@ F=\frac1m\sum_{j=1}^{m}e_j,\qquad C=\frac{\sum_{k\in K}w_k u_k}{\sum_{k\in K}w_k
 <p>This is the Rogan–Gladen correction <span class="citation" data-cites="rogan1978estimating"><a href="#ref-rogan1978estimating" role="doc-biblioref">[2]</a></span>.</p>
 <p>The correction is undefined when <span class="math inline">\(\mathrm{Se}+\mathrm{Sp}=1\)</span>. Below 1 the denominator is negative rather than undefined: the judge’s flag is inversely associated with the label under this model, and reversing its labels may be informative if that behavior is stable. Near 1 the correction is unstable in either direction. Sensitivity and specificity are estimates too, so carry their uncertainty through and check that their values apply to the target population. The lab helper is more restrictive than the formula: it rejects <span class="math inline">\(\mathrm{Se}+\mathrm{Sp}\leq1\)</span> and clips its result to <span class="math inline">\([0,1]\)</span>. Inspect the unbounded calculation separately, since clipping can conceal incompatible estimates.</p>
 <p><strong>Worked example (Harbor &amp; Pine, synthetic).</strong> The source says order 1004’s refund was approved Monday and the customer will receive 40 dollars within five business days. The ten-token reference summary is compared with three candidates:</p>
+<div id="tbl-ch23-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch23-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Summarization metrics: definitions (Candidate, Text).
+</figcaption>
+<div aria-describedby="tbl-ch23-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -811,6 +841,9 @@ F=\frac1m\sum_{j=1}^{m}e_j,\qquad C=\frac{\sum_{k\in K}w_k u_k}{\sum_{k\in K}w_k
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p><em>Hand calculation for ROUGE-1 on “good”.</em> Of the candidate’s 11 tokens, 9 appear in the reference. Using <a href="#eq-ch08-rouge" class="quarto-xref">Equation&nbsp;<span>1</span></a> gives <span class="math inline">\(P_1=9/11\)</span> and <span class="math inline">\(R_1=9/10\)</span>, then <span class="math inline">\(F_1=\frac{2\cdot(9/11)(9/10)}{9/11+9/10}=\frac{6}{7}=0.857\)</span>. In “bad”, <code>400</code> does not match <code>40</code>; overlap drops to 8 and <span class="math inline">\(F_1=0.762\)</span>. For ROUGE-L, the longest common subsequence contains 8 tokens, so <a href="#eq-ch08-rouge-l" class="quarto-xref">Equation&nbsp;<span>2</span></a> gives <span class="math inline">\(P_L=8/11\)</span>, <span class="math inline">\(R_L=8/10\)</span>, and an F1 of <span class="math inline">\(16/21=0.762\)</span>.</p>
 <p>If the source contained 100 tokens under the same tokenizer, the 11-token “good” candidate would have compression ratio <span class="math inline">\(11/100=0.11\)</span> by <a href="#eq-ch08-compression" class="quarto-xref">Equation&nbsp;<span>4</span></a>. That says how much shorter it is, not whether the omitted delivery window matters.</p>
 <p><em>Claim-level labels.</em> The auditor splits each candidate into claims about the order/refund, approval day, and amount, then marks four source facts: order number, Monday, 40 dollars, and the five-business-day delivery window. All candidates omit that window, so the first and third cover three of four facts (<span class="math inline">\(C=3/4\)</span>). “Bad” also states the wrong amount, making that claim unsupported and leaving the amount fact uncovered.</p>
@@ -849,6 +882,12 @@ R_{\mathrm{idf}}=\frac{\sum_i \mathrm{idf}(x_i)\,\max_j x_i^{\top}\hat x_j}{\sum
 <p>Inverse-document-frequency weights, estimated on a reference corpus, give common words less influence, while baseline rescaling subtracts a configuration-specific baseline <span class="math inline">\(b\)</span> to spread scores over a more readable range. With a fixed <span class="math inline">\(b&lt;1\)</span>, this affine transformation preserves ranking of the rescaled quantity; different baselines or configurations need not.</p>
 <p><strong>Limits.</strong> Greedy matching allows one candidate token to match multiple reference tokens; it does not enforce one-to-one fact coverage. Scores also depend on encoder, layer, and language, so compare results only within a fixed configuration. Embeddings may place a wrong number, date, or negation close to the right one. Test minimal pairs that differ in exactly one such detail and confirm the metric separates them before using it.</p>
 <p><strong>Worked example (toy vectors).</strong> The two-dimensional unit vectors below make the arithmetic easy; they do not come from a real encoder. The reference tokens are <span class="math inline">\((1,0)\)</span> and <span class="math inline">\((0,1)\)</span>. The candidate tokens are <span class="math inline">\((0.8,0.6)\)</span>, <span class="math inline">\((0.6,0.8)\)</span>, and an unrelated <span class="math inline">\((0,-1)\)</span>.</p>
+<div id="tbl-ch23-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch23-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Embedding-based similarity: BERTScore (formulas only) (<span class="math inline">\((0.8,0.6)\)</span>, <span class="math inline">\((0.6,0.8)\)</span>, <span class="math inline">\((0,-1)\)</span>, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch23-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -883,6 +922,9 @@ R_{\mathrm{idf}}=\frac{\sum_i \mathrm{idf}(x_i)\,\max_j x_i^{\top}\hat x_j}{\sum
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Recall averages the row maxima: <span class="math inline">\(R=(0.8+0.8)/2=0.8\)</span>. Precision averages the column maxima: <span class="math inline">\(P=(0.8+0.8+0)/3=0.533\)</span>. Then <span class="math inline">\(F=2(0.533)(0.8)/(0.533+0.8)=0.64\)</span>. With an illustrative baseline <span class="math inline">\(b=0.5\)</span>, <span class="math inline">\(\hat R=(0.8-0.5)/(1-0.5)=0.6\)</span>.</p>
 <p>The unrelated third token lowers precision without changing recall, which is why both numbers matter. A second copy lowers <span class="math inline">\(P\)</span> to <span class="math inline">\(1.6/4=0.4\)</span> and <span class="math inline">\(F\)</span> to 0.533 while <span class="math inline">\(R\)</span> remains 0.8. Thus unrelated padding reduces the score, while matching padding can inflate precision; a high <span class="math inline">\(P\)</span> by itself is not evidence that the candidate is faithful.</p>
 <p>For a separate toy example of <a href="#eq-ch08-bertscore-refinements" class="quarto-xref">Equation&nbsp;<span>7</span></a>, imagine a common token has best-match cosine 0.9 and IDF weight 1, while a rarer destination name has cosine 0.5 and weight 3. Unweighted recall is <span class="math inline">\((0.9+0.5)/2=0.7\)</span>; IDF-weighted recall is <span class="math inline">\((1(0.9)+3(0.5))/(1+3)=0.6\)</span>. The mismatch on the destination has more influence, but the weights and cosines remain illustrative rather than encoder measurements.</p>

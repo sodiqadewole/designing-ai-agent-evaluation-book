@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -632,6 +638,12 @@ window.Quarto = {
 <p><em>Illustrative case.</em> Harbor &amp; Pine dialogue examples and user profiles are synthetic. A user simulator is not a substitute for research with real users.</p>
 <section id="evaluation-contract" class="level3">
 <h3 class="anchored" data-anchor-id="evaluation-contract">Evaluation contract</h3>
+<div id="tbl-ch25-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch25-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Evaluation contract (Step, Conversational-agent example).
+</figcaption>
+<div aria-describedby="tbl-ch25-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -670,6 +682,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="sec-10-1" class="level2">
 <h2 class="anchored" data-anchor-id="sec-10-1">25.1 What is different about dialogue</h2>
@@ -679,6 +694,9 @@ window.Quarto = {
 <section id="sec-10-2" class="level2">
 <h2 class="anchored" data-anchor-id="sec-10-2">25.2 Simulated users and scripted dialogs</h2>
 <p>A fixed script can reproduce the gift-return failure reliably: give the order number, introduce the gift detail, and check whether Juniper retains both. That makes scripted dialogs useful for regression tests, although they can be brittle when phrasing or turn order changes. A simulated user, by contrast, can vary those details, reveal information gradually, and respond to the agent’s questions.</p>
+<div id="fig-ch25-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch25-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Multi-turn simulated-user evaluation loop separating hidden scenario state, agent-tool harness, and turn plus whole-conversation oracles">
 <div class="diagram-title">
 <p>Multi-Turn Simulated-User Evaluation Loop</p>
@@ -700,6 +718,12 @@ window.Quarto = {
 <div class="flow-loop-note">
 <p><strong>Anti-drift check:</strong> Periodically compare simulated conversations against human-reviewed real dialogues so the agent does not overfit to simulator quirks.</p>
 </div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch25-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Multi-Turn Simulated-User Evaluation Loop.
+</figcaption>
+</figure>
 </div>
 <p>That flexibility introduces another source of uncertainty: if the simulator’s objectives, memory, and stop conditions are poorly defined, an agent may learn to satisfy the simulator at the expense of the real user. Compare simulator behavior with reviewed real or expert-authored conversations, including turn distributions, clarification behavior, completion, and the kinds of misunderstandings that arise. Fixed seeds support regression, while varied seeds explore robustness. A human-reviewed set also helps detect simulator drift before it silently redefines success.</p>
 <section id="reusable-prompt-simulate-one-bounded-user" class="level3">

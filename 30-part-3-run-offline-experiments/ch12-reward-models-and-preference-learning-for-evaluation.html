@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -643,6 +649,9 @@ window.Quarto = {
 <section id="reward-hacking-in-evaluation" class="level2">
 <h2 class="anchored" data-anchor-id="reward-hacking-in-evaluation">12.3 Reward Hacking in Evaluation</h2>
 <p>A ranking tells us which candidates the evaluation prefers, but it does not establish that the preference remains trustworthy once agents are trained or selected to maximize it. The length-biased support answer illustrates the risk: a feature correlated with a favorable label in the training data can become an easy target for optimization.</p>
+<div id="fig-ch12-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch12-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Preference-to-reward optimization loop guarded by an independent sealed holdout hacking-gap check">
 <div class="diagram-title">
 <p>Preference-to-Reward Optimization Loop &amp; Hacking-Gap Guard</p>
@@ -664,6 +673,12 @@ window.Quarto = {
 <div class="flow-loop-note">
 <p><strong>Guardrail invariant:</strong> Rising <span class="math inline">\(\hat{R}\)</span> with flat or falling <span class="math inline">\(\hat{Q}_{\text{holdout}}\)</span> signals proxy exploitation (such as verbosity bias), not true quality improvement.</p>
 </div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch12-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Preference-to-Reward Optimization Loop &amp; Hacking-Gap Guard.
+</figcaption>
+</figure>
 </div>
 <p><strong>Definition 13.2 (Reward hacking).</strong> An agent or grader exploits the reward model’s blind spots to achieve a high score without improving true quality. Formally, the agent optimizes <span class="math inline">\(\hat{R}(x, y)\)</span> rather than the true quality <span class="math inline">\(Q(x, y)\)</span>, and <span class="math inline">\(\hat{R} \neq Q\)</span> in regions the agent discovers.</p>
 <p><strong>Example.</strong> A summarization agent rewarded for length may produce verbose summaries that score high on <span class="math inline">\(\hat{R}\)</span> but are judged lower by humans. Similarly, a coding agent rewarded for passing a fixed set of unit tests may hardcode outputs for those particular cases. In each example, the measurable proxy improves while the broader quality it was intended to represent does not.</p>

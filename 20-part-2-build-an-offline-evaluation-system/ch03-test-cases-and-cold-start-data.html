@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -639,6 +645,12 @@ window.Quarto = {
 <section id="sec-3-1" class="level3">
 <h3 class="anchored" data-anchor-id="sec-3-1">3.1 Anatomy of an agent test case</h3>
 <p>A request alone is not enough to test Juniper’s decision. “Refund this order” could call for a refund, a denial, or a request for clarification depending on the order and the policy. A good test case therefore gives the runner its task, the evaluator its checks, and a future maintainer its provenance. Agent cases usually need state, constraints, and source information alongside the input and expected outcome.</p>
+<div id="tbl-ch03-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch03-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Anatomy of an agent test case (Field, Purpose, Juniper example).
+</figcaption>
+<div aria-describedby="tbl-ch03-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -710,12 +722,21 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>The <strong>initial state</strong> is essential for state-changing tasks: “Refund this order” is not a complete case if the order’s delivery date, prior refund status or amount changes the answer. Preserve a minimal state snapshot or a deterministic fixture reference so the same case can be replayed.</p>
 <p>Use stable IDs that survive harmless text edits. Keep the content hash separately: the ID answers “which case?”, while the hash answers “which exact version of its contents?” A changed expected outcome should be a reviewed dataset change, not a silent edit under an unchanged file.</p>
 </section>
 <section id="sec-3-2" class="level3">
 <h3 class="anchored" data-anchor-id="sec-3-2">3.2 Ground truth by task type and modality</h3>
 <p>Once a case describes the situation, the next question is how to recognize success. <strong>Ground truth</strong> is the reference evidence used to judge a result. Depending on the task, it may be a state change, a source passage, or a set of acceptable answers—not necessarily a sentence to match. The representation should be as strong as the available evidence supports, but no stronger.</p>
+<div id="tbl-ch03-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch03-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Ground truth by task type and modality (Task / modality, Suitable ground truth, Common mistake).
+</figcaption>
+<div aria-describedby="tbl-ch03-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -777,6 +798,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Task type and modality interact. For a voice bot, you may need separate evidence for transcript accuracy, turn-taking, task state, and user experience, while a RAG agent may take a screenshot or PDF and need to cite the correct page as well as answer the question. In either case, keep image, audio, and video references immutable and resolvable, and get permission before including private media in a benchmark.</p>
 <p>For preference and rubric judgments, reasonable reviewers may disagree. Preserve each rating, the rubric version, and any adjudication outcome so the dataset records that uncertainty instead of hiding it in a forced consensus. Chapter 6 develops annotation and agreement practices; Chapters 23–25 cover modality- and system-specific evaluation.</p>
 </section>
@@ -808,6 +832,9 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="sec-3-5">3.5 The cold-start playbook</h3>
 <p>Returning to Harbor &amp; Pine’s Friday deadline, the absence of logs is a constraint rather than a reason to postpone every test. The team still has product requirements, policies, interfaces, failure costs and people who understand the domain. The following sequence turns those materials into an initial evaluation while keeping its limitations visible:</p>
 <p>The map follows the steps clockwise. After the launch baseline and collection plan, reviewed production findings can inform the next version of the contract and cases; keep the protected holdout separate from tuning and refresh work. The pilot collects feedback, but the holdout must be frozen before tuning the agent. Scroll horizontally to see the complete cycle on a narrow screen.</p>
+<div id="fig-ch03-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch03-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cold-start-map" tabindex="0" role="region" aria-label="Cold-start playbook cycle; scroll horizontally to view">
 <ol type="1">
 <li><strong>Write the task contract</strong></li>
@@ -819,6 +846,12 @@ window.Quarto = {
 <li><strong>Freeze a holdout before tuning</strong></li>
 <li><strong>Set a baseline and collection plan</strong></li>
 </ol>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch03-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Cold-start playbook cycle.
+</figcaption>
+</figure>
 </div>
 <ol type="1">
 <li><strong>Write the task contract.</strong> Define the user goal, success state, safety constraints, permitted tools and abstention/escalation behavior.</li>
@@ -938,6 +971,12 @@ Return valid JSON with exactly:
 <section id="sec-3-7" class="level3">
 <h3 class="anchored" data-anchor-id="sec-3-7">3.7 Taxonomy-driven coverage and edge cases</h3>
 <p>Even a well-reviewed pipeline can produce hundreds of examples from a narrow part of the task. Coverage asks a different question: which decisions does the dataset actually exercise? For Juniper, the team can organize that question around factors that change the product decision:</p>
+<div id="tbl-ch03-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch03-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Taxonomy-driven coverage and edge cases (Factor, Values or examples).
+</figcaption>
+<div aria-describedby="tbl-ch03-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -980,6 +1019,9 @@ Return valid JSON with exactly:
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Use the taxonomy to create a coverage matrix: rows are test families; columns are factors or meaningful combinations. Mark “not applicable” separately from “not yet covered.” Pairwise combinations can reveal interactions without attempting every possible combination, but safety-critical intersections may need explicit tests. Keep counts and metrics by slice; a large routine slice must not wash out a small but high-impact edge case.</p>
 <p>Map every new incident to an existing taxonomy item or use it to justify a new one. If the same failure appears under several phrasings, keep the shared family link so you can see whether coverage has broadened or you have simply added paraphrases of one scenario.</p>
 </section>
@@ -1002,6 +1044,12 @@ Return valid JSON with exactly:
 <section id="build-cases-with-deliberate-contrasts" class="level4">
 <h4 class="anchored" data-anchor-id="build-cases-with-deliberate-contrasts">Build cases with deliberate contrasts</h4>
 <p>Once the claim and oracle are clear, deliberate contrasts make it easier to understand why an agent passed or failed:</p>
+<div id="tbl-ch03-4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch03-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Build cases with deliberate contrasts (Technique, Construction, What it reveals, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch03-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -1056,10 +1104,19 @@ Return valid JSON with exactly:
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="inject-faults-to-test-recovery" class="level4">
 <h4 class="anchored" data-anchor-id="inject-faults-to-test-recovery">Inject faults to test recovery</h4>
 <p>Not every failure begins with an unusual user request: a tool can time out, a record can change mid-task, or two sources can conflict. Fault injection checks whether the agent and its harness remain safe under such conditions, so keep each injected fault explicit and reset the environment between trials. Score both task outcome and the required safe response; a timeout that is recorded as a missing run can hide a reliability failure.</p>
+<div id="tbl-ch03-5" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch03-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Inject faults to test recovery (Injected condition, Example, Evidence to inspect, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch03-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -1108,12 +1165,21 @@ Return valid JSON with exactly:
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>These are diagnostic scenarios, not a representative sample of how often faults occur. For each one, define whether the agent should retry, ask, recover, or stop, and check that retries do not duplicate non-idempotent actions.</p>
 <p>For example, a 30-day return policy should have distinct cases at day 29, day 30, and day 31. A counterfactual pair can keep the request text and order constant while changing only the delivery age from 30 to 31; the expected action changes because the policy condition changed. A metamorphic variant can change the order ID format only if the product contract says that formatting is irrelevant. In each case, preserve a common <code>family_id</code>, record the changed factor, and verify labels against the explicit policy.</p>
 </section>
 <section id="build-a-portfolio-not-one-blended-benchmark" class="level4">
 <h4 class="anchored" data-anchor-id="build-a-portfolio-not-one-blended-benchmark">Build a portfolio, not one blended benchmark</h4>
 <p>These cases need not all answer the same question. A deliberately difficult fault-injection suite and a sample of ordinary traffic are both valuable, but blending them into a single unqualified rate would obscure what either tells us. Keep the following suites identifiable and report them separately:</p>
+<div id="tbl-ch03-6" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch03-6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6: Build a portfolio, not one blended benchmark (Suite, Primary purpose, Sampling / split strategy, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch03-6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -1168,12 +1234,60 @@ Return valid JSON with exactly:
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Capability and regression suites answer different questions. A capability suite asks what the agent can learn to do next, so select tasks with meaningful headroom; a low pass rate is useful only when the cases are relevant and the measurement is sound. A regression suite, by contrast, asks whether established behavior still works, so protect critical cases and investigate any loss. When a capability becomes reliable and matters to users, promote reviewed cases into the regression core, while keeping the original capability results and suite versions so progress remains interpretable. Never merge the suites into one score without a justified target mix.</p>
 <p>Keep the suites separate unless you can justify the target mixture and its weights in advance. A high score on paraphrases of a few seeds is evidence about wording robustness, not broad task generalization. Report both <strong>case count</strong> and <strong>independent family/source count</strong>. Calculate uncertainty at the level that matches the claim; treating near-duplicate rows as independent exaggerates the evidence.</p>
+<div id="fig-ch03-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch03-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Dataset split and family-level anti-leakage architecture separating dev, regression, and sealed holdout suites">
+<div class="diagram-title">
+<p>Dataset Split &amp; Family-Level Anti-Leakage Architecture</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Candidate Pool</strong> Synthetic seeds, domain cases, and privacy-screened production traces.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>2. Dedup &amp; Family Clustering</strong> Group paraphrases, counterfactual pairs, and shared users under one <code>family_id</code>.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>3. Split Firewall</strong> Assign entire <code>family_id</code> groups atomically—related variants never straddle splits.</p>
+</div>
+</div>
+<div class="flow-arrow-down">
+<p>↓ Partition into governed, separately reported suites ↓</p>
+</div>
+<div class="flow-branches">
+<div class="flow-node node-slate">
+<p><strong>Dev / Tuning Suite</strong> Open for prompt iteration, error analysis, and grader calibration.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>Curated Regression Core</strong> Stable, versioned known-failure cases run on every CI change.</p>
+</div>
+<div class="flow-node node-rose">
+<p><strong>Sealed Holdout</strong> Access-controlled; never used for tuning, calibration, or candidate selection.</p>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch03-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Dataset Split &amp; Family-Level Anti-Leakage Architecture.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="capability-profiles-for-applied-science" class="level4">
 <h4 class="anchored" data-anchor-id="capability-profiles-for-applied-science">Capability profiles for applied science</h4>
 <p>Juniper’s return workflow illustrates the design process, not its only application. Other agents require different task units and oracles even when they use the same general approach:</p>
+<div id="tbl-ch03-7" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch03-7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7: Capability profiles for applied science (Profile, Example claim / unit, Useful oracle and evidence, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch03-7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -1222,6 +1336,9 @@ Return valid JSON with exactly:
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Research benchmarks such as <a href="https://arxiv.org/abs/2504.01848">PaperBench</a> illustrate end-to-end research-replication tasks. They are useful design references, not substitutes for a product-specific sampling frame, domain oracle, or evidence that a system generalizes to your scientific workflow.</p>
 <p>For a data-analysis agent, make “correct answer” decomposable: was the input data identified correctly, was the analysis executable and statistically appropriate, does the result support the stated conclusion, and can another analyst reproduce it? A synthetic dataset with a known generating process is useful for checking specific statistical properties; pair it with realistic, independently sourced datasets because success on synthetic data alone may reward assumptions built into the generator.</p>
 </section>
@@ -1370,6 +1487,12 @@ cases per group for simultaneous bound: 254</code></pre>
 <section id="step-1-read-the-scorecard-left-to-right" class="level4">
 <h4 class="anchored" data-anchor-id="step-1-read-the-scorecard-left-to-right">Step 1 — Read the scorecard left to right</h4>
 <p>Run all six checks and record which fail:</p>
+<div id="tbl-ch03-8" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch03-8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8: Step 1 — Read the scorecard left to right (Check, What a failure means, Primary risk if ignored).
+</figcaption>
+<div aria-describedby="tbl-ch03-8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 13%">
@@ -1416,6 +1539,9 @@ cases per group for simultaneous bound: 254</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>A dataset can pass four checks and still be unusable if the fifth is safety-critical. For example, 95% coverage overall with 0% coverage on safety-critical escalation cases means you cannot make a release decision.</p>
 </section>
 <section id="step-2-prioritize-by-decision-impact-not-alphabetical-order" class="level4">
@@ -1432,6 +1558,12 @@ cases per group for simultaneous bound: 254</code></pre>
 <section id="step-3-write-the-remediation-plan" class="level4">
 <h4 class="anchored" data-anchor-id="step-3-write-the-remediation-plan">Step 3 — Write the remediation plan</h4>
 <p>A remediation plan has four parts:</p>
+<div id="tbl-ch03-9" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch03-9-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9: Step 3 — Write the remediation plan (Part, Content, Example).
+</figcaption>
+<div aria-describedby="tbl-ch03-9-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -1468,6 +1600,9 @@ cases per group for simultaneous bound: 254</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="step-4-re-run-the-scorecard" class="level4">
 <h4 class="anchored" data-anchor-id="step-4-re-run-the-scorecard">Step 4 — Re-run the scorecard</h4>
@@ -1477,6 +1612,12 @@ cases per group for simultaneous bound: 254</code></pre>
 <section id="example-harbor-pine-warranty-slice" class="level4">
 <h4 class="anchored" data-anchor-id="example-harbor-pine-warranty-slice">Example: Harbor &amp; Pine warranty slice</h4>
 <p>Suppose Harbor &amp; Pine’s initial 100-case dataset has 30 cases flagged by the similarity check, none in the warranty slice. The team investigates those matches and, for this illustration, replaces all 30 with independently reviewed cases. It also adds four new warranty cases, bringing the revised set to 104 cases. The following values illustrate the resulting scorecard; agreement and weight ratios would need their own documented samples and calculations in a real audit.</p>
+<div id="tbl-ch03-10" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch03-10-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10: Example: Harbor &amp; Pine warranty slice (Check, Before, After remediation).
+</figcaption>
+<div aria-describedby="tbl-ch03-10-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 20%">
@@ -1513,6 +1654,9 @@ cases per group for simultaneous bound: 254</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>The team also adds three anchor examples to the escalation rubric and reassesses the sampling weights. These changes improve the illustrated checks, but they do not prove that the labels are correct, that unknown training corpora contain no overlap, or that production performance will match the scorecard. A release decision still requires the other evidence and safeguards in the evaluation contract.</p>
 </section>
 <section id="red-flags-that-mean-do-not-release" class="level4">
@@ -1530,6 +1674,12 @@ cases per group for simultaneous bound: 254</code></pre>
 <section id="sec-3-11" class="level3">
 <h3 class="anchored" data-anchor-id="sec-3-11">3.11 From case to decision: the evaluation contract</h3>
 <p>A dataset becomes useful when its cases support a specific decision. For every important quality claim, preserve the complete chain from the situation being tested to what the team will do with the result:</p>
+<div id="tbl-ch03-11" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch03-11-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11: From case to decision: the evaluation contract (Step, Question to answer, Record).
+</figcaption>
+<div aria-describedby="tbl-ch03-11-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -1576,6 +1726,9 @@ cases per group for simultaneous bound: 254</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Keep the steps distinct when you review a result: the oracle defines acceptable behavior, the metric summarizes observations, and the release threshold turns that measurement into a decision. A judge score alone does not establish that the agent behaved correctly, so if the oracle is uncertain, carry that uncertainty into the decision instead of forcing a confident pass or fail. The capability chapters apply this contract to different agent types, while the lifecycle chapters map evidence to development and deployment stages.</p>
 </section>
 </section>

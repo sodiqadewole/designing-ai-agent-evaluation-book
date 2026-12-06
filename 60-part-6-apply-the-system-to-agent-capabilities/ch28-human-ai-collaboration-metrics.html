@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -639,6 +645,9 @@ window.Quarto = {
 <li><strong>Over-reliance:</strong> Accepting incorrect AI recommendations (automation bias).</li>
 <li><strong>Under-reliance:</strong> Rejecting correct AI recommendations (algorithm aversion).</li>
 </ul>
+<div id="fig-ch28-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch28-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="2 by 2 Appropriate Reliance matrix crossing AI correctness against human acceptance or rejection">
 <div class="diagram-title">
 <p>Appropriate Reliance Matrix (Separate Denominators)</p>
@@ -667,6 +676,12 @@ window.Quarto = {
 </div>
 </div>
 </div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch28-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Appropriate Reliance Matrix (Separate Denominators).
+</figcaption>
+</figure>
 </div>
 <p><strong>Metrics.</strong> Let <span class="math inline">\(C\)</span> denote correct AI recommendations, <span class="math inline">\(I\)</span> incorrect recommendations, <span class="math inline">\(A\)</span> acceptance by the human, and <span class="math inline">\(R\)</span> rejection. The rates have different denominators: over-reliance is measured among incorrect recommendations, whereas under-reliance is measured among correct ones.</p>
 <p><span class="math display">\[\text{Over-reliance rate} = P(A \mid I), \qquad \text{Under-reliance rate} = P(R \mid C).\]</span></p>
@@ -703,6 +718,12 @@ window.Quarto = {
 <p><span class="math display">\[\text{Escalation reduction} = \text{Escalation}_H - \text{Escalation}_{H+A}.\]</span></p>
 <p>Use the same escalation definition and comparable eligible tasks in both conditions; otherwise, the difference can reflect a change in measurement rather than behavior.</p>
 <p><strong>Override analysis.</strong> When the human overrides the AI, the reason and the final outcome are more informative than the override count alone. One way to organize the review is:</p>
+<div id="tbl-ch28-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch28-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Escalation and Override Analysis (Override reason, Frequency, Correctness of override).
+</figcaption>
+<div aria-describedby="tbl-ch28-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -734,10 +755,19 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="complementarity-by-task-slice" class="level2">
 <h2 class="anchored" data-anchor-id="complementarity-by-task-slice">28.6 Complementarity by Task Slice</h2>
 <p>An overall improvement can conceal differences between routine cases and difficult disputes. Reporting complementarity by task slice helps the team see where assistance helps, where it adds little, and where the evidence is thin. The following values are illustrative; each comparison uses the stronger solo result in that row:</p>
+<div id="tbl-ch28-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch28-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Complementarity by Task Slice (Slice, <span class="math inline">\(Q_H\)</span>, <span class="math inline">\(Q_A\)</span>, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch28-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -772,6 +802,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <section id="worked-example-appropriate-reliance-and-team-accuracy" class="level3">
 <h3 class="anchored" data-anchor-id="worked-example-appropriate-reliance-and-team-accuracy">Worked example: appropriate reliance and team accuracy</h3>
 <p>To see how the measures fit together, consider eight independent, fictional decisions with adjudicated outcomes. Four AI recommendations are correct and four are incorrect; humans accept three of the correct recommendations and two of the incorrect ones. Thus over-reliance is <span class="math inline">\(2/4=0.50\)</span>, under-reliance is <span class="math inline">\(1/4=0.25\)</span>, and <span class="math inline">\(P(A\mid C)=3/4\)</span>, <span class="math inline">\(P(R\mid I)=2/4\)</span>. With <span class="math inline">\(P(C)=P(I)=4/8\)</span>, appropriate reliance is <span class="math inline">\((3/4)(4/8)+(2/4)(4/8)=0.625\)</span>.</p>

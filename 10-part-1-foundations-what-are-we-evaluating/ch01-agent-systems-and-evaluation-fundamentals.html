@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -641,6 +647,9 @@ window.Quarto = {
 <p><em>Illustrative material.</em> Harbor &amp; Pine, Juniper and the data in this chapter are fictional (see the case-study list in section 1.6). The failure stories are composites, not reports of real incidents.</p>
 <section id="sec-1-1" class="level3">
 <h3 class="anchored" data-anchor-id="sec-1-1">1.1 From models to LLM apps to agents</h3>
+<div id="fig-ch01-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch01-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Progression from standalone LLM models to LLM applications to stateful tool-using agents">
 <div class="diagram-title">
 <p>How Evaluation Scope Expands: Model → LLM App → Agent</p>
@@ -657,6 +666,12 @@ window.Quarto = {
 </div>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch01-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: How Evaluation Scope Expands: Model → LLM App → Agent.
+</figcaption>
+</figure>
+</div>
 <p>Teams often use “LLM” to refer to three different kinds of system, even though a test appropriate for a model response may not capture the actions and consequences of an agent. The distinction is a useful starting point for deciding what an evaluation needs to observe:</p>
 <ol type="1">
 <li><strong>A model</strong> maps text—and sometimes images or audio—to an output. A model benchmark usually evaluates responses to fixed inputs against references or human judgments.</li>
@@ -670,6 +685,9 @@ window.Quarto = {
 </section>
 <section id="sec-1-2" class="level3">
 <h3 class="anchored" data-anchor-id="sec-1-2">1.2 What makes agents hard to evaluate</h3>
+<div id="fig-ch01-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch01-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Four properties that make agent evaluation harder than single-response model testing">
 <div class="diagram-title">
 <p>Four Challenges Unique to Agent Evaluation</p>
@@ -689,6 +707,12 @@ window.Quarto = {
 </div>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch01-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Four Challenges Unique to Agent Evaluation.
+</figcaption>
+</figure>
+</div>
 <p>Once the evaluation boundary includes actions and state, a grader must account for more than the quality of a single response. Four properties make that broader task especially challenging.</p>
 <p><strong>Non-determinism.</strong> The same input can produce different tool calls or outcomes, as Juniper’s inconsistent refund handling illustrates. Because one run provides only one observation, repeated runs help reveal how much behavior varies.</p>
 <p><strong>Long horizons.</strong> An agent may take dozens of steps, and a mistake at step 3 can surface much later. Conversely, a correct final answer may follow an unsafe path, such as skipping an authorization check.</p>
@@ -699,6 +723,12 @@ window.Quarto = {
 <section id="sec-1-3" class="level3">
 <h3 class="anchored" data-anchor-id="sec-1-3">1.3 What “quality” means</h3>
 <p>The preceding failures suggest that “quality” is not one question. “Did the task succeed?” differs from “Will it succeed every time?”, “Did it stay within policy?”, and “How much did it cost?” Juniper’s team can use the following dimensions as a first scorecard, while keeping the answers separate enough to see their trade-offs.</p>
+<div id="tbl-ch01-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch01-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: What “quality” means (Dimension, Question it answers, Example measure (Juniper)).
+</figcaption>
+<div aria-describedby="tbl-ch01-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -745,7 +775,13 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>The scorecard names the qualities that matter, but it does not yet say where to find evidence for them. A refund claim, a tool call, and a database change each expose a different part of the same run; the four <strong>evaluation surfaces</strong> in the diagram therefore give us a way to examine those parts together:</p>
+<div id="fig-ch01-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch01-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Four evaluation surfaces feeding into a Ship or Hold release decision">
 <div class="diagram-title">
 <p>Four Evaluation Surfaces Feeding a Release Decision</p>
@@ -791,6 +827,12 @@ window.Quarto = {
 <p><strong>Decision: Ship / Hold / Insufficient Evidence</strong> A persuasive response cannot override a missing lookup, unauthorized tool call, or collateral state mutation.</p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch01-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Four Evaluation Surfaces Feeding a Release Decision.
+</figcaption>
+</figure>
+</div>
 <ul>
 <li><strong>Outcome:</strong> Did Juniper resolve the customer’s request? For a refund, check the intended order and result.</li>
 <li><strong>Trajectory:</strong> Did it follow the required sequence, including lookup and authorization before the refund?</li>
@@ -818,6 +860,9 @@ window.Quarto = {
 <section id="sec-1-5" class="level3">
 <h3 class="anchored" data-anchor-id="sec-1-5">1.5 Eval-driven development: the core loop</h3>
 <p>When Harbor &amp; Pine fixes the wrong-order refund, the team needs more than a reassuring demonstration of the new version. It needs a case that will fail if the defect returns, alongside checks for the other behaviors the change might affect. Eval-driven development puts those expectations next to the implementation: define the task contract and checks before changing the agent, then keep both under version control as the product evolves.</p>
+<div id="fig-ch01-4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch01-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Eval-driven development loop from task definition through grading, iteration, and production monitoring">
 <div class="diagram-title">
 <p>The Eval-Driven Development Loop</p>
@@ -849,6 +894,12 @@ window.Quarto = {
 <p><strong>Closed feedback loop (Step 7 → Step 2):</strong> Reviewed, privacy-screened production failures become new versioned regression cases while sealed holdouts remain isolated.</p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch01-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: The Eval-Driven Development Loop.
+</figcaption>
+</figure>
+</div>
 <p>The diagram is a cycle rather than a linear checklist because new evidence can change both the agent and the evaluation. In practice, the team moves through the following activities:</p>
 <ol type="1">
 <li><strong>Define</strong> the user task, success state, constraints, and quality dimensions.</li>
@@ -864,6 +915,12 @@ window.Quarto = {
 <section id="sec-1-6" class="level3">
 <h3 class="anchored" data-anchor-id="sec-1-6">1.6 Introducing the running case studies</h3>
 <p>Juniper’s refund problem is one thread through the book, but other products expose different evaluation questions. Four fictional companies recur so that we can follow those questions from task definition through measurement and operation.</p>
+<div id="tbl-ch01-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch01-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Introducing the running case studies (Company, Agent, What it does, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch01-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -906,6 +963,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>All datasets are fictional. Juniper’s <code>support_v0</code> set, for example, contains 20 invented support tasks, each with an expected action such as <code>issue_refund(order=HP-1004)</code>; its results teach the mechanics rather than estimate the performance of a deployed support agent. We have named the surfaces an evaluation can inspect; next, we will look inside an agent to see how those surfaces produce evidence and where that evidence can be missing.</p>
 </section>
 </section>
@@ -924,6 +984,12 @@ window.Quarto = {
           |
           +--&gt; final answer (stop)</code></pre>
 <p>For an evaluator, each transition creates a different opportunity for failure. The following four moments are useful places to begin:</p>
+<div id="tbl-ch01-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch01-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: The agent loop: plan, act, observe, reflect (Moment, What happens, Typical failure).
+</figcaption>
+<div aria-describedby="tbl-ch01-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -960,6 +1026,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Frameworks use different names, and some do not expose a separate reflection step. The observable pattern remains: a decision leads to an action, the environment returns a result, and the agent makes another decision or stops. Capturing those transitions makes it possible to distinguish, for example, a bad tool argument from a correct call whose result the agent later ignored.</p>
 <div class="pm-box">
 <p><strong>For product managers.</strong> Each failure in the table is a different product risk. “Skips a check” is a policy risk. “Invented arguments” is a data-integrity risk. “Claims success it did not achieve” is a trust risk. When you review quality results, ask which of these the numbers cover.</p>
@@ -995,6 +1064,12 @@ window.Quarto = {
 <section id="sec-1-11" class="level3">
 <h3 class="anchored" data-anchor-id="sec-1-11">1.11 The four evaluation surfaces</h3>
 <p>The loop, tools, context, and controls all produce evidence, but they do not answer the same question. Section 1.3 introduced four <strong>evaluation surfaces</strong>; here we return to them with a clearer picture of what a run can expose.</p>
+<div id="tbl-ch01-4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch01-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: The four evaluation surfaces (Surface, What you look at, Question, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch01-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -1037,6 +1112,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>These surfaces can disagree: an outcome grader may see a reassuring message while a state grader finds that no refund occurred—or that the wrong order changed. Neither result should overwrite the other, because preserving both records lets the team investigate why the apparent outcome and the system of record differ.</p>
 <p>Two practical rules help you choose checks:</p>
 <ol type="1">
@@ -1060,6 +1138,12 @@ window.Quarto = {
 <section id="sec-1-13" class="level3">
 <h3 class="anchored" data-anchor-id="sec-1-13">1.13 A map of system types</h3>
 <p>“Agent” covers systems with different capabilities and risks. Juniper illustrates a conversational agent that can change state, but a coding assistant or a research agent will need additional checks. The table offers starting points; many products combine several rows.</p>
+<div id="tbl-ch01-5" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch01-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: A map of system types (If you are building…, The core risk, Start with).
+</figcaption>
+<div aria-describedby="tbl-ch01-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -1111,6 +1195,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>All of these systems need the measurement and evaluation foundations in Chapters 2–7, along with safety coverage from Chapter 27. If the product spans several rows, start by identifying the outcome, trajectory, component, and state evidence it can expose; you can then follow the capability chapters that match its tools and user workflow.</p>
 </section>
 <section id="chapter-summary" class="level3 unnumbered toc-skip">

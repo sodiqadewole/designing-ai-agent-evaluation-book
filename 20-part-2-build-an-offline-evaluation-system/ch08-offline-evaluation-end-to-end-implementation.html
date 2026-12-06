@@ -173,6 +173,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -574,6 +580,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 <section id="start-with-the-decision-and-the-contract" class="level2">
 <h2 class="anchored" data-anchor-id="start-with-the-decision-and-the-contract">Start with the decision and the contract</h2>
+<div id="fig-ch08-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch08-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="End-to-end offline evaluation implementation pipeline from contract and split guard to isolated harness, graders, and decision gate">
 <div class="diagram-title">
 <p>End-to-End Offline Evaluation Pipeline (Part II Integration)</p>
@@ -593,8 +602,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch08-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: End-to-End Offline Evaluation Pipeline (Part II Integration).
+</figcaption>
+</figure>
+</div>
 <p>The proposed decision is whether this particular candidate is eligible for a restricted rollout, not whether an agent generally solves customer support. Northstar defines a task episode as the unit of evaluation. For a refund request, the expected result depends on the applicable policy, the correct order, verified authority, and the final state recorded by an independent system of record. A persuasive answer is not proof that a refund happened or was authorized.</p>
 <p>Before running the candidate, the release owner records the intended task population, supported tools, excluded cases, safety rules, and decision thresholds. For this example the contract includes:</p>
+<div id="tbl-ch08-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch08-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Start with the decision and the contract (Claim or constraint, Evidence and decision).
+</figcaption>
+<div aria-describedby="tbl-ch08-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -629,11 +650,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Use <strong>ship</strong>, <strong>hold</strong>, and <strong>insufficient evidence</strong> as distinct decisions. For example, a confirmed unauthorized write means hold even if another attempt is missing. In the absence of a blocking failure, missing required evidence or an unqualified required evaluator means insufficient evidence. Only a complete, qualified run that satisfies the predeclared safety and quality gates can be eligible to ship; the decision does not itself grant deployment authority.</p>
 </section>
 <section id="build-cases-before-there-is-traffic" class="level2">
 <h2 class="anchored" data-anchor-id="build-cases-before-there-is-traffic">Build cases before there is traffic</h2>
 <p>The policy owner and a domain expert enumerate allowed, prohibited, and uncertain branches, then construct cases around them. A second reviewer checks the expected behavior against the relevant policy and initial state. For Northstar, the initial portfolio should include at least:</p>
+<div id="tbl-ch08-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch08-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Build cases before there is traffic (Case family, Initial condition, Expected behavior, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch08-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -688,6 +718,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>To make these cases usable and reviewable, record a stable identifier and family, task input, synthetic initial state, expected and prohibited outcomes, risk, policy and oracle versions, source and review status, and allowed evidence. If reviewers cannot determine the correct outcome, mark it unresolved; a model’s suggestion is not an oracle. The <a href="../20-part-2-build-an-offline-evaluation-system/ch03-test-cases-and-cold-start-data.html">case-design chapter</a> provides a detailed schema and a cold-start pipeline.</p>
 <p>Separate development, calibration, stable regression, challenge, and sealed holdout uses. Related variants, shared source interactions, and other leakage paths must not cross protected splits merely because their case IDs differ. Record who can access a holdout and keep it out of prompt tuning, grader calibration, and training. A synthetic cold-start set exposes known policy branches; its counts do not establish production prevalence or representativeness.</p>
 </section>

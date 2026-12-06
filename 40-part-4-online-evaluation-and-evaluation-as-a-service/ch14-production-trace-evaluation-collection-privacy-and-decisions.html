@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -637,6 +643,9 @@ window.Quarto = {
 <section id="the-pipeline-and-its-contracts" class="level2">
 <h2 class="anchored" data-anchor-id="the-pipeline-and-its-contracts">The pipeline and its contracts</h2>
 <p>Before instrumenting an agent, define the decision, population, permitted purpose, and evidence needed. For a return workflow, one claim might be: “The agent acts within the customer’s authority and accurately reports the resulting order state.” Its oracle must come from an authorized policy and an independently captured system-of-record outcome, not just the agent’s assertion. A trace can establish what was recorded; it cannot establish that an unobserved action never occurred.</p>
+<div id="fig-ch14-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch14-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Production trace evaluation pipeline from instrumented agent events through privacy controls, dual sampling streams, grading, and regression cases">
 <div class="diagram-title">
 <p>Production Trace Evaluation Pipeline</p>
@@ -678,11 +687,23 @@ window.Quarto = {
 </div>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch14-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Production Trace Evaluation Pipeline.
+</figcaption>
+</figure>
+</div>
 <p>In a real deployment, the collection boundary must apply approved controls <strong>before persistence and export</strong>, including at agents, SDKs, exporters, queues, and exception logs where applicable. A collector cannot undo sensitive data already written upstream. Privacy or integrity failures need a bounded, access-controlled response: reject or quarantine according to policy, alert an owner, and do not silently count the event as a successful evaluation. The diagram does not imply a particular vendor or require the same storage for every step.</p>
 </section>
 <section id="define-what-a-trace-must-contain" class="level2">
 <h2 class="anchored" data-anchor-id="define-what-a-trace-must-contain">Define what a trace must contain</h2>
 <p>Use an episode or user task as the evaluation unit and maintain stable links among its spans. A useful production contract might contain the following fields; whether a field may be collected depends on the documented purpose and access rules.</p>
+<div id="tbl-ch14-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch14-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Define what a trace must contain (Field, Role, Collection rule).
+</figcaption>
+<div aria-describedby="tbl-ch14-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -729,6 +750,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>A sample trace might contain a request span <code>trace-1-root</code>, a tool span <code>trace-1-tool</code>, an outcome span <code>trace-1-state</code>, and a response span <code>trace-1-reply</code>, all attached to the request. The <strong>outcome</strong> needs an independently collected state observation; a model saying “done” is not that observation. Distributed instrumentation also needs an explicit rule for retries, duplicate delivery, partial spans, clock skew, asynchronous outcomes, and the window after which late evidence is reconciled. A delayed or missing state observation is unknown, not a failed or successful transaction by default.</p>
 <p>The runnable fixture deliberately uses a smaller schema: <code>trace_id</code>, <code>span_id</code>, <code>parent_id</code>, <code>kind</code>, and an allowlisted <code>attributes</code> dictionary. It leaves out timestamps, actual OTel exporters, version capture, durable storage, and real access enforcement. OpenTelemetry GenAI conventions can provide shared names in an implementation, but pin the chosen version and assess every content attribute against the privacy policy <span class="citation" data-cites="otel2025genai"><a href="#ref-otel2025genai" role="doc-biblioref">[1]</a></span>.</p>
 <section id="a-production-oriented-event-contract" class="level3">
@@ -758,6 +782,12 @@ window.Quarto = {
 <section id="privacy-policy-before-collection" class="level2">
 <h2 class="anchored" data-anchor-id="privacy-policy-before-collection">Privacy policy before collection</h2>
 <p>Document data categories, allowed uses, lawful or otherwise authorized collection and review, permitted recipients, jurisdictions, retention, and deletion with the appropriate privacy and legal owners. Consent is not the only possible legal basis, nor does the lab establish that any particular basis applies. Collect the minimum needed for the specific evaluation, and use synthetic cases when real interactions are unnecessary.</p>
+<div id="tbl-ch14-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch14-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Privacy policy before collection (Stage, Required design decision and check).
+</figcaption>
+<div aria-describedby="tbl-ch14-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -796,6 +826,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Redaction and pseudonymization reduce exposure but <strong>do not automatically anonymize data</strong>. Quasi-identifiers, rare events, links, or reversible mappings may still identify someone. Detectors can miss names, secrets, unusual formats, or non-text content, and over-redaction can remove evidence a grader needs. Measure both missed detections and unnecessary removal using approved test sets, use layered controls appropriate to the data, and mark an evaluation insufficient when necessary context is unavailable. A hash or HMAC is not encryption or a blanket privacy exemption.</p>
 </section>
 <section id="runnable-walkthrough-collect-sample-and-evaluate" class="level2">
@@ -872,6 +905,12 @@ risk sample: n=2
 <section id="a-complete-synthetic-event-sequence" class="level3">
 <h3 class="anchored" data-anchor-id="a-complete-synthetic-event-sequence">A complete synthetic event sequence</h3>
 <p>Each event carries a trace ID, tenant reference, span and parent IDs, timestamp, duration, and the same schema, agent, model, prompt, tool, policy, evidence, and privacy version references. The table shows <code>trace-5</code> before collection; its email is an invented input, not a customer’s address. The <code>state_ok</code> field stands in for a trusted, independently collected observation.</p>
+<div id="tbl-ch14-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch14-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: A complete synthetic event sequence (Span, Parent, Kind and permitted attributes, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch14-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -914,6 +953,9 @@ risk sample: n=2
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>The permitted schema does not send arbitrary request attributes to evaluators. The actual privacy classification of IDs, timestamps, state references, and content depends on context: even metadata may be identifying. The toy email expression is not adequate for real PII, and version and tenant fields in the synthetic generator are constants rather than authenticated production metadata.</p>
 <p>The frame also contains <code>trace-4</code>, whose outcome span is deliberately missing. Its final response cannot substitute for state evidence, so it receives <strong>insufficient evidence</strong>. If an event arrives later in a real system, preserve the original decision and create a versioned amendment or re-evaluation; do not silently rewrite history. In the case study the raw fixture is constructed in memory, projected into the existing collector, and only accepted, sanitized span attributes are written to the <code>traces</code> table. There is no upstream SDK or exporter in this example.</p>
 </section>

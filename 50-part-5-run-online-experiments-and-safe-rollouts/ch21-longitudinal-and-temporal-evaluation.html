@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -803,6 +809,9 @@ PSI with alpha=0.5: 1.384</code></pre>
 </section>
 <section id="temporal-validation" class="level2">
 <h2 class="anchored" data-anchor-id="temporal-validation">21.5 Temporal Validation</h2>
+<div id="fig-ch21-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch21-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Comparison of three temporal validation protocols: time-based split with leakage gap, rolling window evaluation, and prequential evaluation">
 <div class="diagram-title">
 <p>Three Temporal Validation Protocols (Preventing Future-Label Leakage)</p>
@@ -849,6 +858,12 @@ PSI with alpha=0.5: 1.384</code></pre>
 </div>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch21-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Three Temporal Validation Protocols (Preventing Future-Label Leakage).
+</figcaption>
+</figure>
+</div>
 <section id="time-based-split" class="level3">
 <h3 class="anchored" data-anchor-id="time-based-split">Time-based split</h3>
 <p>The next question is whether an evaluation built from past data performs on cases that arrive later. A time-based split approximates that use: train before <span class="math inline">\(t_{\text{train\_end}}\)</span>, develop in the middle period, and test after <span class="math inline">\(t_{\text{dev\_end}}\)</span>. Use information available at each prediction time, and prevent repeated users, related cases, and future labels from leaking across splits. Recording any gap between periods and the population each split represents makes the resulting comparison easier to interpret.</p>
@@ -867,6 +882,12 @@ PSI with alpha=0.5: 1.384</code></pre>
 <section id="monitoring-framework" class="level2">
 <h2 class="anchored" data-anchor-id="monitoring-framework">21.6 Monitoring Framework</h2>
 <p>The pieces come together in a monitoring plan. The thresholds below are <strong>illustrative triage rules</strong>, not universal standards or statistical guarantees. For each signal, specify the population, baseline, unit, window, minimum volume, owner, and response. Then test false alerts and detection delay on relevant data, and investigate evaluator health before attributing a change to the agent.</p>
+<div id="tbl-ch21-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch21-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Monitoring Framework (Metric, What it can signal, Method, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch21-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 16%">
@@ -921,6 +942,9 @@ PSI with alpha=0.5: 1.384</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>A signal is the start of an investigation, not a causal diagnosis. If the monitoring or label pipeline is incomplete, report the resulting evidence gap rather than treating a quiet dashboard as a pass.</p>
 </section>
 <section id="chapter-summary" class="level2 unnumbered toc-skip">

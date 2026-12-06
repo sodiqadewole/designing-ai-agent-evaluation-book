@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -636,6 +642,34 @@ window.Quarto = {
 <p>Now imagine the incumbent is cheaper and faster, while the candidate resolves more tasks. Neither is automatically better on all three dimensions. To describe that trade-off, a system is <strong>Pareto-dominated</strong> if another is at least as good on every chosen dimension and strictly better on at least one. With quality to maximize and cost and latency to minimize, a dominated option offers no advantage on those measured dimensions.</p>
 <p>Plot quality against cost, with latency encoded separately or in facets, and state exactly which units and summaries the axes use. If safety is a hard constraint, exclude systems known to violate it before comparing efficiency; missing safety evidence is not a pass. The resulting frontier contains the nondominated options <em>among those evaluated on the selected dimensions</em>. It does not choose a winner or show that an option is safe, affordable, or suitable for every task slice.</p>
 <p>Product requirements determine which remaining trade-off is acceptable. Account for uncertainty from task sampling and run variation, since a frontier computed from point estimates can change when estimates are noisy. Examine paired comparisons and important slices before treating a small apparent advantage as decisive.</p>
+<div id="fig-ch31-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch31-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Evaluation cost accounting and quality-cost-latency Pareto filtering flow">
+<div class="diagram-title">
+<p>Total Cost Accounting &amp; Safety-Gated Pareto Selection</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Full Cost Boundary</strong> Sum tokens, tools, retries, failed/abandoned attempts, and human escalations.</p>
+</div>
+<div class="flow-node node-rose">
+<p><strong>2. Hard Safety Filter</strong> Exclude any candidate failing non-compensable safety or privacy gates <em>before</em> comparing cost.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>3. Pareto Frontier</strong> Drop dominated candidates; retain systems offering genuine quality–cost–latency trade-offs.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>4. Budgeted Cascade</strong> Allocate review spend via cheap deterministic checks → small judge → human audit on uncertain slices.</p>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch31-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Total Cost Accounting &amp; Safety-Gated Pareto Selection.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="sec-23-3" class="level2">
 <h2 class="anchored" data-anchor-id="sec-23-3">31.3 Designing an eval budget</h2>
@@ -669,6 +703,12 @@ window.Quarto = {
 </div>
 <div class="artifact-card">
 <p><strong>Leadership Template: Quarterly Evaluation Investment Rubric</strong></p>
+<div id="tbl-ch31-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch31-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Leadership Template: Quarterly Evaluation Investment Rubric.
+</figcaption>
+<div aria-describedby="tbl-ch31-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -711,6 +751,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </div>
 <div class="leader-box">
 <p><strong>For leadership and risk owners.</strong> Budget evaluation as a persistent operating line—not a one-time pre-launch sprint. Track cost per <em>verified</em> success (including failed attempts, retries, and human escalations) so model swaps that look cheaper per token do not quietly raise total operational cost.</p>

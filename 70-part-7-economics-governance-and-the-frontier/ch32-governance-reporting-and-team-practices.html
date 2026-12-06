@@ -193,6 +193,12 @@ div.csl-indent {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -604,6 +610,12 @@ div.csl-indent {
 <p>One person may hold multiple roles in a small team, but evidence production and decision authority should remain explicit. Define who may change a rubric, waive an eligible release gate, accept residual risk, access sensitive traces, and declare an incident resolved. Record which gates cannot be waived, and where an exception is permitted, require its scope, rationale, approving authority, and expiry. A change log for definitions and thresholds helps preserve those decisions over time. NIST’s AI RMF emphasizes accountable governance across mapping, measurement, and management functions <span class="citation" data-cites="nist2023airmf"><a href="#ref-nist2023airmf" role="doc-biblioref">[1]</a></span>.</p>
 <div class="artifact-card">
 <p><strong>Leadership Template: Evaluation Lifecycle RACI Matrix</strong></p>
+<div id="tbl-ch32-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch32-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Leadership Template: Evaluation Lifecycle RACI Matrix.
+</figcaption>
+<div aria-describedby="tbl-ch32-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 16%">
@@ -682,6 +694,9 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p><em>(<strong>R</strong> = Responsible, <strong>A</strong> = Accountable, <strong>C</strong> = Consulted, <strong>I</strong> = Informed. In small teams, one person may hold multiple rows, but the same role should not both tune the agent and silently waive safety gates.)</em></p>
 </div>
 <div class="leader-box">
@@ -692,6 +707,37 @@ div.csl-indent {
 <h2 class="anchored" data-anchor-id="sec-24-2">32.2 Know your audience</h2>
 <p>Once ownership is clear, the same result still needs to answer different questions. An engineer investigating Juniper’s refund failure needs versions, reproducible traces, and suspected causes, while a support lead needs to know when to intervene and what to tell affected customers. A product manager needs user outcomes, coverage, trade-offs, and a recommendation.</p>
 <p>Executives need material risk, investment needs, and the confidence behind the recommendation. Legal and compliance need scope, controls, retention, and limitations; customers need truthful, relevant statements about capabilities and known limits. These are different views of the same underlying evidence, not different versions of the outcome. For that reason, preserve material caveats when simplifying the message, restrict sensitive details to authorized readers, and agree on a glossary before publishing a metric such as “resolved.”</p>
+<div id="fig-ch32-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch32-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Single versioned decision record fanning out into tailored stakeholder views">
+<div class="diagram-title">
+<p>One Shared Decision Record → Multi-Audience Reporting Views</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>Single Versioned Evidence &amp; Decision Record</strong> — Pinned manifests, slice denominators, intervals, hard-gate verdicts, and residual-risk owner.</p>
+</div>
+<div class="flow-branches">
+<div class="flow-node node-purple">
+<p><strong>Engineering &amp; Science</strong> Traces, failing cases, version diffs, and statistical intervals.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>Product Managers</strong> User outcomes, coverage gaps, trade-offs, and <code>ship / hold / invest</code> recommendation.</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Executives &amp; Leadership</strong> Material risk, Pareto economics, investment needs, and sign-off accountability.</p>
+</div>
+<div class="flow-node node-rose">
+<p><strong>Legal, Risk &amp; Support</strong> Scope, privacy controls, escalation fallbacks, and customer-safe agent card.</p>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch32-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: One Shared Decision Record → Multi-Audience Reporting Views.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="sec-24-3" class="level2">
 <h2 class="anchored" data-anchor-id="sec-24-3">32.3 Release criteria and metrics stakeholders trust</h2>

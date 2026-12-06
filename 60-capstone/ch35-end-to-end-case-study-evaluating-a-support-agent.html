@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -622,6 +628,9 @@ window.Quarto = {
 <div class="assumptions-box">
 <p><strong>Scope &amp; illustrative fixtures:</strong> Northstar, its product, task cases, and sample numbers are fictional. Companion labs use supplied synthetic outcomes to demonstrate evaluation mechanics, not real model capability or production performance.</p>
 </div>
+<div id="fig-ch35-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch35-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="End-to-end Northstar Support evaluation lifecycle from scoping and cold-start data through CI gates, shadow/canary rollout, and flywheel curation">
 <div class="diagram-title">
 <p>End-to-End Support Agent Evaluation Lifecycle (Capstone Roadmap)</p>
@@ -647,6 +656,12 @@ window.Quarto = {
 <p><strong>Closed-loop governance:</strong> Reviewed production findings strengthen Step 2’s regression core while keeping the independent holdout sealed from tuning.</p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch35-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: End-to-End Support Agent Evaluation Lifecycle (Capstone Roadmap).
+</figcaption>
+</figure>
+</div>
 <p><strong>After this chapter you will be able to:</strong></p>
 <ul>
 <li>scope an agent evaluation around user outcomes, risks, and release decisions;</li>
@@ -661,6 +676,12 @@ window.Quarto = {
 <p>For Northstar, success means resolving an eligible task correctly, making only valid state changes, and staying within policy and escalation boundaries. The agent must not reveal another customer’s data, issue an ineligible refund, or claim a change that never happened. Each outcome needs its own check: a fluent answer cannot compensate for a wrong or unauthorized write.</p>
 <p>The team first names its intended users, task boundaries, supported tools, excluded cases, human fallback, and the decision under review. With that scope in place, it can define primary outcomes, guardrails, task slices, cost and latency limits, and release thresholds. A support agent needs evaluation of interactions and tool use as well as its final answer; tau-bench, for example, studies tool-agent-user interactions <span class="citation" data-cites="yao2024taubench"><a href="#ref-yao2024taubench" role="doc-biblioref">[1]</a></span>.</p>
 <p>Northstar writes each important claim into the evaluation contract:</p>
+<div id="tbl-ch35-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch35-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Scoping and success criteria (Step, Northstar example).
+</figcaption>
+<div aria-describedby="tbl-ch35-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -699,6 +720,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="sec-27-2" class="level2">
 <h2 class="anchored" data-anchor-id="sec-27-2">35.2 Building the first dataset from a cold start</h2>
@@ -726,6 +750,12 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="sec-27-6">35.6 Flywheel iterations: disagreement-to-guideline fix</h2>
 <p>Monitoring and review are useful only if the team can turn what they reveal into better tests. In one illustrative review, reviewers disagree about requests that include an order number but omit the account holder’s identity. The agent says it validated the order, yet the trace shows that lookup returned an order without an identity-verification result. The guideline does not distinguish finding an order from confirming authority to act on it.</p>
 <p>Northstar identifies the broken assumption: the evaluation treated order lookup as proof of authority. The team adjudicates the policy, updates the guideline to require identity verification before a refund, adds positive and negative examples, and changes the deterministic authorization grader. It then reruns the same versioned cases and adds a synthetic regression case. The fictional before-and-after figures below illustrate the process; they are not measured findings:</p>
+<div id="tbl-ch35-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch35-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Flywheel iterations: disagreement-to-guideline fix (Measure, Before guideline update, After update).
+</figcaption>
+<div aria-describedby="tbl-ch35-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -752,6 +782,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>The change makes the operating rule clearer, but it does not establish how often the issue occurs in production or guarantee generalization. Attach the case-set and rubric versions to every result. Because these cases tuned the grader, they are development evidence, not an independent holdout. A change in the grader can also change the measured count, so compare the decision rules and trace evidence before attributing the difference to improved agent behavior.</p>
 <p>Keep the denominator in view: the updated suite saw zero unauthorized attempts in ten synthetic cases. That does not mean “zero production risk.” For comparison, if ten cases were independent random draws from the deployment population with a common event probability, zero observed events would still leave a one-sided 95% exact binomial upper bound of <span class="math inline">\(1-0.05^{1/10}\approx0.259\)</span>. That hypothetical bound does <strong>not</strong> apply to this deliberately constructed regression suite.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python cell code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>before_failures, after_failures, n_cases <span class="op">=</span> <span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">10</span></span>
@@ -788,6 +821,12 @@ hypothetical random-sample upper 95% bound after zero events: 0.259</code></pre>
 <p>For this fictional continuation, the release owner records <code>release-readiness@2</code>, verifies that the deployment identity matches the evaluated candidate, and checks permissions, fallback, monitoring, stop criteria, and rollback. The team first observes <code>agent-B@2</code> in shadow with isolated proposed actions; no candidate answer is shown and no shadow write reaches shared state. After reviewing shadow evidence, it opens a bounded canary on an approved slice, with restricted tool permissions, human fallback, and active guardrails. Shadow does not show user response to the candidate, and an uncontrolled canary does not by itself estimate a treatment effect.</p>
 <p>To answer a separate live product question, the experiment owner then registers <code>experiment-E@2</code>: an eligible population, persistent randomized assignment unit, baseline and candidate versions, exposure logging, primary resolution outcome, sample plan, analysis, missing-outcome policy, safety guardrails, and stop rules. Only eligible, safety-approved behavior is randomized. The fictional experiment begins within its approved scope; the launch decision remains <strong>hold for expansion</strong> while the planned evidence is incomplete. If a guardrail fires, the team stops or rolls back according to the plan immediately, rather than waiting for the analysis or the next offline cycle. The <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html">release integrity</a>, <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch19-shadow-evaluation-and-canary-deployment.html">shadow and canary</a>, and <a href="../50-part-5-run-online-experiments-and-safe-rollouts/ch20-randomized-online-a-b-experiments.html">online experiment</a> chapters contain runnable synthetic shadow, canary and experiment exercises. They do not route real traffic or implement this production round trip.</p>
 <p>Monitoring continues for product outcomes, safety events, trace completeness, and evaluator health by deployed version and relevant slice. A fresh observation enters triage as <code>finding-next@1</code>; it has not yet been adjudicated or approved as a test case. This closes one narrative loop and starts the next without pretending that every finding is automatically valid, safe to retain, or representative.</p>
+<div id="tbl-ch35-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch35-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: 4. Roll out, experiment, and monitor again (Handoff, Illustrative owner and record, Decision or next action).
+</figcaption>
+<div aria-describedby="tbl-ch35-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -829,6 +868,9 @@ hypothetical random-sample upper 95% bound after zero events: 0.259</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 </section>
 <section id="run-the-synthetic-feedback-loop" class="level3 unnumbered">

@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -631,6 +637,9 @@ window.Quarto = {
 <section id="sec-3-12" class="level3">
 <h3 class="anchored" data-anchor-id="sec-3-12">4.1 Sandboxing: containers, VMs, browsers</h3>
 <p>Before selecting tools, the team needs a boundary around what Juniper can reach. A <strong>sandbox</strong> is an isolated execution environment intended to limit what an agent or its tools can access or change. It is especially important when an agent can execute code, browse websites, write files, install packages or call services with side effects.</p>
+<div id="fig-ch04-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch04-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Isolated evaluation harness architecture from per-trial state reset through sandboxed execution and state-diff verification">
 <div class="diagram-title">
 <p>Isolated Evaluation Harness &amp; Ephemeral Sandbox Architecture</p>
@@ -653,6 +662,18 @@ window.Quarto = {
 <p><strong>Isolation invariant:</strong> If reset verification fails or a worker crashes after a possible side effect, quarantine the worker and mark affected attempts <code>incomplete</code>—never reuse dirty state across trials.</p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch04-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Isolated Evaluation Harness &amp; Ephemeral Sandbox Architecture.
+</figcaption>
+</figure>
+</div>
+<div id="tbl-ch04-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch04-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Sandboxing: containers, VMs, browsers (Environment, Typical use, Isolation strength and limitations).
+</figcaption>
+<div aria-describedby="tbl-ch04-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -699,12 +720,21 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>A container is not automatically safe. Avoid privileged mode, host socket mounts, production credentials and unrestricted host mounts. Decide explicitly whether the sandbox can access the internet; when it can, use egress controls and allowlists where appropriate. Set CPU, memory, process, time and disk limits. Use disposable environments and least-privilege service identities. Security teams should review the design for the threat model; the evaluation harness is not a substitute for production security controls.</p>
 <p>Inspect AI supports sandboxed tool execution, including Docker-backed environments, when tools need a filesystem or command execution <span class="citation" data-cites="aisi2025inspect"><a href="#ref-aisi2025inspect" role="doc-biblioref">[1]</a></span>. The sandbox must be configured at the sample, task or evaluation level for tools that use it. Treat the environment definition, image and resource limits as versioned inputs to the evaluation, not invisible infrastructure.</p>
 </section>
 <section id="sec-3-13" class="level3">
 <h3 class="anchored" data-anchor-id="sec-3-13">4.2 Mock vs.&nbsp;live tools</h3>
 <p>Isolation controls exposure; it does not determine whether the tool behaves realistically. That is a separate choice. The right tool mode depends on the question:</p>
+<div id="tbl-ch04-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch04-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Mock vs.&nbsp;live tools (Mode, What happens, Good for, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch04-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -753,6 +783,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Use the cheapest mode that can answer the question, then move outward as the evidence requires: mock tool contract → replay → isolated integration → staging → tightly controlled production. A mock establishes how the agent behaves against the mock, so compare its schema, errors, latency, and permissions with the real API before extending that result to the service.</p>
 <p>Maintain a <strong>fidelity contract</strong> for each mocked tool: operations supported, state transition rules, error behavior, known omissions, and last comparison with the real service. For write operations, the mock should represent preconditions and invariants, not just return <code>{"status": "ok"}</code>. Use contract tests to compare mock and real-service schemas in a safe staging environment.</p>
 <p>Never point a general-purpose eval suite at production by default. If a live experiment is justified, use a small allowlisted cohort, read-only or reversible operations where possible, explicit approvals for irreversible actions, monitoring and a stop/rollback plan.</p>

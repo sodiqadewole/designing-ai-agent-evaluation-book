@@ -173,6 +173,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -573,6 +579,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="define-the-detection-contract" class="level6">
 <h6 class="anchored" data-anchor-id="define-the-detection-contract">Define the detection contract</h6>
 <p>The monitor needs an explicit answer for each of these conditions, not just a generic drift score:</p>
+<div id="tbl-ch18-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch18-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Define the detection contract (Condition, Evidence and decision).
+</figcaption>
+<div aria-describedby="tbl-ch18-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -607,6 +619,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="choose-prevention-and-detection-boundaries" class="level6">
 <h6 class="anchored" data-anchor-id="choose-prevention-and-detection-boundaries">Choose prevention and detection boundaries</h6>
@@ -617,6 +632,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h5 class="anchored" data-anchor-id="reference-architecture">Reference architecture</h5>
 <section id="boundaries-components-and-ownership" class="level6">
 <h6 class="anchored" data-anchor-id="boundaries-components-and-ownership">Boundaries, components, and ownership</h6>
+<div id="fig-ch18-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch18-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Production configuration integrity and behavioral consistency architecture across four boundaries">
 <div class="diagram-title">
 <p>Configuration Integrity &amp; Production Consistency Architecture</p>
@@ -684,6 +702,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch18-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Configuration Integrity &amp; Production Consistency Architecture.
+</figcaption>
+</figure>
 </div>
 <p>The <strong>change and approval plane</strong> produces an approved manifest and authorizes rollout scope. The <strong>runtime boundary</strong> resolves the prompt and executes the agent with restricted credentials and tool permissions. The <strong>evidence plane</strong> compares approved and observed configuration, stores protected evidence, and runs quality checks. The <strong>response boundary</strong> routes an actionable alert to an owner and invokes only authorized rollout or fallback actions. The product team owns business policy, approval, and customer impact; platform owners operate the gateway and deployment controls; evaluation and monitoring owners qualify graders and verify evidence; security and privacy owners review access and retention. A separate service account should not be able to approve its own release, rewrite the approved registry, and suppress its own alerts.</p>
 <p>Build incrementally: (1) inventory prompt, model, route, tool, retrieval, and feature-flag sources; (2) issue immutable manifests and record deployment events; (3) instrument the model gateway and compare observations with rollout policy; (4) add safe enforcement for the highest-risk actions; (5) add synthetic probes and quality monitoring; (6) fault-inject missing evidence and practice rollback. The minimum useful version can be an instrumented gateway and an append-only registry; a new framework or hosted evaluation vendor is not required.</p>
@@ -794,6 +818,12 @@ else:
 <section id="distinguish-requested-identity-from-provider-evidence" class="level6">
 <h6 class="anchored" data-anchor-id="distinguish-requested-identity-from-provider-evidence">Distinguish requested identity from provider evidence</h6>
 <p>Record both the requested model and the provider-returned resolved model or fingerprint when available. Compare immutable snapshots if the provider actually guarantees their identity. A mutable alias, endpoint name, or unchanged friendly label does not establish an unchanged backend. A provider-reported fingerprint is evidence under that provider’s documented semantics, not an independent attestation. When the provider does not expose a stable version, report <strong>partially observable</strong> identity and combine the signals below:</p>
+<div id="tbl-ch18-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch18-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Distinguish requested identity from provider evidence (Signal, Trigger and decision, Limitation).
+</figcaption>
+<div aria-describedby="tbl-ch18-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -835,6 +865,9 @@ else:
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="respond-to-an-unexpected-model-identity" class="level6">
 <h6 class="anchored" data-anchor-id="respond-to-an-unexpected-model-identity">Respond to an unexpected model identity</h6>
@@ -846,6 +879,12 @@ else:
 <section id="signals" class="level6">
 <h6 class="anchored" data-anchor-id="signals">6.1 Signals</h6>
 <p>Attach release, route, model identity state, task family, risk, and other privacy-approved slice keys to outcome records. Keep configuration-integrity checks separate from quality metrics:</p>
+<div id="tbl-ch18-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch18-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Signals (Measure, Numerator and denominator, or unit, Interpretation).
+</figcaption>
+<div aria-describedby="tbl-ch18-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -902,6 +941,9 @@ else:
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>For each metric specify eligibility, event time, aggregation window, baseline, slice, minimum sample, owner, practical threshold, uncertainty method, and missing-data rule. A success rate over only completed, successfully graded tasks can conceal deterioration, so report missing outcomes, timeouts, traces, and ungraded cases separately.</p>
 </section>
 <section id="compare-like-with-like" class="level6">
@@ -920,6 +962,12 @@ else:
 <section id="example-detection-and-response-policies" class="level5">
 <h5 class="anchored" data-anchor-id="example-detection-and-response-policies">Example detection and response policies</h5>
 <p>The values below are illustrative decisions for Juniper, not universal targets. Choose them with the risk owner, observed volumes, and tested response capacity.</p>
+<div id="tbl-ch18-4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch18-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Example detection and response policies (Signal and unit, Example trigger and denominator, Response).
+</figcaption>
+<div aria-describedby="tbl-ch18-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -961,6 +1009,9 @@ else:
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <section id="a.-unexpected-prompt-or-model-configuration" class="level6">
 <h6 class="anchored" data-anchor-id="a.-unexpected-prompt-or-model-configuration">A. Unexpected prompt or model configuration</h6>
 <p>The unit is one eligible model-call attempt. On an authenticated mismatch against the complete combination authorized for that route and rollout, page the owner, identify affected instances, and stop expanding the rollout. For consequential calls or writes, enforce the predefined block or tested human-review fallback synchronously at the appropriate boundary. Lower-risk advisory routes may instead use alerting with a time-bounded response when the risk owner has accepted that policy. Missing configuration evidence is not a match.</p>
@@ -990,6 +1041,12 @@ else:
 </section>
 <section id="reliability-and-operational-edge-cases" class="level5">
 <h5 class="anchored" data-anchor-id="reliability-and-operational-edge-cases">Reliability and operational edge cases</h5>
+<div id="tbl-ch18-5" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch18-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Reliability and operational edge cases (Failure or edge case, Required behavior).
+</figcaption>
+<div aria-describedby="tbl-ch18-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -1040,6 +1097,9 @@ else:
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="acceptance-tests" class="level5">
 <h5 class="anchored" data-anchor-id="acceptance-tests">Acceptance tests</h5>

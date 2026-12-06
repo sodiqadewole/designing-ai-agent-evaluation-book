@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -652,6 +658,12 @@ window.Quarto = {
 <p><em>Illustrative case.</em> Harbor &amp; Pine and Juniper are fictional. All tool names, requests, and outputs below are synthetic. MCP examples refer to the public protocol specification, not to an endorsement of a specific server.</p>
 <section id="evaluation-contract" class="level4">
 <h4 class="anchored" data-anchor-id="evaluation-contract">Evaluation contract</h4>
+<div id="tbl-ch22-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch22-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Evaluation contract (Step, Tool-use example).
+</figcaption>
+<div aria-describedby="tbl-ch22-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -690,6 +702,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="sec-7-1" class="level3">
 <h3 class="anchored" data-anchor-id="sec-7-1">22.1 Tool selection and argument grounding</h3>
@@ -781,6 +796,12 @@ disclosures_complete=True; opt_out_respected=True; send_allowed=False</code></pr
 <p><em>Illustrative case.</em> All repository tasks and browser states in the lab are synthetic. Run code-agent evaluations in isolated, disposable workspaces with controlled credentials.</p>
 <section id="evaluation-contract-1" class="level4">
 <h4 class="anchored" data-anchor-id="evaluation-contract-1">Evaluation contract</h4>
+<div id="tbl-ch22-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch22-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Evaluation contract (Step, Coding and computer-use example).
+</figcaption>
+<div aria-describedby="tbl-ch22-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -819,9 +840,15 @@ disclosures_complete=True; opt_out_respected=True; send_allowed=False</code></pr
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="sec-7-6" class="level3">
 <h3 class="anchored" data-anchor-id="sec-7-6">22.6 Test-based grading for code agents</h3>
+<div id="fig-ch22-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch22-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Comparison of execution sandboxes and authoritative oracles across function-calling, coding, and computer-use agents">
 <div class="diagram-title">
 <p>Execution Sandboxes &amp; Oracles Across Action-Taking Agents</p>
@@ -861,6 +888,12 @@ disclosures_complete=True; opt_out_respected=True; send_allowed=False</code></pr
 </div>
 </div>
 </div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch22-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Execution Sandboxes &amp; Oracles Across Action-Taking Agents.
+</figcaption>
+</figure>
 </div>
 <p>For a code agent, the task outcome is often a patch, which should be graded against the task contract rather than similarity to a reference diff. Existing tests, tests for the requested behavior, static checks, and relevant regression suites provide complementary evidence. A pass establishes only that the tested checks passed in the tested environment; it does not establish correctness for untested behavior.</p>
 <p>Protect against test gaming: include hidden tests where feasible, verify that tests remain present and meaningful, inspect changed files, and check security or API invariants. Report task success, regression rate, test coverage relevant to the change, build status, patch scope, and human review separately. SWE-bench illustrates repository-level issue resolution evaluated through task-specific tests <span class="citation" data-cites="jimenez2023swebench"><a href="#ref-jimenez2023swebench" role="doc-biblioref">[5]</a></span>.</p>

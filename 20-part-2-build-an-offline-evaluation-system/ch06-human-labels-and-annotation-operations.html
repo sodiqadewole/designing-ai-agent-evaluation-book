@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -644,6 +650,12 @@ window.Quarto = {
 <li>What is the consequence of an incorrect label?</li>
 <li>Can the reviewer see enough context to decide without unnecessary sensitive data?</li>
 </ol>
+<div id="tbl-ch06-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch06-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: When humans are irreplaceable (Evaluation question, Suitable reviewer, Evidence required, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch06-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -692,6 +704,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>The distinction between transaction state and communication quality also explains why the rows in the table call for different evidence. A reviewer who sees only the answer cannot verify the transaction; conversely, the database alone cannot tell the team whether the explanation was understandable.</p>
 <p>Human evaluation can estimate quality in a defined population, calibrate automation, investigate disagreements, and review high-risk exceptions. Its conclusions remain bounded by the reviewers and cases selected, however: a handful of expert labels, for example, cannot stand in for all users. Document who the reviewers represent, what they judged, and what they could see; datasheets and data statements provide useful structures for describing dataset composition, motivation, and limitations <span class="citation" data-cites="gebru2021datasheets bender2018datastatements"><a href="#ref-gebru2021datasheets" role="doc-biblioref">[2]</a>, <a href="#ref-bender2018datastatements" role="doc-biblioref">[3]</a></span>.</p>
 </section>
@@ -699,6 +714,12 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="sec-6-2">6.2 Annotation modalities</h2>
 <p>Once the team knows what it wants to judge, it must make the relevant evidence usable. For Juniper’s refund claim, that might mean showing the answer beside the associated tool events and state. A reviewer assessing a voice interaction, by contrast, may need synchronized audio and transcript rather than text alone: a transcript can convey the words while concealing an interruption or a speaker overlap.</p>
 <p>The same label schema can therefore require different interfaces and reviewer qualifications across modalities. The table maps common evidence types to possible units of annotation and the features that keep them interpretable.</p>
+<div id="tbl-ch06-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch06-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Annotation modalities (Evidence, Possible annotation unit, Workflow considerations).
+</figcaption>
+<div aria-describedby="tbl-ch06-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -760,6 +781,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>The right unit depends on the claim. A whole-conversation label may make it difficult to identify a specific false assertion, whereas a sentence-level label can miss whether the user’s goal was achieved. For trajectories, this means keeping <strong>episode-level outcomes</strong> separate from <strong>step-level process labels</strong>: a successful ending does not validate every action, and a flawed step does not necessarily make the whole task fail.</p>
 <p>Even a well-chosen unit sometimes cannot be judged, so reviewers need ways to mark insufficient evidence, out-of-scope material, and technically unreviewable cases as workflow states rather than negative quality labels. If an audio file is corrupted, for example, the appropriate response is to repair it or exclude it under a documented rule—not to call its transcription incorrect.</p>
 </section>
@@ -767,6 +791,12 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="sec-6-3">6.3 Annotation schema and interface design</h2>
 <p>Consider what the team needs after two reviewers disagree about Juniper’s answer. Knowing that one selected “safe” and another selected “unsafe” is not enough, because the team also needs to know which case version, guideline, and evidence each reviewer saw. Otherwise, a changed policy or missing tool event could be mistaken for a difference in judgment.</p>
 <p>The data model should therefore keep the <strong>case schema</strong> separate from the <strong>annotation record</strong>, allowing one case to have multiple independent labels and a separately recorded adjudication. The following fields give those decisions enough context to be interpreted later.</p>
+<div id="tbl-ch06-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch06-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Annotation schema and interface design (Annotation field, Purpose).
+</figcaption>
+<div aria-describedby="tbl-ch06-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -813,6 +843,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>The labels themselves need equally careful boundaries. “Good/bad” bundles correctness, relevance, safety, and style into a single judgment, so two reviewers can agree on the label while applying different criteria. Split dimensions when they support different decisions, but avoid adding fields without a purpose. Where the task needs <code>uncertain</code>, <code>not_applicable</code>, or <code>insufficient_evidence</code>, specify whether each is a label, an abstention, or a routing outcome.</p>
 <p>The interface then has to support the intended judgment. Place the rubric beside the decision, show the necessary context, preserve the source evidence, and prevent edits to the underlying artifact. Keyboard navigation and accessibility matter, as do recorded task versions and a way to flag guideline gaps. Defaults should not nudge a reviewer toward “pass”; nor should the interface reveal a model judge’s rating before an independent human review.</p>
 </section>
@@ -839,6 +872,9 @@ window.Quarto = {
 <li><strong>Evidence or asset problem:</strong> repair, re-collect, or exclude under a documented rule.</li>
 </ol>
 <p>Not every disagreement has a single correct interpretation. Where several readings are defensible, forcing consensus can make a genuinely uncertain case look settled, so report the original label distribution and the adjudicated rule rather than letting a single gold label conceal that uncertainty.</p>
+<div id="fig-ch06-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch06-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Blind dual-annotation and adjudication swimlane workflow">
 <div class="diagram-title">
 <p>Annotation, Agreement &amp; Adjudication Workflow</p>
@@ -861,10 +897,22 @@ window.Quarto = {
 </div>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch06-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Annotation, Agreement &amp; Adjudication Workflow.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="sec-6-5" class="level2">
 <h2 class="anchored" data-anchor-id="sec-6-5">6.5 Expert vs.&nbsp;crowd vs.&nbsp;vendor annotators</h2>
 <p>The discussion of guidelines raises a related question: who is qualified to apply them? “Expert” and “non-expert” are not a useful universal ranking, because expertise depends on the judgment. A policy specialist may be essential for a disputed refund rule, while a representative user may offer a more relevant perspective on whether an explanation is understandable.</p>
+<div id="tbl-ch06-4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch06-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Expert vs.&nbsp;crowd vs.&nbsp;vendor annotators (Reviewer pool, Strengths, Risks and controls).
+</figcaption>
+<div aria-describedby="tbl-ch06-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -901,6 +949,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Domain experts are appropriate when a decision requires specialized knowledge, policy interpretation, or high-impact adjudication, while trained general reviewers can handle many tasks whose evidence and rubrics are self-contained. A vendor may add capacity and management infrastructure, but it does not take away the organization’s accountability for policy, privacy, label validity, or working conditions.</p>
 <p>That accountability must be reflected in the arrangement before work begins. Specify task scope, qualifications, training, quality sampling, escalation, data access, subcontracting limits, retention and deletion, incident response, and audit rights. For sensitive work, follow the actual data path and confirm that both the contract and technical controls cover it. Compensation matters too: per-item-only pay can reward speed at the expense of review, so assess realistic task time and quality alongside volume.</p>
 </section>
@@ -933,6 +984,12 @@ window.Quarto = {
 <section id="sec-9-7-kappa" class="level3">
 <h3 class="anchored" data-anchor-id="sec-9-7-kappa">Worked example: Cohen’s kappa for two human raters</h3>
 <p>Suppose two reviewers independently label the same 100 fictional support-agent responses as <strong>acceptable</strong> or <strong>unacceptable</strong> under the same rubric. The table preserves their labels before adjudication:</p>
+<div id="tbl-ch06-5" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch06-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Worked example: Cohen’s kappa for two human raters (Reviewer A &nbsp;Reviewer B, Acceptable, Unacceptable, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch06-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -963,6 +1020,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>For two raters assigning the same nominal categories to <span class="math inline">\(N\)</span> cases, unweighted Cohen’s kappa is <span class="citation" data-cites="cohen1960agreement"><a href="#ref-cohen1960agreement" role="doc-biblioref">[4]</a></span>:</p>
 <p><span class="math display">\[
 \kappa = \frac{p_o - p_e}{1 - p_e},
@@ -1007,6 +1067,12 @@ p_j=\frac{\sum_{i=1}^{N}n_{ij}}{Nn},
 \qquad \kappa_{\mathrm{F}}=\frac{\bar P-P_e}{1-P_e}.
 \]</span></p>
 <p>Consider four fictional responses, each independently labeled by three reviewers as acceptable or unacceptable:</p>
+<div id="tbl-ch06-6" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch06-6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6: Worked example: Fleiss’ kappa for multiple raters (Case, Acceptable ratings, Unacceptable ratings, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch06-6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -1043,6 +1109,9 @@ p_j=\frac{\sum_{i=1}^{N}n_{ij}}{Nn},
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <ol type="1">
 <li><strong>Case-level agreement:</strong> for case 2, <span class="math inline">\(P_2=[2(2-1)+1(1-1)]/[3(3-1)]=2/6=1/3\)</span>.</li>
 <li><strong>Mean observed agreement:</strong> <span class="math inline">\(\bar P=(1+1/3+1/3+1)/4=2/3\)</span>.</li>

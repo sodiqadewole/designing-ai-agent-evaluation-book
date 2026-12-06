@@ -193,6 +193,12 @@ div.csl-indent {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -617,6 +623,9 @@ div.csl-indent {
 <h3 class="anchored" data-anchor-id="a-reusable-playbook-compose-capabilities-and-overlays">A reusable playbook: compose capabilities and overlays</h3>
 <p>Deployed agents usually combine capabilities. A legal assistant may retrieve sources, answer questions, and draft a document, while a voice support agent may retrieve policy, track dialogue state, and call account tools. Because each capability introduces different evidence and failure modes, one archetype rarely describes the whole evaluation.</p>
 <p>The first diagram is a routing map, not a maturity ladder: select each relevant capability, then add overlays only where they change the evidence or acceptable risk. The second shows how those choices turn into an evaluation plan. It is a reusable workflow, not a claim that every product needs identical tests.</p>
+<div id="fig-ch11-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch11-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Composing an evaluation plan from goal, capabilities, and overlays">
 <div class="diagram-title">
 <p>Composing an Evaluation Plan</p>
@@ -650,6 +659,15 @@ div.csl-indent {
 </div>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch11-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Composing an Evaluation Plan.
+</figcaption>
+</figure>
+</div>
+<div id="fig-ch11-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch11-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Six-step evaluation lifecycle from classification through production monitoring">
 <div class="diagram-title">
 <p>Six-Step Evaluation Design Sequence</p>
@@ -675,8 +693,20 @@ div.csl-indent {
 </div>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch11-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Six-Step Evaluation Design Sequence.
+</figcaption>
+</figure>
+</div>
 <section id="choose-archetypes-by-observable-capability" class="level4">
 <h4 class="anchored" data-anchor-id="choose-archetypes-by-observable-capability">Choose archetypes by observable capability</h4>
+<div id="tbl-ch11-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch11-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Choose archetypes by observable capability (Archetype, Include it when the agent…, Example primary outcomes and failure modes, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch11-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -725,10 +755,19 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>An agent can fit several rows. Pick a <strong>primary archetype</strong> for its main user outcome, then add a secondary one for each capability that matters on its own. For example, a research assistant that writes a report combines research/analysis and artifact creation, while a support agent that issues refunds combines conversation and transactional workflow.</p>
 </section>
 <section id="add-overlays-when-they-change-the-evidence-or-acceptable-risk" class="level4">
 <h4 class="anchored" data-anchor-id="add-overlays-when-they-change-the-evidence-or-acceptable-risk">Add overlays when they change the evidence or acceptable risk</h4>
+<div id="tbl-ch11-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch11-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Add overlays when they change the evidence or acceptable risk (Overlay, Add tests and report results by…, Decision implication).
+</figcaption>
+<div aria-describedby="tbl-ch11-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -775,10 +814,19 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>An overlay changes how a case should be interpreted, not just how it is labeled. Attach it to the relevant cases and metrics instead of creating a duplicate scorecard; one case can carry several overlays. Those slices should remain visible even when the aggregate passes.</p>
 </section>
 <section id="run-the-same-six-step-workflow-for-every-composition" class="level4">
 <h4 class="anchored" data-anchor-id="run-the-same-six-step-workflow-for-every-composition">Run the same six-step workflow for every composition</h4>
+<div id="tbl-ch11-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch11-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Run the same six-step workflow for every composition (Step, Work and required output).
+</figcaption>
+<div aria-describedby="tbl-ch11-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -817,7 +865,16 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>The archetypes tell the team what the agent can do, while the overlays describe conditions that change its risk. A task contract connects both to testable evidence. Record the following for each task family:</p>
+<div id="tbl-ch11-4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch11-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Run the same six-step workflow for every composition (Field, Record).
+</figcaption>
+<div aria-describedby="tbl-ch11-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -864,6 +921,9 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="example-composition-multilingual-legal-research-assistant" class="level4">
 <h4 class="anchored" data-anchor-id="example-composition-multilingual-legal-research-assistant">Example composition: multilingual legal research assistant</h4>
@@ -874,6 +934,9 @@ div.csl-indent {
 </section>
 <section id="sec-19-1" class="level3">
 <h3 class="anchored" data-anchor-id="sec-19-1">11.1 Eval tiers</h3>
+<div id="fig-ch11-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch11-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Four evaluation tiers progressing from fast unit checks to comprehensive release gates">
 <div class="diagram-title">
 <p>Evaluation Tiers (Fast → Comprehensive)</p>
@@ -893,6 +956,18 @@ div.csl-indent {
 </div>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch11-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Evaluation Tiers (Fast → Comprehensive).
+</figcaption>
+</figure>
+</div>
+<div id="tbl-ch11-5" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch11-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Eval tiers (Tier, Typical trigger, Scope, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch11-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -935,6 +1010,9 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>These tiers form a practical progression, not four unrelated test buckets. Version data and evaluators alongside code, running a small, high-signal suite during rapid iteration and a broader suite on a schedule or before release. When production reveals a failure, first understand what happened and define a trustworthy oracle. Only then add the case to regression coverage, so the suite checks a known condition rather than preserving an unexplained symptom.</p>
 </section>
 <section id="sec-19-2" class="level3">
@@ -961,6 +1039,12 @@ div.csl-indent {
 <section id="sec-19-9" class="level3">
 <h3 class="anchored" data-anchor-id="sec-19-9">11.6 Capability evidence across deployment stages</h3>
 <p>The deployment method should follow the claim the team needs to support. Offline tests establish behavior on specified cases; shadow runs compare a candidate on eligible inputs without consequential control; live evaluation measures bounded behavior under monitoring and rollback. The candidate should carry the same task contract through each stage, but the evidence and limits change. Shadow results do not reveal what users would have done with the candidate. Use A/B tests for causal questions only when assignment is defensible and independent safety gates protect both variants.</p>
+<div id="tbl-ch11-6" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch11-6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6: Capability evidence across deployment stages (Capability, Offline and shadow evidence, Live evidence and advancement condition).
+</figcaption>
+<div aria-describedby="tbl-ch11-6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -1017,6 +1101,9 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Before the next exposure, qualify the evaluator and trace pipeline, pass critical gates, and obtain the required approval for that exposure. If a method does not apply, record why; do not turn missing evidence into a pass. Population-impact claims need a defensible sample. Causal claims need an appropriate experiment, not just a canary or shadow comparison.</p>
 </section>
 </section>

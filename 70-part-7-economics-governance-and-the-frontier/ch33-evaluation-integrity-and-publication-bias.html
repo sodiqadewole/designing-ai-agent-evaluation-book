@@ -187,6 +187,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -614,6 +620,12 @@ window.Quarto = {
 <section id="pre-registration-for-evaluations" class="level2">
 <h2 class="anchored" data-anchor-id="pre-registration-for-evaluations">33.4 Pre-Registration for Evaluations</h2>
 <p>To make the distinction between planned and exploratory analysis auditable, record the plan before inspecting the outcomes used for the decision. A private, timestamped internal record can serve a team’s release process; it is not the same thing as public preregistration or a journal’s registered report. A plan should include:</p>
+<div id="tbl-ch33-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch33-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Pre-Registration for Evaluations (Element, What to specify).
+</figcaption>
+<div aria-describedby="tbl-ch33-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 36%">
@@ -656,7 +668,38 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p><strong>Benefit.</strong> A preregistered plan records hypotheses and decision rules before results are visible, but it does not prevent mistakes or forbid changes. If an analysis changes later, report what changed, when, and why, and label findings affected by that change appropriately.</p>
+<div id="fig-ch33-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch33-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Evaluation integrity workflow from pre-registration through full run logging and independent adversarial review">
+<div class="diagram-title">
+<p>Evaluation Integrity Workflow: Preventing Selective Reporting</p>
+</div>
+<div class="flow-row">
+<div class="flow-node node-blue">
+<p><strong>1. Pre-Register Plan</strong> Freeze tasks, slices, primary metrics, multiplicity rules, and decision thresholds.</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>2. Log Full Run</strong> Record every attempted task, seed, timeout, and regression (<code>cherry-pick ratio = 1.0</code>).</p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>3. Report All Outcomes</strong> Publish intervals, denominators, null/negative findings, and post-hoc amendments separately.</p>
+</div>
+<div class="flow-node node-green">
+<p><strong>4. Adversarial Review</strong> Independent reviewer checks holdout isolation, baseline fairness, and conflict of interest.</p>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch33-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Evaluation Integrity Workflow: Preventing Selective Reporting.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="negative-results-and-null-findings" class="level2">
 <h2 class="anchored" data-anchor-id="negative-results-and-null-findings">33.5 Negative Results and Null Findings</h2>
@@ -682,6 +725,12 @@ window.Quarto = {
 <section id="benchmark-contamination-and-selective-reporting-audit-checklist" class="level3">
 <h3 class="anchored" data-anchor-id="benchmark-contamination-and-selective-reporting-audit-checklist">Benchmark contamination and selective-reporting audit checklist</h3>
 <p>Use this compact audit table during release reviews, vendor evaluations, or third-party benchmark assessments before treating a headline score as decision-grade evidence:</p>
+<div id="tbl-ch33-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch33-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Benchmark contamination and selective-reporting audit checklist (Audit dimension, Verification check, Evidence required, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch33-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -736,6 +785,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 </section>
 <section id="chapter-summary" class="level2 unnumbered toc-skip">

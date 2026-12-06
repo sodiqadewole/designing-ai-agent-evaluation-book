@@ -138,6 +138,12 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -531,6 +537,12 @@ ul.task-list li input[type="checkbox"] {
 <section id="how-to-read-the-book" class="level2">
 <h2 class="anchored" data-anchor-id="how-to-read-the-book">How to read the book</h2>
 <p>The book is organized around four connected workflows: building an offline evaluation, comparing candidates offline, evaluating production behavior, and operating safe rollouts and online experiments. The capability and governance parts then extend that foundation to specific agent types and organizational practice. Throughout, shared labs use synthetic fixtures to demonstrate methods rather than implement production services or rollouts.</p>
+<div id="tbl-preface-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-preface-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: How to read the book (Role, Estimated study time, Recommended core sequence, and related fields).
+</figcaption>
+<div aria-describedby="tbl-preface-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 23%">
@@ -579,12 +591,18 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>These paths are suggestions rather than prerequisites: start with the decision in front of you, then return to other chapters as questions arise. Although a support agent, a RAG application, a coding agent, and a long-horizon workflow share some evaluation needs, each also brings distinct risks that call for additional evidence.</p>
 <p>The workflows form a feedback loop, not a mandatory one-way release pipeline. Production monitoring and online experiments may surface findings that need investigation and adjudication; after privacy review, appropriate cases and evaluator updates can strengthen versioned offline evaluations and candidate comparisons. Those results can then inform a safe rollout, which in turn continues to be monitored. Throughout the cycle, protect independent holdouts and distinguish targeted failure review from population estimates. Urgent incidents require immediate mitigation, not a wait for the next evaluation cycle.</p>
 </section>
 <section id="how-the-chapters-connect" class="level2">
 <h2 class="anchored" data-anchor-id="how-the-chapters-connect">How the chapters connect</h2>
 <p>The map below groups related chapters to show how their ideas support one another. Solid arrows indicate useful connections, not mandatory prerequisites; the dashed arrow shows how reviewed production findings can strengthen offline tests. The capability and governance chapters apply across the workflows, and the capstone brings them together. Chapter numbers let you find the full titles in the landing page or sidebar. Scroll horizontally if needed to read the map.</p>
+<div id="fig-preface-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-preface-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram chapter-relationship-map" tabindex="0" role="region" aria-label="Chapter relationship map across foundations, four workflows, cross-cutting capabilities and governance, and capstone">
 <div class="diagram-title">
 <p>Chapter Relationship Map</p>
@@ -650,6 +668,12 @@ ul.task-list li input[type="checkbox"] {
 <div class="flow-loop-note">
 <p><strong>Feedback loop (production → offline):</strong> Reviewed production findings from <strong>Ch 15–17</strong> return to <strong>Ch 3–4</strong> as versioned regression cases and rubric updates after privacy review and adjudication, while sealed holdouts remain isolated.</p>
 </div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-preface-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Chapter Relationship Map.
+</figcaption>
+</figure>
 </div>
 <p>For example, Chapters 3–7 build the cases and judgments used by the offline implementation in Chapter 8. Chapters 10–11 use that evidence to compare candidates, while Chapters 18–21 address controlled exposure and online questions. Production traces in Chapter 14 can inform both monitoring (Chapters 15–17) and logged-data analysis (Chapter 13), but those uses require different sampling and causal assumptions. Findings return to the test set only after investigation, adjudication, and privacy review; protected holdouts remain separate.</p>
 </section>

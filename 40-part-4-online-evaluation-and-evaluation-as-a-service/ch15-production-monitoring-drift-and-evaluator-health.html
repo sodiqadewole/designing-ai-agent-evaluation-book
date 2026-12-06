@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -653,6 +659,9 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="sec-19-13">15.4 Drift taxonomy and detection methods</h3>
 <p>Waiting for customer complaints or adjudicated ground-truth labels means discovering silent regressions days or weeks after users encounter them. Conversely, paging an engineer whenever request phrasing shifts treats harmless variation like an outage. If Juniper’s eligibility error rate moves, a single headline metric cannot tell the team whether customers started asking different questions, an upstream carrier API changed its schema, or the agent’s reasoning degraded on familiar tasks.</p>
 <p>A resilient monitoring architecture therefore separates <strong>upstream statistical shifts</strong> from <strong>downstream behavioral friction and quality decay</strong>. Within that structure, distinguish <strong>input drift</strong> (changes in requests, attachments, or context), <strong>behavior and trajectory drift</strong> (changes in action sequences or retries), <strong>tool drift</strong> (changes in external schemas, latency, error rates, or state behavior), <strong>output drift</strong> (changes in response properties), and <strong>concept drift</strong> (changes in how inputs map to acceptable outcomes, often after a policy or product update).</p>
+<div id="fig-ch15-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch15-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Three-layer production drift monitoring and canary-gated remediation architecture">
 <div class="diagram-title">
 <p>Three-Layer Drift Monitoring &amp; Canary-Gated Remediation</p>
@@ -696,7 +705,19 @@ window.Quarto = {
 <p><strong>Closed-loop flywheel (Ch 17):</strong> Minimized traces from drifted clusters, breaker trips, and judge disagreements enter human adjudication and versioned regression suites while sealed holdouts remain isolated.</p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch15-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Three-Layer Drift Monitoring &amp; Canary-Gated Remediation.
+</figcaption>
+</figure>
+</div>
 <p>The three operational layers below connect each class of change to concrete detectors and initial triage triggers:</p>
+<div id="tbl-ch15-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch15-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Drift taxonomy and detection methods (Monitoring layer, What it surfaces, Core detection mechanisms, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch15-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -733,6 +754,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Treat the triggers in the rightmost column as <strong>illustrative triage conventions</strong>, not universal statistical laws. Specify the reference window, current window, minimum sample volume, and practical effect size before enabling alerts, and calibrate cutoffs against historical traffic and §15.6’s persistence and multiplicity controls. Most importantly, an upstream statistical shift is a clue to inspect a slice, not proof that user-facing quality fell.</p>
 <section id="sec-19-13-1" class="level4">
 <h4 class="anchored" data-anchor-id="sec-19-13-1">15.4.1 Input and embedding shift: centroid and Mahalanobis distance</h4>

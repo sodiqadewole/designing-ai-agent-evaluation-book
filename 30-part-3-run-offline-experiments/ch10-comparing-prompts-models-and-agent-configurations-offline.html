@@ -202,6 +202,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -607,6 +613,12 @@ window.Quarto = {
 <section id="freeze-the-comparison-envelope" class="level2">
 <h2 class="anchored" data-anchor-id="freeze-the-comparison-envelope">10.2 Freeze the comparison envelope</h2>
 <p>Record a comparison plan before executing either variant:</p>
+<div id="tbl-ch10-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch10-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Freeze the comparison envelope (Artifact, Baseline and candidate requirements).
+</figcaption>
+<div aria-describedby="tbl-ch10-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -641,12 +653,18 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>A seed can help reproduce a local stochastic fixture, but it does not ensure the same random events or paired randomness across two models. Provider aliases may change even if their names do not; save the identifiers and metadata actually available, and report any inability to reproduce the model. If time or order effects matter, balance or randomize run order under the declared plan.</p>
 <p>Keep the final holdout out of candidate selection, prompt tuning, and evaluator calibration. Related case variants should not leak across protected splits. A comparison used to choose a candidate is development evidence; independent confirmation requires separately governed evidence.</p>
 </section>
 <section id="run-matched-cases-and-retain-every-attempt" class="level2">
 <h2 class="anchored" data-anchor-id="run-matched-cases-and-retain-every-attempt">10.3 Run matched cases and retain every attempt</h2>
 <p>For each planned case, create isolated state for baseline and candidate, then capture the same required evidence for each: case and attempt IDs, configuration and evaluator versions, status, response, tool events, state checks, latency, cost, and any safety findings. A run envelope and result record can reference access-controlled evidence rather than embedding unnecessary sensitive content.</p>
+<div id="fig-ch10-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch10-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Matched paired offline comparison envelope comparing baseline and candidate manifests on identical versioned cases">
 <div class="diagram-title">
 <p>Matched Paired Comparison Envelope (Baseline vs.&nbsp;Candidate)</p>
@@ -686,6 +704,12 @@ window.Quarto = {
 <p><strong>Eligibility Verdict</strong> <code>eligible</code> (to proceed to holdout/shadow), <code>hold</code>, or <code>insufficient_evidence</code>.</p>
 </div>
 </div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch10-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Matched Paired Comparison Envelope (Baseline vs.&nbsp;Candidate).
+</figcaption>
+</figure>
 </div>
 <p>When stochastic behavior warrants repetitions, specify how many attempts each variant receives and how they are aggregated. Attempts from the same case or family are not automatically independent observations. Analyze at the declared unit and use uncertainty methods that respect clustering; plan sample size or power for the intended effect and analysis rather than counting paraphrases as independent users.</p>
 <p>Keep timeouts, evaluator abstentions, budget exhaustion, infrastructure errors, and retries in the record. Apply the same predeclared retry policy to both variants. If a required side of a pair is missing, report the missing pair and investigate its reason; complete-case differences alone can be biased when missingness depends on the variant or task. Do not silently drop the missing row, select the first favorable retry, or fill it with a passing score.</p>

@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -658,6 +664,12 @@ window.Quarto = {
 <p><em>Illustrative case.</em> The research agent and tasks are fictional teaching examples, not claims about current capability.</p>
 <section id="evaluation-contract" class="level4">
 <h4 class="anchored" data-anchor-id="evaluation-contract">Evaluation contract</h4>
+<div id="tbl-ch26-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch26-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Evaluation contract (Step, Long-horizon-agent example).
+</figcaption>
+<div aria-describedby="tbl-ch26-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -696,6 +708,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="sec-11-1" class="level3">
 <h3 class="anchored" data-anchor-id="sec-11-1">26.1 Levels of autonomy and evaluation</h3>
@@ -774,6 +789,12 @@ unit: one task; runs: 10; successful runs: 7</code></pre>
 <p><em>Illustrative case.</em> The researcher, reviewer, and sources are synthetic. Model-agent agreement does not count as independent confirmation.</p>
 <section id="evaluation-contract-1" class="level4">
 <h4 class="anchored" data-anchor-id="evaluation-contract-1">Evaluation contract</h4>
+<div id="tbl-ch26-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch26-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Evaluation contract (Step, Multi-agent example).
+</figcaption>
+<div aria-describedby="tbl-ch26-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -812,10 +833,16 @@ unit: one task; runs: 10; successful runs: 7</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="system-boundary-and-evaluation-flow" class="level4">
 <h4 class="anchored" data-anchor-id="system-boundary-and-evaluation-flow">System boundary and evaluation flow</h4>
 <p>Evaluate one complete task episode, including orchestration, workers, shared state, tools, and the final state visible to the user. The trace connects those components to the evidence used for scoring, while running the same cases through the multi-agent candidate and simpler baselines makes comparison possible. Score the outcome with authoritative checks and qualified human or model review where judgment is needed.</p>
+<div id="fig-ch26-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch26-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Multi-agent evaluation architecture comparing orchestrated specialist agents against simpler baselines via traces, deterministic checks, and calibrated review">
 <div class="diagram-title">
 <p>Multi-Agent System &amp; Evaluation Flow</p>
@@ -859,6 +886,12 @@ unit: one task; runs: 10; successful runs: 7</code></pre>
 </div>
 </div>
 </div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch26-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Multi-Agent System &amp; Evaluation Flow.
+</figcaption>
+</figure>
 </div>
 <p>The trace should preserve task and agent versions, assignments, messages, evidence references, tool arguments and results, state changes, retries, interventions, termination reason, latency, and cost. Keep the final task outcome separate from step-level process findings: a judge can assess qualities such as clarity or evidence use, whereas authoritative state checks determine whether a transaction occurred. Follow Chapter 7 to qualify model judges and the offline and production-monitoring workflows to carry evaluation through release.</p>
 </section>

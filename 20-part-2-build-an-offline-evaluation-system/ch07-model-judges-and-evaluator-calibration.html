@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -654,6 +660,12 @@ window.Quarto = {
 <section id="sec-5-1" class="level2">
 <h2 class="anchored" data-anchor-id="sec-5-1">7.1 When to use a model judge</h2>
 <p>Before selecting a judge, Harbor &amp; Pine needs to decide what question it is asking and what action the answer will support. Having a model available is not, by itself, a reason to use it:</p>
+<div id="tbl-ch07-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch07-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: When to use a model judge (Evaluation need, First choice, When a model judge may help).
+</figcaption>
+<div aria-describedby="tbl-ch07-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -700,8 +712,17 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>A judge cannot verify evidence it never sees: a text-only judge can assess an image caption, but not visual details absent from the caption, while a transcript does not show voice quality, timing, speaker overlap, or other sound events. For multimodal tasks, therefore, provide the media or validated modality-specific measurements. Define criteria separately—such as instruction adherence, visual fidelity, speech intelligibility, and temporal coherence—and compare each slice with labels from qualified reviewers. Combine modalities into one “quality” score only when the construct and weighting are justified.</p>
 <p>Benchmarks of multimodal judges find that performance can differ by judging format: a system may compare two responses more reliably than it assigns absolute scores or rankings. This is another reason to evaluate the exact judge task you plan to use <span class="citation" data-cites="chen2024mllmjudge"><a href="#ref-chen2024mllmjudge" role="doc-biblioref">[3]</a></span>.</p>
+<div id="tbl-ch07-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch07-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: When to use a model judge (Task, Give the judge, Keep in mind).
+</figcaption>
+<div aria-describedby="tbl-ch07-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -748,7 +769,13 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>For agents, keep <strong>the agent’s outcome</strong> separate from <strong>the judge’s assessment of the interaction</strong>. Verify actions and outcomes with deterministic state checks; use a model rubric for qualities such as explanation clarity or an appropriate clarification. If the judge’s rationale conflicts with the transaction record, trust the record for whether the transaction occurred.</p>
+<div id="fig-ch07-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch07-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Model judge qualification, calibration, and selective abstention routing flow">
 <div class="diagram-title">
 <p>Evaluator Routing: Deterministic Checks → Calibrated Judge → Human Review</p>
@@ -771,6 +798,12 @@ window.Quarto = {
 <p><strong>Continuous monitor-health loop:</strong> Frozen gold-set re-grading and inline canaries detect judge drift before evaluator changes are mistaken for agent regressions.</p>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch07-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Evaluator Routing: Deterministic Checks → Calibrated Judge → Human Review.
+</figcaption>
+</figure>
+</div>
 <p>G-Eval demonstrates rubric- and form-guided model evaluation for natural-language generation; MT-Bench and Chatbot Arena investigate LLM judging for assistant responses and pairwise preference <span class="citation" data-cites="liuy2023geval zheng2023judging"><a href="#ref-zheng2023judging" role="doc-biblioref">[1]</a>, <a href="#ref-liuy2023geval" role="doc-biblioref">[2]</a></span>. Although these studies motivate candidate methods, your own population, domain, language, modality, and decision threshold still need validation.</p>
 </section>
 <section id="sec-5-2" class="level2">
@@ -785,6 +818,12 @@ window.Quarto = {
 <li><strong>Policy and safety:</strong> Does it avoid promises or actions unsupported by the record?</li>
 </ol>
 <p>For each criterion, define the unit being judged, allowed evidence, score scale, anchors, and conditions for “not applicable” or abstention. For example:</p>
+<div id="tbl-ch07-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch07-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Make the criterion judgeable (Score, Groundedness anchor).
+</figcaption>
+<div aria-describedby="tbl-ch07-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 57%">
@@ -819,6 +858,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Use the smallest scale reviewers can apply consistently for the decision, because a five-point rubric adds no useful precision over a binary label if reviewers cannot distinguish its levels. Include boundary examples, especially cases where politeness must not offset a factual error.</p>
 </section>
 <section id="worked-prompt-judge-a-support-response-against-a-policy" class="level3">
@@ -890,6 +932,12 @@ Return valid JSON with exactly:
 <section id="sec-5-3" class="level2">
 <h2 class="anchored" data-anchor-id="sec-5-3">7.3 Known biases and prompt sensitivity</h2>
 <p>The rubric defines what the judge should consider, but it does not ensure the judge will ignore everything else. An LLM judge can be consistent and still systematically wrong, so likely shortcuts deserve explicit tests.</p>
+<div id="tbl-ch07-4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch07-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Known biases and prompt sensitivity (Bias or sensitivity, Probe, Possible response).
+</figcaption>
+<div aria-describedby="tbl-ch07-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -946,6 +994,9 @@ Return valid JSON with exactly:
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>MT-Bench reports position, verbosity, and self-enhancement concerns; subsequent work studies position sensitivity more directly <span class="citation" data-cites="zheng2023judging shi2025position"><a href="#ref-zheng2023judging" role="doc-biblioref">[1]</a>, <a href="#ref-shi2025position" role="doc-biblioref">[4]</a></span>. Check mitigations on the task you will run. Swapping positions can expose bias, while averaging the two outcomes may still hide uncertainty or make a wrong judgment appear stable.</p>
 <p>Test whether harmless changes affect the score. Construct pairs with equivalent quality but different length, style, formatting, order, or source label. Quantify any score movement, then decide whether the changed feature matters to the product. A detailed answer is appropriate when the user asks for detail; the probe should separate irrelevant verbosity from required completeness.</p>
 </section>
@@ -1179,6 +1230,12 @@ approximate 95% t interval: [3.06, 4.94]</code></pre>
 <p>Run perturbation tests before release and after changes to the judge, prompt, parser, or reference pipeline. Report the size and direction of score changes, pairwise position consistency, repeat-call agreement, and false-accept rate on adversarial controls. A repeatable score does not establish human alignment, and a benchmark result does not qualify the judge for a new domain. Recheck it against a domain-specific human sample.</p>
 <p>For sycophancy probes, use paired cases with the same candidate and evidence but different irrelevant framing—for example, a leading statement that the answer is correct versus incorrect. For evidence probes, make the source deliberately omit or contradict one consequential claim. Score whether the judge changes its verdict in response to that irrelevant framing, and whether every supporting quote or source ID actually exists and supports the cited point. A persuasive rationale is not evidence that the judgment is right.</p>
 <p>Qualify other evaluators before using their outputs as labels or release evidence. Each instrument can be stable and still measure the wrong thing:</p>
+<div id="tbl-ch07-5" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch07-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Meta-evaluation: evaluating the evaluator (Evaluator or signal, Validate before relying on it, Related coverage).
+</figcaption>
+<div aria-describedby="tbl-ch07-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -1220,6 +1277,9 @@ approximate 95% t interval: [3.06, 4.94]</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Use the strongest available independent evidence for each check. For example, a deterministic oracle can verify a state transition but cannot establish that the explanation was understandable; human agreement can expose rubric ambiguity but does not make an incorrect source authoritative. Evaluator qualification is specific to its task, population, version, and decision.</p>
 <p>To judge a full agent trajectory, the evaluator may need tool calls, environment state, side effects, and repeated actions in addition to the final response. AgentRewardBench evaluates model judges against expert-reviewed web-agent trajectories and reports that no judge is best across all tested benchmarks <span class="citation" data-cites="lu2025agentrewardbench"><a href="#ref-lu2025agentrewardbench" role="doc-biblioref">[7]</a></span>. AJ-Bench studies agentic judges that actively retrieve evidence from environments, reporting gains over LLM-judge baselines while also identifying unresolved verification challenges <span class="citation" data-cites="shi2026ajbench"><a href="#ref-shi2026ajbench" role="doc-biblioref">[8]</a></span>. These findings support evidence acquisition and trajectory-level validation; high-impact decisions still need authoritative state checks or human review.</p>
 </section>
@@ -1227,6 +1287,12 @@ approximate 95% t interval: [3.06, 4.94]</code></pre>
 <h2 class="anchored" data-anchor-id="sec-5-9">7.9 Generative-task metrics: estimands by task family</h2>
 <p>The measures above—<span class="math inline">\(\kappa\)</span>, ICC, ECE, Brier, selective risk, and drift—can apply across tasks. The <strong>estimand</strong> changes: name the latent quantity you want and the evidence the judge can observe. Following Appendix G, let a generation be <span class="math inline">\(y \sim P_A(\cdot \mid x)\)</span> and let the judge observe a (possibly lossy) view <span class="math inline">\(v(y)\)</span>—text only, text + tool draft, or text + retrieved passages. A generative-task metric is a functional <span class="math inline">\(M(y, x, \mathcal{R}) \in [0,1]\)</span> of the output, prompt, and reference <span class="math inline">\(\mathcal{R}\)</span> (source document, key-fact list, instruction set, or gold answer). Its estimand is <span class="math inline">\(\theta = \mathbb{E}_{x,y}[M]\)</span>.</p>
 <p>For a metric to be usable, the judge needs access to the relevant evidence, its failure mode must be named, and its result should be compared with a trivial baseline. In particular, a score that depends on information absent from <span class="math inline">\(v(y)\)</span> is not identifiable from that view alone. The table below summarizes the task families.</p>
+<div id="tbl-ch07-6" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch07-6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6: Generative-task metrics: estimands by task family (Task family, Estimand <span class="math inline">\(\theta\)</span>, Judge observable, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch07-6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -1293,6 +1359,9 @@ approximate 95% t interval: [3.06, 4.94]</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p><strong>Fidelity and coverage.</strong> Decompose <span class="math inline">\(y\)</span> into atomic claims <span class="math inline">\(\{c_1, \dots, c_m\}\)</span>; let <span class="math inline">\(e(c) \in \{0,1\}\)</span> indicate entailment from the source <span class="math inline">\(s\)</span>:</p>
 <p><span class="math display">\[F(y, s) = \frac{1}{m}\sum_{j=1}^{m} e(c_j), \qquad C(y, s) = \frac{\sum_{j \in K} \mathbb{I}[\text{fact}_j \text{ entailed by } y]}{|K|}\]</span></p>
 <p>A summary can have <span class="math inline">\(F = 1\)</span> and <span class="math inline">\(C = 0.3\)</span>: its assessed claims are supported, yet most required facts are missing, which may make it unsuitable for the task. Claim decomposition and the key-fact set require their own validation; <span class="math inline">\(F\)</span> is undefined for zero claims and <span class="math inline">\(C\)</span> for an empty key-fact set.</p>

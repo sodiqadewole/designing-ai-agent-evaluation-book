@@ -202,6 +202,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -587,6 +593,12 @@ window.Quarto = {
 <p>Companion labs are organized under <code>code\</code>. Each is a Python cell script, usually named <code>lab_*.py</code>, that you can run from the repository root. Unless noted, labs use synthetic fixtures and make no provider calls; some framework workflows may require a model key.</p>
 <section id="f.1-chapter-labs" class="level2">
 <h2 class="anchored" data-anchor-id="f.1-chapter-labs">F.1 Chapter labs</h2>
+<div id="tbl-app-f-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-app-f-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Chapter labs (Chapter, Lab file, Main exercise).
+</figcaption>
+<div aria-describedby="tbl-app-f-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 40%">
@@ -773,6 +785,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Run an individual lab, for example:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>python code\ch23\lab_monitoring<span class="op">.</span><span class="fu">py</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The test-data pipeline lab, <code>code\ch05\lab_ground_truth.py</code>, retains its original code-directory name and is listed under Chapter 3. It writes generated artifacts to the ignored <code>build\ch05\</code> directory. Inspect AI and DeepEval examples are integrations; check the installed version’s API before adapting them.</p>

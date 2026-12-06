@@ -202,6 +202,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -596,6 +602,9 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="sec-19-8">20.1 A/B testing for agent changes</h3>
 <p>Shadow mode can reveal how a candidate behaves on current inputs, but it cannot show how users would respond to that candidate. When that causal question matters, a randomized A/B test may help—provided both variants are already safe to expose. Assign eligible users, sessions, or another defined unit to candidate or control, then compare outcomes chosen in advance. The assignment unit should limit contamination; a user who sees both versions may carry information or state between them. Before the test, define the estimand, primary metric, guardrails, sample size or stopping method, duration, exclusions, and analysis.</p>
 <p>For agents, measure downstream outcomes such as verified task completion, repeat contact, escalation quality, and harmful or unauthorized actions. Clicks, thumbs-up, and model-judge scores are not enough. Track latency and cost as operating constraints. Check randomization, missing outcomes, novelty, interference, and sample-ratio mismatch. Do not use an A/B test to expose users to known unsafe behavior; independent safety gates and stop rules come first. Statistical significance alone does not establish practical value, safety, or transfer to another population.</p>
+<div id="fig-ch20-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch20-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Online A/B experiment validity and decision flow from sticky assignment through SRM, guardrails, and primary efficacy">
 <div class="diagram-title">
 <p>Online A/B Experiment Integrity &amp; Decision Flow</p>
@@ -615,9 +624,21 @@ window.Quarto = {
 </div>
 </div>
 </div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch20-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Online A/B Experiment Integrity &amp; Decision Flow.
+</figcaption>
+</figure>
+</div>
 <section id="choosing-the-randomization-unit-and-managing-clustering" class="level4">
 <h4 class="anchored" data-anchor-id="choosing-the-randomization-unit-and-managing-clustering">Choosing the randomization unit and managing clustering</h4>
 <p>The randomization unit determines both <strong>what is independent</strong> and <strong>how contamination can leak across arms</strong>:</p>
+<div id="tbl-ch20-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch20-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Choosing the randomization unit and managing clustering (Randomization unit, Appropriate when, Contamination / clustering risk, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch20-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -654,6 +675,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Randomizing at a finer granularity than the true interference boundary inflates nominal sample size and understates variance. If Harbor &amp; Pine randomizes at the message level instead of the user level, a customer who gets a stricter refund policy on turn 2 than on turn 1 experiences broken continuity and both arms contaminate each other’s outcomes.</p>
 </section>
 <section id="sample-ratio-mismatch-srm-diagnostics" class="level4">
@@ -694,6 +718,12 @@ routing_bug (1610/1332): chi2=26.27, p=2.97e-07, status=SRM_FLAG</code></pre>
 <section id="sec-22-8-power" class="level4">
 <h4 class="anchored" data-anchor-id="sec-22-8-power">Worked example: powering a live A/B test</h4>
 <p>Harbor &amp; Pine wants to compare its current support workflow with a candidate agent. Both have passed independent safety gates. The team will randomize <strong>eligible users</strong> 1:1, keep each user in the assigned arm, and measure whether that user’s first eligible task is verified as complete within a fixed observation window. Each user contributes one binary outcome. The planning inputs below are fictional:</p>
+<div id="tbl-ch20-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch20-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Worked example: powering a live A/B test (Planning input, Assumption).
+</figcaption>
+<div aria-describedby="tbl-ch20-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -728,6 +758,9 @@ routing_bug (1610/1332): chi2=26.27, p=2.97e-07, status=SRM_FLAG</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p><strong>Power</strong> is the probability that the specified test rejects its null hypothesis when the specified alternative and design assumptions are true. The 80% target here is for detecting a true five-point improvement. It is not the probability that the candidate works, and it does not guarantee detection of every improvement. Product owners choose the minimum worthwhile effect; with the same sample, smaller effects are generally harder to detect.</p>
 <p>For this equal-arm design, a common large-sample normal approximation gives the required <strong>observed outcomes per arm</strong>:</p>
 <p><span class="math display">\[

@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -640,6 +646,12 @@ window.Quarto = {
 <p><em>Illustrative case.</em> Juniper’s warranty records are synthetic. Any corpus samples used in a real project must have documented provenance and permitted use.</p>
 <section id="evaluation-contract" class="level3">
 <h3 class="anchored" data-anchor-id="evaluation-contract">Evaluation contract</h3>
+<div id="tbl-ch24-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch24-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Evaluation contract (Step, RAG and memory example).
+</figcaption>
+<div aria-describedby="tbl-ch24-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -678,11 +690,17 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 <section id="sec-9-1" class="level2">
 <h2 class="anchored" data-anchor-id="sec-9-1">24.1 RAG anatomy and failure taxonomy</h2>
 <p>A wrong answer is the beginning of an investigation, not a diagnosis. If the current warranty policy never entered the index, changing the answer prompt will not restore the missing source; if the correct passage was retrieved but omitted from the assembled context, the search component and the context builder present different questions for the team to investigate.</p>
 <p>The pipeline commonly includes query construction, retrieval, reranking, context selection, generation, and citation rendering. Classify failures at the earliest <em>observable</em> boundary: query formulation, retrieval miss, poor chunk, stale index, access-control leak, context truncation, ignored evidence, unsupported claim, or citation mismatch. That qualification matters because a trace can show what happened without always proving why it happened.</p>
+<div id="fig-ch24-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch24-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="RAG pipeline failure-attribution schematic and cross-session memory lifecycle">
 <div class="diagram-title">
 <p>RAG Pipeline Failure-Attribution Boundaries &amp; Memory Lifecycle</p>
@@ -704,6 +722,12 @@ window.Quarto = {
 <div class="flow-loop-note">
 <p><strong>Cross-session memory layer (read / write / correct / delete):</strong> Evaluate write precision &amp; recall, grounded read provenance, correction compliance, checkpoint resume without duplicate actions, and <strong>zero deletion or cross-user leaks</strong> as hard gates (§24.9–24.10).</p>
 </div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch24-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: RAG Pipeline Failure-Attribution Boundaries &amp; Memory Lifecycle.
+</figcaption>
+</figure>
 </div>
 <p>To make the investigation reproducible, retain enough lineage to reconstruct the query and filters, corpus/index version, retrieved document IDs and ranks, chunk versions, prompt/context references, generated answer, citations, and grader version. That evidence still needs privacy controls, so minimize retained raw user data and enforce access boundaries in retrieval, not only in the model prompt.</p>
 </section>
@@ -831,6 +855,12 @@ Return valid JSON with exactly:
 <section id="worked-example-a-memory-scorecard-across-conversation-and-workflow" class="level3">
 <h3 class="anchored" data-anchor-id="worked-example-a-memory-scorecard-across-conversation-and-workflow">Worked example: a memory scorecard across conversation and workflow</h3>
 <p>Consider a small synthetic evaluation set covering stored preferences, later recall, corrections, deletion, user isolation, and checkpoint resume. Each metric has its own unit and denominator; do not combine memory quality, privacy, and action safety into one average.</p>
+<div id="tbl-ch24-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch24-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Worked example: a memory scorecard across conversation and workflow (Metric, Unit and calculation, Example result, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch24-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 23%">
@@ -903,6 +933,9 @@ Return valid JSON with exactly:
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>For write precision and recall, a true positive is a fact that should be remembered and was stored accurately. Thus <span class="math display">\[
 \operatorname{write\ precision}=\frac{TP}{TP+FP},\qquad
 \operatorname{write\ recall}=\frac{TP}{TP+FN}.

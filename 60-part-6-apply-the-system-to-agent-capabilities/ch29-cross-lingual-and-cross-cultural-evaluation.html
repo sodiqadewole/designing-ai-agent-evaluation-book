@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -632,10 +638,59 @@ window.Quarto = {
 <li><strong>Policy variation:</strong> Refund rules, data handling, and escalation thresholds may depend on jurisdiction.</li>
 </ol>
 <p>For example, the agent might understand a request correctly even though a different policy makes another action permissible. Conversely, holding the policy and desired outcome fixed makes a language-specific misunderstanding easier to investigate. Neither explanation should be assumed without reviewing the cases, which is why the construction of the comparison set matters.</p>
+<div id="fig-ch29-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch29-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="eval-diagram" tabindex="0" role="region" aria-label="Cross-lingual transfer gap decomposition into language capability, interaction norms, and jurisdiction policy">
+<div class="diagram-title">
+<p>Decomposing a Cross-Lingual Transfer Gap: <span class="math inline">\(Q(L_s) - Q(L_t)\)</span></p>
+</div>
+<div class="flow-node node-amber">
+<p><strong>Observed Transfer Gap:</strong> Target locale <span class="math inline">\(L_t\)</span> scores lower than source locale <span class="math inline">\(L_s\)</span> → isolate <em>which</em> factor drove the drop before choosing a fix.</p>
+</div>
+<div class="flow-branches">
+<div class="flow-branch">
+<div class="branch-edge">
+<p>Parallel translated set (policy fixed)</p>
+</div>
+<div class="flow-node node-blue">
+<p><strong>1. Language Capability</strong> Tokenization, morphology, idioms, or reasoning degradation in <span class="math inline">\(L_t\)</span>.</p>
+</div>
+</div>
+<div class="flow-branch">
+<div class="branch-edge">
+<p>Native locally authored set</p>
+</div>
+<div class="flow-node node-purple">
+<p><strong>2. Interaction &amp; Cultural Norms</strong> Indirectness, honorifics/register (T–V), and local customer expectations.</p>
+</div>
+</div>
+<div class="flow-branch">
+<div class="branch-edge">
+<p>Explicit jurisdiction + effective date</p>
+</div>
+<div class="flow-node node-teal">
+<p><strong>3. Policy &amp; Regulatory Rules</strong> GDPR, CCPA, APPI, or regional withdrawal windows—never infer law from language alone.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch29-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Decomposing a Cross-Lingual Transfer Gap: <span class="math inline">\(Q(L_s) - Q(L_t)\)</span>.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="evaluation-design-across-languages" class="level2">
 <h2 class="anchored" data-anchor-id="evaluation-design-across-languages">29.2 Evaluation Design Across Languages</h2>
 <p><strong>Parallel evaluation sets.</strong> A useful comparison holds the underlying task and decision as similar as possible across languages. Literal translation alone may not achieve that: it can sound unnatural or erase a meaningful distinction in context. Qualified local reviewers can check whether the wording and scenario make sense while preserving the task and adapting its expression. The two illustrative requests below show possible translations, not a rule that all speakers in a locale use the same level of directness or formality.</p>
+<div id="tbl-ch29-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch29-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Evaluation Design Across Languages (Case, English (source), Japanese (target), and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch29-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 9%">
@@ -666,11 +721,20 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p><strong>Qualified language review.</strong> To assess these cases, reviewers need fluency in the language and familiarity with the task domain, together with enough local knowledge to judge register and context. Bilingual translation skill alone may not cover either requirement. Where the intended audience is diverse, involve reviewers with varied relevant backgrounds and record disagreements rather than reducing a locale to one assumed norm.</p>
 </section>
 <section id="metrics-for-cross-lingual-quality" class="level2">
 <h2 class="anchored" data-anchor-id="metrics-for-cross-lingual-quality">29.3 Metrics for Cross-Lingual Quality</h2>
 <p><strong>Per-language metrics.</strong> Once the cases have been reviewed, the results still need to be reported in a way that exposes differences. A pooled score may be dominated by the language with the most cases, so report capability, reliability, robustness, and safety separately for each supported language. The following numbers are illustrative; real reports also need denominators, sampling design, and uncertainty for each measure:</p>
+<div id="tbl-ch29-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch29-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Metrics for Cross-Lingual Quality (Language, Capability, Reliability, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch29-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -701,6 +765,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p><strong>Cross-lingual consistency:</strong> When the underlying task and governing policy make equivalent outcomes appropriate, compare the agent’s decisions across <span class="math inline">\(K\)</span> language versions:</p>
 <p><span class="math display">\[
 \text{Consistency} =

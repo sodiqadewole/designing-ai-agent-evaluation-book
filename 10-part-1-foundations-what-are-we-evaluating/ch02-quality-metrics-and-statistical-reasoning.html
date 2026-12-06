@@ -222,6 +222,12 @@ window.Quarto = {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -686,6 +692,12 @@ window.Quarto = {
 <section id="sec-2-5" class="level3">
 <h3 class="anchored" data-anchor-id="sec-2-5">2.5 Efficiency: tokens, steps, cost, latency</h3>
 <p>Finance’s concern is also legitimate: an agent that resolves a case correctly but takes too long or spends too much may not make a viable service. <strong>Efficiency</strong> describes the resources used to produce an outcome, while the following four measures expose different parts of that cost.</p>
+<div id="tbl-ch02-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch02-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Efficiency: tokens, steps, cost, latency (Measure, What it counts, Why it matters).
+</figcaption>
+<div aria-describedby="tbl-ch02-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -722,6 +734,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Cost per run answers one question, but a cheap failed attempt still does not deliver the task. Report <strong>cost per successful run</strong> alongside it so that efficiency is tied to a useful outcome. Latency has a similar aggregation problem: a mean can obscure the slowest experiences, so include percentiles such as p95, the point at or below which 95% of observed runs completed. Chapter 31 examines quality–cost trade-offs in more depth.</p>
 </section>
 <section id="sec-2-6" class="level3">
@@ -739,6 +754,12 @@ window.Quarto = {
 <section id="sec-2-7" class="level3">
 <h3 class="anchored" data-anchor-id="sec-2-7">2.7 Mapping dimensions to metrics and stakeholders</h3>
 <p>The launch review began with stakeholders looking at different aspects of the same system. A scorecard brings those perspectives together without pretending that one number can replace them; each threshold also needs an owner who is accountable for interpreting a miss and deciding what action follows.</p>
+<div id="tbl-ch02-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch02-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Mapping dimensions to metrics and stakeholders (Dimension, Example metric, Typical gate, and related fields).
+</figcaption>
+<div aria-describedby="tbl-ch02-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -793,6 +814,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p><em>The thresholds above are illustrative, for Juniper’s lab. Yours should come from your own risk and cost tolerance.</em></p>
 <p>The gates are fictional; in practice, set them from policy, user impact, and operating constraints before reviewing candidate results. The lab calculates a scorecard and shows which gates fail, while the table illustrates possible owners. The lab itself does not implement routing to those owners. Even with that scorecard agreed, the team still needs to know how much confidence to place in the measured values and any changes between versions.</p>
 </section>
@@ -822,6 +846,12 @@ window.Quarto = {
 <section id="sec-2-9" class="level3">
 <h3 class="anchored" data-anchor-id="sec-2-9">2.9 Variance across runs, seeds, and prompts</h3>
 <p>Suppose the metric is appropriate, yet the candidate still scores differently each time it is tested. That variation can come from several places, and identifying them helps determine what a comparison can isolate.</p>
+<div id="tbl-ch02-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch02-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Variance across runs, seeds, and prompts (Source, What varies, Example).
+</figcaption>
+<div aria-describedby="tbl-ch02-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -868,8 +898,14 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Repeated runs on one task estimate <strong>within-task variation</strong>, while a larger set of distinct tasks helps estimate <strong>between-task variation</strong>. This distinction changes what the result can support: even with 1,000 runs on three tasks, a team may understand those cases well and still know little about future support requests.</p>
 <p>The data are nested: runs belong to tasks, and tasks belong to slices such as difficulty or customer segment. For example, the 120 lab runs in this chapter use only three scenarios, so they demonstrate repeated-run calculations without representing 120 independent customer situations.</p>
+<div id="fig-ch02-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch02-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Hierarchical nesting of statistical units from organization or user down to task family, task case, and repeated trials">
 <div class="diagram-title">
 <p>Nested Statistical Units &amp; Resampling Hierarchy</p>
@@ -891,6 +927,12 @@ window.Quarto = {
 <div class="flow-loop-note">
 <p><strong>Resampling rule:</strong> Bootstrap at the <strong>task or task-family cluster</strong> level first, then resample trials within each selected task so confidence intervals never understate uncertainty.</p>
 </div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch02-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Nested Statistical Units &amp; Resampling Hierarchy.
+</figcaption>
+</figure>
 </div>
 <p>To investigate a particular source, change it while holding other conditions fixed where feasible. Vary seeds on the same tasks, compare prompts under matched conditions, or hold agent outputs fixed while comparing graders. Record those conditions in run metadata. If everything changes at once, a score may move without revealing why.</p>
 </section>
@@ -933,6 +975,12 @@ window.Quarto = {
 <section id="sec-2-13" class="level3">
 <h3 class="anchored" data-anchor-id="sec-2-13">2.13 Aggregation pitfalls and Goodhart’s law</h3>
 <p>Even a precise estimate describes the mixture that was evaluated. If Harbor &amp; Pine changes the balance of easy and hard requests, the overall ranking can change without either system becoming better or worse within a slice. Consider two systems evaluated on easy and hard tasks:</p>
+<div id="tbl-ch02-4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch02-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Aggregation pitfalls and Goodhart’s law (Version, Easy tasks, Hard tasks).
+</figcaption>
+<div aria-describedby="tbl-ch02-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -954,6 +1002,9 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>With 80% easy tasks, A scores 0.82 and B 0.814. With 20% easy tasks, A scores 0.58 and B 0.616. The ranking changes because the weights changed, so state the target mixture and report the slices alongside the aggregate.</p>
 <p>Common aggregation traps include:</p>
 <ul>

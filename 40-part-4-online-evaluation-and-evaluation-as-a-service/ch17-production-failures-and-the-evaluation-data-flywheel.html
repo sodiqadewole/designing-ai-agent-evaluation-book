@@ -193,6 +193,12 @@ div.csl-indent {
  <span class="menu-text">Acknowledgments</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../00-front-matter/04-list-of-figures-and-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">List of Figures and Tables</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../10-part-1-foundations-what-are-we-evaluating/00-part.html" class="sidebar-item-text sidebar-link">
@@ -600,6 +606,9 @@ div.csl-indent {
 <p>The first report says that Juniper chose the wrong order. That is a useful lead, but not yet a diagnosis. Compare the trace with the authoritative environment state, identify the policy version in force, and establish whether the wrong record was actually changed or only named in the response. A user-facing claim, a tool call, and a persisted state change are different pieces of evidence, and each may point the investigation in a different direction.</p>
 <p>Before turning the interaction into a test, define its task, acceptable and prohibited behavior, and authoritative oracle. Then minimize or redact the record to what is needed to reproduce and judge the failure. Keep the incident link access-controlled, use synthetic or de-identified values in the fixture, and apply the relevant purpose, access, retention, and deletion rules to the source trace. If the test cannot be reproduced safely, it should remain an investigation record rather than silently becoming a dataset row.</p>
 <p>Candidate cases move through triage, privacy screening, reproduction, labeling, adjudication, evaluator validation, and release. Each step should leave enough provenance to explain where the case came from, which policy and environment it represents, and what limitations remain. Datasheets offer a structure for recording that provenance alongside the case’s motivation and limitations <span class="citation" data-cites="gebru2021datasheets"><a href="#ref-gebru2021datasheets" role="doc-biblioref">[1]</a></span>.</p>
+<div id="fig-ch17-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch17-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="eval-diagram" tabindex="0" role="region" aria-label="Closed-loop production failure flywheel protecting sealed holdouts from tuning contamination">
 <div class="diagram-title">
 <p>Production Failure Flywheel (With Holdout Isolation Wall)</p>
@@ -624,6 +633,12 @@ div.csl-indent {
 <div class="flow-loop-note">
 <p><strong>Holdout isolation wall:</strong> Promoted production cases enter <code>dev</code> or <code>regression</code> suites to guard future CI gates, <strong>never</strong> overwriting or leaking into the <strong>sealed holdout</strong> used to verify generalization.</p>
 </div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch17-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Production Failure Flywheel (With Holdout Isolation Wall).
+</figcaption>
+</figure>
 </div>
 <p>The <a href="../60-capstone/ch35-end-to-end-case-study-evaluating-a-support-agent.html#sec-27-feedback-loop">capstone feedback-loop lab</a> demonstrates these transitions with synthetic approvals and cases, including rejection of unresolved findings and protection of an independent holdout. Its review labels are illustrative, not substitutes for actual human or privacy review.</p>
 <div class="artifact-card">
