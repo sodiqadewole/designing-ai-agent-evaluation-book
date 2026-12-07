@@ -932,3 +932,65 @@ main a:not(.anchorjs-link),
 .ui-footer-bar > p {
   margin: 0;
 }
+
+/* Clean, grouped List of Figures & Tables */
+.lof-lot-list {
+  margin: 0.75rem 0 2.25rem;
+}
+
+.lof-group {
+  border-top: 1px solid #cbd5e1;
+  display: grid;
+  gap: 0.35rem 1.25rem;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  padding: 0.75rem 0;
+}
+
+.lof-group:last-child {
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.lof-group-label > p {
+  color: #475569;
+  font-size: 0.88rem;
+  font-weight: 500;
+  margin: 0.1rem 0 0;
+}
+
+.lof-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.lof-item {
+  line-height: 1.35;
+}
+
+.lof-item > p {
+  margin: 0;
+}
+
+.lof-ref {
+  color: #64748b;
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.lof-item a {
+  font-size: 0.94rem;
+  text-decoration: none;
+}
+
+.lof-item a:hover,
+.lof-item a:focus-visible {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .lof-group {
+    grid-template-columns: 1fr;
+  }
+}
