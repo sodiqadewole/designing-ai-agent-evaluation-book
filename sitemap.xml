@@ -2,242 +2,242 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://aievalsbook.com/index.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/00-front-matter/01-foreword.html</loc>
-    <lastmod>2026-12-07T03:03:47.412Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.824Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/00-front-matter/02-preface.html</loc>
-    <lastmod>2026-12-07T03:03:47.413Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.824Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/00-front-matter/03-acknowledgments.html</loc>
-    <lastmod>2026-12-07T03:03:47.413Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.824Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/00-front-matter/04-list-of-figures-and-tables.html</loc>
-    <lastmod>2026-12-07T03:03:47.413Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.825Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/10-part-1-foundations-what-are-we-evaluating/00-part.html</loc>
-    <lastmod>2026-12-07T03:03:47.413Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.825Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/10-part-1-foundations-what-are-we-evaluating/ch01-agent-systems-and-evaluation-fundamentals.html</loc>
-    <lastmod>2026-12-07T03:03:47.414Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.826Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/10-part-1-foundations-what-are-we-evaluating/ch02-quality-metrics-and-statistical-reasoning.html</loc>
-    <lastmod>2026-12-07T03:03:47.417Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.829Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/20-part-2-build-an-offline-evaluation-system/00-part.html</loc>
-    <lastmod>2026-12-07T03:03:47.417Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.829Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/20-part-2-build-an-offline-evaluation-system/ch03-test-cases-and-cold-start-data.html</loc>
-    <lastmod>2026-12-07T03:03:47.418Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.830Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/20-part-2-build-an-offline-evaluation-system/ch04-evaluation-harnesses-and-safe-environments.html</loc>
-    <lastmod>2026-12-07T03:03:47.418Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.830Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/20-part-2-build-an-offline-evaluation-system/ch05-outcome-trajectory-and-process-metrics.html</loc>
-    <lastmod>2026-12-07T03:03:47.418Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.830Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/20-part-2-build-an-offline-evaluation-system/ch06-human-labels-and-annotation-operations.html</loc>
-    <lastmod>2026-12-07T03:03:47.418Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.830Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/20-part-2-build-an-offline-evaluation-system/ch07-model-judges-and-evaluator-calibration.html</loc>
-    <lastmod>2026-12-07T03:03:47.418Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.830Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/20-part-2-build-an-offline-evaluation-system/ch08-offline-evaluation-end-to-end-implementation.html</loc>
-    <lastmod>2026-12-07T03:03:47.418Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.830Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/20-part-2-build-an-offline-evaluation-system/ch09-benchmarks-and-tooling-for-offline-evaluation.html</loc>
-    <lastmod>2026-12-07T03:03:47.418Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.830Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/30-part-3-run-offline-experiments/00-part.html</loc>
-    <lastmod>2026-12-07T03:03:47.418Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.830Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/30-part-3-run-offline-experiments/ch10-comparing-prompts-models-and-agent-configurations-offline.html</loc>
-    <lastmod>2026-12-07T03:03:47.419Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.831Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/30-part-3-run-offline-experiments/ch11-offline-experiment-design-and-release-decisions.html</loc>
-    <lastmod>2026-12-07T03:03:47.419Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.831Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/30-part-3-run-offline-experiments/ch12-reward-models-and-preference-learning-for-evaluation.html</loc>
-    <lastmod>2026-12-07T03:03:47.424Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.836Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/30-part-3-run-offline-experiments/ch13-causal-and-counterfactual-evaluation-from-logged-data.html</loc>
-    <lastmod>2026-12-07T03:03:47.424Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.836Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/40-part-4-online-evaluation-and-evaluation-as-a-service/00-part.html</loc>
-    <lastmod>2026-12-07T03:03:47.427Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.839Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/40-part-4-online-evaluation-and-evaluation-as-a-service/ch14-production-trace-evaluation-collection-privacy-and-decisions.html</loc>
-    <lastmod>2026-12-07T03:03:47.428Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.840Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/40-part-4-online-evaluation-and-evaluation-as-a-service/ch15-production-monitoring-drift-and-evaluator-health.html</loc>
-    <lastmod>2026-12-07T03:03:47.431Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.843Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/40-part-4-online-evaluation-and-evaluation-as-a-service/ch16-evaluation-as-a-service-architecture-and-operations.html</loc>
-    <lastmod>2026-12-07T03:03:47.432Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.844Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/40-part-4-online-evaluation-and-evaluation-as-a-service/ch17-production-failures-and-the-evaluation-data-flywheel.html</loc>
-    <lastmod>2026-12-07T03:03:47.437Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.848Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/50-part-5-run-online-experiments-and-safe-rollouts/00-part.html</loc>
-    <lastmod>2026-12-07T03:03:47.437Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.848Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/50-part-5-run-online-experiments-and-safe-rollouts/ch18-release-readiness-and-configuration-integrity.html</loc>
-    <lastmod>2026-12-07T03:03:47.438Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.850Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/50-part-5-run-online-experiments-and-safe-rollouts/ch19-shadow-evaluation-and-canary-deployment.html</loc>
-    <lastmod>2026-12-07T03:03:47.440Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.852Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/50-part-5-run-online-experiments-and-safe-rollouts/ch20-randomized-online-a-b-experiments.html</loc>
-    <lastmod>2026-12-07T03:03:47.441Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.852Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/50-part-5-run-online-experiments-and-safe-rollouts/ch21-longitudinal-and-temporal-evaluation.html</loc>
-    <lastmod>2026-12-07T03:03:47.441Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.852Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/60-part-6-apply-the-system-to-agent-capabilities/00-part.html</loc>
-    <lastmod>2026-12-07T03:03:47.442Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.854Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/60-part-6-apply-the-system-to-agent-capabilities/ch22-tool-using-coding-and-computer-use-agents.html</loc>
-    <lastmod>2026-12-07T03:03:47.442Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.854Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/60-part-6-apply-the-system-to-agent-capabilities/ch23-generative-and-multimodal-outputs.html</loc>
-    <lastmod>2026-12-07T03:03:47.442Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.854Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/60-part-6-apply-the-system-to-agent-capabilities/ch24-rag-memory-and-context-systems.html</loc>
-    <lastmod>2026-12-07T03:03:47.442Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.854Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/60-part-6-apply-the-system-to-agent-capabilities/ch25-conversational-agents.html</loc>
-    <lastmod>2026-12-07T03:03:47.442Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.854Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/60-part-6-apply-the-system-to-agent-capabilities/ch26-autonomous-and-multi-agent-systems.html</loc>
-    <lastmod>2026-12-07T03:03:47.442Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.854Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/60-part-6-apply-the-system-to-agent-capabilities/ch27-safety-security-and-compliance.html</loc>
-    <lastmod>2026-12-07T03:03:47.443Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.855Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/60-part-6-apply-the-system-to-agent-capabilities/ch28-human-ai-collaboration-metrics.html</loc>
-    <lastmod>2026-12-07T03:03:47.443Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.855Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/60-part-6-apply-the-system-to-agent-capabilities/ch29-cross-lingual-and-cross-cultural-evaluation.html</loc>
-    <lastmod>2026-12-07T03:03:47.443Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.855Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/60-part-6-apply-the-system-to-agent-capabilities/ch30-scientific-agent-evaluation.html</loc>
-    <lastmod>2026-12-07T03:03:47.443Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.855Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/70-part-7-economics-governance-and-the-frontier/00-part.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/70-part-7-economics-governance-and-the-frontier/ch31-economics-and-efficiency.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/70-part-7-economics-governance-and-the-frontier/ch32-governance-reporting-and-team-practices.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/70-part-7-economics-governance-and-the-frontier/ch33-evaluation-integrity-and-publication-bias.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/70-part-7-economics-governance-and-the-frontier/ch34-open-problems-and-the-road-ahead.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/60-capstone/00-part.html</loc>
-    <lastmod>2026-12-07T03:03:47.441Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.852Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/60-capstone/ch35-end-to-end-case-study-evaluating-a-support-agent.html</loc>
-    <lastmod>2026-12-07T03:03:47.442Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.854Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/70-appendices/a-metric-cheat-sheet.html</loc>
-    <lastmod>2026-12-07T03:03:47.443Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.855Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/70-appendices/b-rubric-and-judge-prompt-templates.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/70-appendices/c-agent-failure-mode-catalog.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/70-appendices/d-eval-system-design-checklist-and-maturity.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/70-appendices/e-benchmark-and-tool-reference-table-dated.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/70-appendices/f-companion-code-repository-index.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/70-appendices/g-mathematical-foundations.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/70-appendices/h-statistical-methods.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/70-appendices/i-mathematical-supplement-existing-chapters.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/70-appendices/j-worked-solutions-and-self-check-rubrics.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/80-back-matter/01-glossary.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
   <url>
     <loc>https://aievalsbook.com/80-back-matter/03-index.html</loc>
-    <lastmod>2026-12-07T03:03:47.444Z</lastmod>
+    <lastmod>2026-12-08T04:47:30.856Z</lastmod>
   </url>
 </urlset>
