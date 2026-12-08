@@ -4,7 +4,7 @@
     "href": "index.html",
     "title": "Designing Evaluation Systems for AI Agents",
     "section": "",
-    "text": "What you’ll learn\nDraft.\nAn AI agent can give a convincing answer and still refund the wrong order, skip a required check, or claim to have finished a task it never executed. How do you know whether an agent is ready to act on a user’s behalf—and what evidence would change your mind?\nDesigning Evaluation Systems for AI Agents is a practical study guide and engineering reference for building evaluation systems you can trust. Across 35 chapters, worked Python labs, and reusable design checklists, it connects task scoping and test datasets to deterministic graders, calibrated LLM judges, offline experiments, production monitoring, safe rollouts, and governance.\nStart with the introduction → · Jump to the end-to-end capstone →",
+    "text": "What you’ll learn\nAn AI agent can give a convincing answer and still refund the wrong order, skip a required check, or claim to have finished a task it never executed. How do you know whether an agent is ready to act on a user’s behalf—and what evidence would change your mind?\nDesigning Evaluation Systems for AI Agents is a practical study guide and engineering reference for building evaluation systems you can trust. Across 35 chapters, worked Python labs, and reusable design checklists, it connects task scoping and test datasets to deterministic graders, calibrated LLM judges, offline experiments, production monitoring, safe rollouts, and governance.\nStart with the introduction → · Jump to the end-to-end capstone →",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>Designing Evaluation Systems for AI Agents</span>"
     ]
@@ -54,7 +54,7 @@
     "href": "index.html#citation",
     "title": "Designing Evaluation Systems for AI Agents",
     "section": "Citation",
-    "text": "Citation\n\nAdewole, S. (2026). Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability (draft). https://aievalsbook.com/\n\n@book{adewole2026designingevaluation,\n  author = {Adewole, Sodiq},\n  title = {Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability},\n  year = {2026},\n  url = {https://aievalsbook.com/},\n  note = {Draft}\n}",
+    "text": "Citation\n\nAdewole, S. (2026). Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability. https://aievalsbook.com/\n\n@book{adewole2026designingevaluation,\n  author = {Adewole, Sodiq},\n  title = {Designing Evaluation Systems for AI Agents: A Practical Guide to Measurement, Experimentation, and Production Reliability},\n  year = {2026},\n  url = {https://aievalsbook.com/}\n}",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>Designing Evaluation Systems for AI Agents</span>"
     ]
@@ -154,7 +154,7 @@
     "href": "00-front-matter/03-acknowledgments.html",
     "title": "Acknowledgments",
     "section": "",
-    "text": "This manuscript builds on the work of researchers, standards contributors, open-source maintainers, and practitioners whose publications and tools are cited throughout. Their work makes it possible to discuss evaluation with concrete methods rather than slogans.\nThe examples and fictional organizations are the author’s responsibility; cited projects do not endorse the book or its examples. This draft does not name individual reviewers or collaborators. Any personal acknowledgments will be added with their permission. Remaining errors and omissions are the author’s.",
+    "text": "This manuscript builds on the work of researchers, standards contributors, open-source maintainers, and practitioners whose publications and tools are cited throughout. Their work makes it possible to discuss evaluation with concrete methods rather than slogans.\nThe examples and fictional organizations are the author’s responsibility; cited projects do not endorse the book or its examples. The book does not name individual reviewers or collaborators. Any personal acknowledgments will be added with their permission. Remaining errors and omissions are the author’s.",
     "crumbs": [
       "Acknowledgments"
     ]
@@ -4212,7 +4212,7 @@
     "href": "70-appendices/f-companion-code-repository-index.html",
     "title": "Appendix F. Companion Code Repository Index",
     "section": "",
-    "text": "F.1 Chapter labs\nThe companion code is not currently published with this draft site. The paths and commands below describe the companion source tree when it is available.\nCompanion labs are organized under code\\. Each is a Python cell script, usually named lab_*.py, that you can run from the repository root. Unless noted, labs use synthetic fixtures and make no provider calls; some framework workflows may require a model key.\nRun an individual lab, for example:\nThe test-data pipeline lab, code\\ch05\\lab_ground_truth.py, retains its original code-directory name and is listed under Chapter 3. It writes generated artifacts to the ignored build\\ch05\\ directory. Inspect AI and DeepEval examples are integrations; check the installed version’s API before adapting them.",
+    "text": "F.1 Chapter labs\nThe companion code is not currently published with this site. The paths and commands below describe the companion source tree when it is available.\nCompanion labs are organized under code\\. Each is a Python cell script, usually named lab_*.py, that you can run from the repository root. Unless noted, labs use synthetic fixtures and make no provider calls; some framework workflows may require a model key.\nRun an individual lab, for example:\nThe test-data pipeline lab, code\\ch05\\lab_ground_truth.py, retains its original code-directory name and is listed under Chapter 3. It writes generated artifacts to the ignored build\\ch05\\ directory. Inspect AI and DeepEval examples are integrations; check the installed version’s API before adapting them.",
     "crumbs": [
       "Appendices",
       "Appendix F. Companion Code Repository Index"
